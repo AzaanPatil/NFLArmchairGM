@@ -148,10 +148,20 @@ def _season_features(season_row: pd.Series) -> dict:
 # Shared stats lookup + feature vector builder
 # ---------------------------------------------------------------------------
 
+def build_stats_index(stats_df: pd.DataFrame) -> dict[str, list[str]]:
+    """Precompute the fuzzy-match index (norm name → original names) once."""
+    return {
+        n: list(g["player_name"].unique())
+        for n, g in stats_df.groupby("_norm_name")
+    }
+
+
 def _player_season_table(
     stats_df: pd.DataFrame,
     player_name: str,
     pos: str,
+    stats_index: Optional[dict[str, list[str]]] = None,
+    memo: Optional[dict] = None,
 ) -> Optional[pd.DataFrame]:
     """
     Return the player's seasons indexed by season year, or None.
@@ -160,22 +170,33 @@ def _player_season_table(
     position group when possible so same-name players at different
     positions (e.g. Josh Allen QB vs Josh Allen EDGE) don't merge, and
     keeps the highest-games row when a season is still duplicated.
+
+    Pass stats_index (from build_stats_index) and a memo dict when calling
+    in a loop — rebuilding the fuzzy index per miss is O(hours) across a
+    full training run.
     """
     norm_key = _normalise_name(player_name)
+    memo_key = (norm_key, pos)
+    if memo is not None and memo_key in memo:
+        return memo[memo_key]
+
+    def _remember(result):
+        if memo is not None:
+            memo[memo_key] = result
+        return result
+
     grp = stats_df[stats_df["_norm_name"] == norm_key]
 
     if grp.empty:
         # Fuzzy fallback
-        stats_index = {
-            n: list(g["player_name"].unique())
-            for n, g in stats_df.groupby("_norm_name")
-        }
+        if stats_index is None:
+            stats_index = build_stats_index(stats_df)
         match = _match_player(player_name, stats_index)
         if not match:
-            return None
+            return _remember(None)
         grp = stats_df[stats_df["_norm_name"] == _normalise_name(match)]
         if grp.empty:
-            return None
+            return _remember(None)
 
     # Disambiguate same-name players by position group when we can
     if pos and pos != "OTHER":
@@ -185,7 +206,7 @@ def _player_season_table(
 
     # One row per season: keep the row with the most games played
     grp = grp.sort_values("games", ascending=False).drop_duplicates("season")
-    return grp.set_index("season")
+    return _remember(grp.set_index("season"))
 
 
 def build_feature_vector(
@@ -368,6 +389,11 @@ def build_training_matrix_history(
     names: list[str] = []
     skipped_rookie = 0
 
+    # Precompute the fuzzy index + memoize lookups (players sign multiple
+    # contracts; rebuilding the index per miss would take hours)
+    stats_index = build_stats_index(stats_df)
+    lookup_memo: dict = {}
+
     for _, row in history_df.iterrows():
         cap_pct = float(row.get("cap_pct", 0) or 0)
         signed_year = int(row.get("signed_year", 0) or 0)
@@ -394,7 +420,9 @@ def build_training_matrix_history(
         else:
             age_at_signing = 26.0
 
-        player_stats = _player_season_table(stats_df, player_name, pos)
+        player_stats = _player_season_table(
+            stats_df, player_name, pos, stats_index=stats_index, memo=lookup_memo
+        )
         feature_vec = build_feature_vector(
             pos, age_at_signing, player_stats, anchor_year=signed_year - 1
         )
