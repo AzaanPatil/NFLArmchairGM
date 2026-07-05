@@ -16,6 +16,11 @@ Usage:
     #   Team A sends picks 1 and 64, Team B sends picks 4, 33, and 100
     python -m Draft_IQ.main --trade 1 64 --for 4 33 100
     python -m Draft_IQ.main --trade 1 64 --for 4 33 100 --team-a CLE --team-b NYG
+
+    # Draft class quality rankings (1980-present), overall or by position
+    python -m Draft_IQ.main --class-rankings
+    python -m Draft_IQ.main --class-rankings --class-position WR
+    python -m Draft_IQ.main --class-detail 2021 --class-position QB
 """
 
 import sys
@@ -140,6 +145,52 @@ def _show_positional(start: int, end: int) -> None:
     print(positional_round_heatmap(hist).to_string())
 
 
+def _show_class_rankings(position, start: int, end) -> None:
+    from Draft_IQ.data_scraping.scrape_draft_history import load_draft_history
+    from Draft_IQ.systems.class_quality import class_rankings
+
+    df = load_draft_history()
+    ranked = class_rankings(df, position=position, start=start, end=end)
+
+    label = f" - {position.upper()}" if position else ""
+    _header(f"Draft Class Quality Rankings{label} ({start}-{end or 'now'})")
+    print("  Index 100 = average class for its draft slots; "
+          ">115 great, <85 weak.\n")
+
+    hdr = f"  {'Rank':>4}  {'Year':>4}  {'Index':>7}  {'Status':<10} {'Range':<9} {'Top contributors'}"
+    print(hdr)
+    print("  " + "-" * (len(hdr) + 8))
+    for _, r in ranked.iterrows():
+        if r["index"] is None or r["index"] != r["index"]:
+            print(f"  {'--':>4}  {int(r['season']):>4}  {'--':>7}  {'NO DATA':<10} "
+                  f"{'':<9} (no seasons played yet)")
+            continue
+        rng = ""
+        if r["status"] == "PROJECTED" and r["rank_best"] != r["rank_worst"]:
+            rng = f"#{int(r['rank_best'])}-{int(r['rank_worst'])}"
+        flags = []
+        if r["n_exempt"]:
+            flags.append(f"{int(r['n_exempt'])} exempt")
+        if r["n_penalized"]:
+            flags.append(f"{int(r['n_penalized'])} penalized")
+        flag_s = f"  [{', '.join(flags)}]" if flags else ""
+        print(f"  {int(r['rank']):>4}  {int(r['season']):>4}  {r['index']:>7.1f}  "
+              f"{r['status']:<10} {rng:<9} {r['top_players']}{flag_s}")
+
+
+def _show_class_detail(year: int, position) -> None:
+    from Draft_IQ.data_scraping.scrape_draft_history import load_draft_history
+    from Draft_IQ.systems.class_quality import class_detail
+
+    df = load_draft_history()
+    detail = class_detail(df, year, position=position)
+    label = f" - {position.upper()}" if position else ""
+    _header(f"{year} Draft Class{label}: top contributors")
+    print(detail.to_string(index=False))
+    print("\n  score = wAV + All-Pro/Pro Bowl/HOF bonuses | "
+          "slot_exp = expected score at that pick")
+
+
 # ---------------------------------------------------------------------------
 # CLI entry point
 # ---------------------------------------------------------------------------
@@ -184,7 +235,25 @@ def main():
     parser.add_argument("--team-a", default="Team A")
     parser.add_argument("--team-b", default="Team B")
 
+    # Draft class quality index
+    parser.add_argument("--class-rankings", action="store_true",
+                        help="Rank draft classes 1980-present by quality index")
+    parser.add_argument("--class-detail", type=int, metavar="YEAR",
+                        help="Per-player breakdown of one draft class")
+    parser.add_argument("--class-position", type=str, metavar="POS",
+                        help="Filter class quality by position group (QB, WR, OL, ...)")
+    parser.add_argument("--class-start", type=int, default=1980)
+    parser.add_argument("--class-end", type=int, default=None)
+
     args = parser.parse_args()
+
+    if args.class_rankings:
+        _show_class_rankings(args.class_position, args.class_start, args.class_end)
+        return
+
+    if args.class_detail:
+        _show_class_detail(args.class_detail, args.class_position)
+        return
 
     # Subcommand routing (subparser wins; fall back to flat flags)
     if args.cmd == "positional" or args.positional:
