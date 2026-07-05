@@ -1,6 +1,8 @@
 {
-  "n_samples": 2827,
-  "cv_mae_millions": 3.75,
+  "n_samples": 38089,
+  "target": "cap_pct",
+  "cap_now": 303.0,
+  "cv_mae": 0.6505,
   "feature_names": [
     "pos_encoded",
     "age_at_signing",
@@ -36,5 +38,5 @@
     "career_best_rush_yds_pg",
     "career_best_sacks_pg"
   ],
-  "trained_at": "2026-07-03T12:01:32.269400"
+  "trained_at": "2026-07-05T12:24:03.840244"
 }
