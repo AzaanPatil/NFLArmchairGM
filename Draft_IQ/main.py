@@ -23,11 +23,7 @@ Usage:
     python -m Draft_IQ.main --class-detail 2021 --class-position QB
 """
 
-import sys
 import argparse
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from Draft_IQ.systems.time_capsule import (
     open_capsule,
@@ -47,7 +43,6 @@ from Draft_IQ.systems.positional_value import (
     year_vs_historical,
 )
 
-
 # ---------------------------------------------------------------------------
 # Display helpers
 # ---------------------------------------------------------------------------
@@ -56,7 +51,6 @@ def _header(title: str) -> None:
     print(f"\n{'-'*60}")
     print(f"  {title}")
     print(f"{'-'*60}")
-
 
 def _show_capsule(capsule, hist_df=None) -> None:
     """Print all Time Capsule analyses for one year."""
@@ -125,7 +119,6 @@ def _show_capsule(capsule, hist_df=None) -> None:
         )
         print("\n  Delta % > 0 means over-invested vs. historical average.")
 
-
 def _show_positional(start: int, end: int) -> None:
     """Print full positional analysis for the given year range."""
     hist = load_historical_picks(start, end)
@@ -143,7 +136,6 @@ def _show_positional(start: int, end: int) -> None:
     _header(f"Positional Round Distribution - where each position is found ({start}-{end})")
     from Draft_IQ.systems.positional_value import positional_round_heatmap
     print(positional_round_heatmap(hist).to_string())
-
 
 def _show_class_rankings(position, start: int, end) -> None:
     from Draft_IQ.data_scraping.scrape_draft_history import load_draft_history
@@ -177,7 +169,6 @@ def _show_class_rankings(position, start: int, end) -> None:
         print(f"  {int(r['rank']):>4}  {int(r['season']):>4}  {r['index']:>7.1f}  "
               f"{r['status']:<10} {rng:<9} {r['top_players']}{flag_s}")
 
-
 def _show_class_detail(year: int, position) -> None:
     from Draft_IQ.data_scraping.scrape_draft_history import load_draft_history
     from Draft_IQ.systems.class_quality import class_detail
@@ -189,7 +180,6 @@ def _show_class_detail(year: int, position) -> None:
     print(detail.to_string(index=False))
     print("\n  score = wAV + All-Pro/Pro Bowl/HOF bonuses | "
           "slot_exp = expected score at that pick")
-
 
 # ---------------------------------------------------------------------------
 # CLI entry point
@@ -295,7 +285,6 @@ def main():
             pass
 
     _show_capsule(capsule, hist_df=hist_df)
-
 
 if __name__ == "__main__":
     main()

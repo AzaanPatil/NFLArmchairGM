@@ -15,7 +15,6 @@ Caching:
   Pass force=True to bypass the cache and re-scrape.
 """
 
-import sys
 import re
 import time
 import random
@@ -29,7 +28,6 @@ import pandas as pd
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright, BrowserContext
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from Core.player import DraftPick
 
 logger = logging.getLogger(__name__)
@@ -43,14 +41,12 @@ _TEAM_LOGO_RE = re.compile(r"/scoreboard/(\w+)\.png", re.IGNORECASE)
 # Per-year cache directory: Draft_IQ/data/raw/drafts/
 _CACHE_DIR = Path(__file__).parent.parent / "data" / "raw" / "drafts"
 
-
 # ---------------------------------------------------------------------------
 # Cache layer
 # ---------------------------------------------------------------------------
 
 def _cache_path(year: int) -> Path:
     return _CACHE_DIR / f"{year}.csv"
-
 
 def _load_cache(year: int) -> Optional[list[DraftPick]]:
     path = _cache_path(year)
@@ -78,13 +74,11 @@ def _load_cache(year: int) -> Optional[list[DraftPick]]:
 
     return picks
 
-
 def _save_cache(picks: list[DraftPick], year: int) -> None:
     path = _cache_path(year)
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([asdict(p) for p in picks]).to_csv(path, index=False)
     logger.debug(f"Cached {len(picks)} picks -> {path.name}")
-
 
 # ---------------------------------------------------------------------------
 # HTML parsing
@@ -97,7 +91,6 @@ def _extract_team(li) -> str:
         if m:
             return m.group(1).upper()
     return ""
-
 
 def _parse_picks_from_html(html: str, year: int, round_num: int) -> list[DraftPick]:
     soup = BeautifulSoup(html, "lxml")
@@ -135,7 +128,6 @@ def _parse_picks_from_html(html: str, year: int, round_num: int) -> list[DraftPi
 
     return picks
 
-
 # ---------------------------------------------------------------------------
 # Browser context
 # ---------------------------------------------------------------------------
@@ -159,7 +151,6 @@ def _browser_context() -> Generator[BrowserContext, None, None]:
             ctx.close()
             browser.close()
 
-
 def _fetch(url: str, ctx: BrowserContext, timeout: int = 20_000) -> str:
     page = ctx.new_page()
     try:
@@ -168,7 +159,6 @@ def _fetch(url: str, ctx: BrowserContext, timeout: int = 20_000) -> str:
         return page.content()
     finally:
         page.close()
-
 
 def _scrape_year_live(year: int, ctx: BrowserContext) -> list[DraftPick]:
     """Hit ESPN for all 7 rounds of a single draft year (no cache check)."""
@@ -185,7 +175,6 @@ def _scrape_year_live(year: int, ctx: BrowserContext) -> list[DraftPick]:
         if round_num < _NFL_ROUNDS:
             time.sleep(random.uniform(1.0, 2.5))
     return year_picks
-
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -211,7 +200,6 @@ def scrape_draft_year(year: int, force: bool = False) -> list[DraftPick]:
     _save_cache(picks, year)
     print(f"[{year}] {len(picks)} picks scraped and cached.", flush=True)
     return picks
-
 
 def scrape_draft_range(
     start_year: int,
@@ -258,10 +246,8 @@ def scrape_draft_range(
 
     return all_picks
 
-
 def picks_to_dataframe(picks: list[DraftPick]) -> pd.DataFrame:
     return pd.DataFrame([asdict(p) for p in picks])
-
 
 def save_draft_data(picks: list[DraftPick], output_path: str) -> None:
     """Write combined picks list to a CSV (used for the merged actual_drafts.csv)."""
@@ -270,7 +256,6 @@ def save_draft_data(picks: list[DraftPick], output_path: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
     print(f"Saved {len(picks)} picks -> {path}")
-
 
 def load_all_cached(start_year: int, end_year: int) -> pd.DataFrame:
     """Load all cached year files into a single DataFrame without scraping."""
@@ -282,7 +267,6 @@ def load_all_cached(start_year: int, end_year: int) -> pd.DataFrame:
         else:
             logger.warning(f"No cache for {year} — run scrape_draft_range() first.")
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-
 
 def backfill_cache_from_combined(combined_csv: str) -> None:
     """
@@ -305,7 +289,6 @@ def backfill_cache_from_combined(combined_csv: str) -> None:
             continue
         group.to_csv(out, index=False)
         print(f"[{year}] Wrote {len(group)} picks -> {out.name}")
-
 
 # ---------------------------------------------------------------------------
 # Standalone runner

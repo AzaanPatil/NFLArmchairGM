@@ -20,7 +20,6 @@ Usage:
     df = compare_mock_to_actual(capsule)  # pick accuracy analysis
 """
 
-import sys
 import json
 import logging
 from pathlib import Path
@@ -29,13 +28,11 @@ from typing import Optional
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from Core.snapshot import DraftSnapshot
 
 logger = logging.getLogger(__name__)
 
 _SNAPSHOT_ROOT = Path(__file__).parent.parent / "data" / "snapshots"
-
 
 # ---------------------------------------------------------------------------
 # Persistence helpers
@@ -44,15 +41,12 @@ _SNAPSHOT_ROOT = Path(__file__).parent.parent / "data" / "snapshots"
 def _capsule_dir(year: int) -> Path:
     return _SNAPSHOT_ROOT / str(year)
 
-
 def _read_csv_optional(path: Path) -> pd.DataFrame:
     return pd.read_csv(path) if path.exists() else pd.DataFrame()
-
 
 def capsule_exists(year: int) -> bool:
     """True if a sealed Time Capsule exists for this year."""
     return (_capsule_dir(year) / "manifest.json").exists()
-
 
 def seal_capsule(snapshot: DraftSnapshot) -> None:
     """Write a DraftSnapshot to disk as a sealed Time Capsule."""
@@ -79,7 +73,6 @@ def seal_capsule(snapshot: DraftSnapshot) -> None:
     (d / "manifest.json").write_text(json.dumps(manifest, indent=2))
     print(f"[{snapshot.year}] Time Capsule sealed -> {d}")
 
-
 def load_capsule(year: int) -> DraftSnapshot:
     """Load a previously sealed Time Capsule from disk."""
     d = _capsule_dir(year)
@@ -101,7 +94,6 @@ def load_capsule(year: int) -> DraftSnapshot:
         source_mock=manifest.get("source_mock", ""),
         created_at=manifest.get("created_at", ""),
     )
-
 
 # ---------------------------------------------------------------------------
 # Builder
@@ -146,7 +138,6 @@ def build_capsule(year: int) -> DraftSnapshot:
         created_at=datetime.now().isoformat(),
     )
 
-
 def open_capsule(year: int, force: bool = False) -> DraftSnapshot:
     """
     The main entry point.
@@ -163,7 +154,6 @@ def open_capsule(year: int, force: bool = False) -> DraftSnapshot:
     snapshot = build_capsule(year)
     seal_capsule(snapshot)
     return snapshot
-
 
 # ---------------------------------------------------------------------------
 # Analysis
@@ -217,7 +207,6 @@ def compare_mock_to_actual(snapshot: DraftSnapshot) -> pd.DataFrame:
     merged["rose"] = merged["pick_delta"] < 0
 
     return merged.sort_values("actual_pick").reset_index(drop=True)
-
 
 def mock_accuracy_summary(snapshot: DraftSnapshot) -> dict:
     """High-level accuracy stats for a mock draft."""

@@ -29,13 +29,10 @@ from __future__ import annotations
 
 import json
 import logging
-import sys
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logger = logging.getLogger(__name__)
 
@@ -50,7 +47,6 @@ _CONTRACT_REFRESH_HOURS = 24
 # Transaction types that invalidate the contracts cache
 _CONTRACT_INVALIDATING = {"SIGNED", "EXTENSION", "RESTRUCTURED", "FRANCHISE_TAG", "RELEASED"}
 
-
 # ---------------------------------------------------------------------------
 # State helpers
 # ---------------------------------------------------------------------------
@@ -64,7 +60,6 @@ def _default_state() -> dict:
         "last_run":              "",
     }
 
-
 def load_state() -> dict:
     if not _STATE_FILE.exists():
         return _default_state()
@@ -73,11 +68,9 @@ def load_state() -> dict:
     except Exception:
         return _default_state()
 
-
 def save_state(state: dict) -> None:
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
     _STATE_FILE.write_text(json.dumps(state, indent=2))
-
 
 def _contracts_cache_is_stale(state: dict) -> bool:
     last = state.get("last_contract_fetch", "")
@@ -88,7 +81,6 @@ def _contracts_cache_is_stale(state: dict) -> bool:
         return age > timedelta(hours=_CONTRACT_REFRESH_HOURS)
     except Exception:
         return True
-
 
 # ---------------------------------------------------------------------------
 # Main update cycle
@@ -191,7 +183,6 @@ def run_update(force_contracts: bool = False) -> dict:
     print(f"[Updater] {changes['summary']}")
     return changes
 
-
 # ---------------------------------------------------------------------------
 # Transaction log helpers
 # ---------------------------------------------------------------------------
@@ -204,7 +195,6 @@ def recent_signings(days: int = 14) -> pd.DataFrame:
         return df
     return df[df["transaction_type"].isin({"SIGNED", "EXTENSION"})].reset_index(drop=True)
 
-
 def recent_releases(days: int = 14) -> pd.DataFrame:
     """Return RELEASED + WAIVED transactions from the last N days."""
     from Market_IQ.data_scraping.scrape_transactions import load_recent_transactions
@@ -212,7 +202,6 @@ def recent_releases(days: int = 14) -> pd.DataFrame:
     if df.empty:
         return df
     return df[df["transaction_type"].isin({"RELEASED", "WAIVED"})].reset_index(drop=True)
-
 
 def recent_trades(days: int = 14) -> pd.DataFrame:
     """Return TRADED transactions from the last N days."""

@@ -26,7 +26,6 @@ Caching:
   Scraped mock drafts are cached to Draft_IQ/data/raw/mocks/{year}.csv.
 """
 
-import sys
 import time
 import random
 import logging
@@ -38,8 +37,6 @@ import requests
 import pandas as pd
 from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +67,6 @@ _DRAFT_DATES: dict[int, str] = {
 
 _CDX_TIMEOUT = 60   # archive.org can be slow
 
-
 # ---------------------------------------------------------------------------
 # Mock pick model
 # ---------------------------------------------------------------------------
@@ -84,7 +80,6 @@ class MockPick:
     college: str
     projected_team: str
     source: str
-
 
 # ---------------------------------------------------------------------------
 # CBS Sports parser
@@ -145,7 +140,6 @@ def _parse_cbs_html(html: str, year: int, source: str) -> list[MockPick]:
 
     return picks
 
-
 # ---------------------------------------------------------------------------
 # Wayback Machine lookup
 # ---------------------------------------------------------------------------
@@ -180,7 +174,6 @@ def _find_wayback_snapshot(draft_date: str) -> Optional[str]:
         logger.warning(f"CDX lookup failed: {e}")
         return None
 
-
 _REQUEST_HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -191,13 +184,11 @@ _REQUEST_HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-
 def _fetch_static(url: str, timeout: int = 30) -> str:
     """Fetch a static/server-rendered page with plain requests (fast, no browser)."""
     r = requests.get(url, headers=_REQUEST_HEADERS, timeout=timeout)
     r.raise_for_status()
     return r.text
-
 
 def _fetch_via_playwright(url: str) -> str:
     """Fetch a JS-rendered page through a headless browser."""
@@ -217,7 +208,6 @@ def _fetch_via_playwright(url: str) -> str:
             ctx.close()
             browser.close()
 
-
 # ---------------------------------------------------------------------------
 # Cache layer
 # ---------------------------------------------------------------------------
@@ -225,20 +215,17 @@ def _fetch_via_playwright(url: str) -> str:
 def _cache_path(year: int) -> Path:
     return _CACHE_DIR / f"{year}.csv"
 
-
 def _load_mock_cache(year: int) -> Optional[pd.DataFrame]:
     path = _cache_path(year)
     if not path.exists():
         return None
     return pd.read_csv(path)
 
-
 def _save_mock_cache(picks: list[MockPick], year: int) -> None:
     path = _cache_path(year)
     path.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([asdict(p) for p in picks]).to_csv(path, index=False)
     logger.debug(f"Mock cache saved: {path.name}")
-
 
 # ---------------------------------------------------------------------------
 # Public API

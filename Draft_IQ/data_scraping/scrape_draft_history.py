@@ -23,15 +23,12 @@ Usage:
 from __future__ import annotations
 
 import io
-import sys
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logger = logging.getLogger(__name__)
 
@@ -42,13 +39,11 @@ _NFLVERSE_URL = (
 _CACHE_PATH = Path(__file__).parent.parent / "data" / "raw" / "draft_history.csv"
 _CACHE_MAX_AGE_DAYS = 30
 
-
 def _cache_is_fresh() -> bool:
     if not _CACHE_PATH.exists():
         return False
     age = datetime.now() - datetime.fromtimestamp(_CACHE_PATH.stat().st_mtime)
     return age < timedelta(days=_CACHE_MAX_AGE_DAYS)
-
 
 def download_draft_history(force: bool = False) -> pd.DataFrame:
     """Download (or load cached) nflverse draft picks, 1980-present."""
@@ -68,11 +63,9 @@ def download_draft_history(force: bool = False) -> pd.DataFrame:
           f"({int(df.season.min())}-{int(df.season.max())}) cached.")
     return df
 
-
 def load_draft_history() -> pd.DataFrame:
     """Load the draft history, downloading it on first use."""
     return download_draft_history(force=False)
-
 
 if __name__ == "__main__":
     download_draft_history(force=True)

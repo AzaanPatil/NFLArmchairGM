@@ -28,22 +28,17 @@ Usage:
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 from Draft_IQ.systems.draft_value import add_jj_values, get_pick_value
-
 
 # ---------------------------------------------------------------------------
 # Data loading
 # ---------------------------------------------------------------------------
 
 _DRAFTS_CACHE = Path(__file__).parent.parent / "data" / "raw" / "drafts"
-
 
 def load_historical_picks(start: int = 2010, end: int = 2024) -> pd.DataFrame:
     """
@@ -61,7 +56,6 @@ def load_historical_picks(start: int = 2010, end: int = 2024) -> pd.DataFrame:
             "Run the actual draft scraper first."
         )
     return pd.concat(frames, ignore_index=True)
-
 
 # ---------------------------------------------------------------------------
 # Position normalisation
@@ -90,17 +84,14 @@ _POS_GROUP: dict[str, str] = {
 
 _DISPLAY_ORDER = ["QB", "WR", "RB", "TE", "OL", "DL", "EDGE", "LB", "CB", "S", "K/P"]
 
-
 def _normalise_position(pos: str) -> str:
     """Map raw position string to a canonical group."""
     return _POS_GROUP.get(str(pos).strip().upper(), "OTHER")
-
 
 def _add_pos_group(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     out["pos_group"] = out["position"].apply(_normalise_position)
     return out
-
 
 # ---------------------------------------------------------------------------
 # Core analysis functions
@@ -137,7 +128,6 @@ def positional_avg_pick(df: pd.DataFrame) -> pd.DataFrame:
         .reset_index(drop=True)
     )
 
-
 def positional_capital(df: pd.DataFrame, pick_col: str = "pick") -> pd.DataFrame:
     """
     For each position group, sum the total Jimmy Johnson chart value invested
@@ -162,7 +152,6 @@ def positional_capital(df: pd.DataFrame, pick_col: str = "pick") -> pd.DataFrame
     )
     return result.sort_values("total_jj", ascending=False).reset_index(drop=True)
 
-
 def positional_frequency_by_round(df: pd.DataFrame) -> pd.DataFrame:
     """
     Cross-tabulation: position group × round, cell = % of that round's picks.
@@ -184,7 +173,6 @@ def positional_frequency_by_round(df: pd.DataFrame) -> pd.DataFrame:
     # Rename columns to "R1", "R2", etc.
     pct.columns = [f"R{c}" for c in pct.columns]
     return pct.fillna(0)
-
 
 def year_vs_historical(
     year_df: pd.DataFrame,
@@ -233,7 +221,6 @@ def year_vs_historical(
         .reset_index(drop=True)
     )
 
-
 def team_positional_breakdown(
     df: pd.DataFrame,
     team: str,
@@ -258,7 +245,6 @@ def team_positional_breakdown(
     result["total_jj"] = result["total_jj"].round(0).astype(int)
     result["pct_of_total"] = (result["total_jj"] / result["total_jj"].sum() * 100).round(1)
     return result.sort_values("total_jj", ascending=False).reset_index(drop=True)
-
 
 def positional_round_heatmap(df: pd.DataFrame) -> pd.DataFrame:
     """

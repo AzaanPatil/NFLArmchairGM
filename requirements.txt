@@ -1,3 +1,7 @@
+# Dependencies now live in pyproject.toml (this file is kept for tools
+# that expect it). Prefer:
+#   pip install -e .          # CLI modules only
+#   pip install -e ".[web]"   # + Django/DRF/psycopg for webapp/
 requests>=2.31.0
 playwright>=1.40.0
 beautifulsoup4>=4.12.0

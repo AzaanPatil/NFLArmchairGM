@@ -22,15 +22,12 @@ Usage:
 
 from __future__ import annotations
 
-import sys
 import logging
 from pathlib import Path
 from typing import Optional
 
 import numpy as np
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from Player_IQ.systems.age_curves import (
     production_factor, peak_age_for, decline_projection,
@@ -55,7 +52,6 @@ def _get_pick_value(v: float) -> int:
         if diff < best_diff:
             best_diff, best_pick = diff, pick
     return best_pick
-
 
 def _jj_from_aav(aav: float, benchmarks: dict) -> tuple[float, int]:
     """
@@ -82,7 +78,6 @@ def _jj_from_aav(aav: float, benchmarks: dict) -> tuple[float, int]:
     jj_value = max(1.0, (aav / qb_top5) * 3000)
     pick_eq = _get_pick_value(jj_value)
     return round(jj_value, 1), pick_eq
-
 
 # ---------------------------------------------------------------------------
 # Model wrapper
@@ -313,7 +308,6 @@ class PlayerValueModel:
             f"Trained: {m.get('trained_at', 'unknown')}"
         )
 
-
 def _build_notes(
     name: str, position: str, age: float,
     current_aav: float, peak_aav: float,
@@ -356,7 +350,6 @@ def _build_notes(
         )
 
     return notes
-
 
 # ---------------------------------------------------------------------------
 # Heuristic fallback (no trained model)

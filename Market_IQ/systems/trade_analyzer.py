@@ -40,11 +40,7 @@ Usage:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from typing import TypedDict
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 from Draft_IQ.systems.draft_value import get_pick_value
 from Market_IQ.systems.market_value import (
@@ -53,7 +49,6 @@ from Market_IQ.systems.market_value import (
     _normalise_pos,
     ContractTier,
 )
-
 
 # ---------------------------------------------------------------------------
 # Tier → base JJ value ranges
@@ -93,7 +88,6 @@ _FLEECED_THRESHOLD     = 0.30   # 30%+ net difference = FLEECED
 _CLEAR_WIN_THRESHOLD   = 0.15
 _SLIGHT_WIN_THRESHOLD  = 0.05
 
-
 class PlayerSpec(TypedDict):
     name: str
     position: str
@@ -102,12 +96,10 @@ class PlayerSpec(TypedDict):
     years_remaining: int
     rookie_deal: bool       # True if on a cheap rookie contract
 
-
 class TradeSide(TypedDict):
     label: str
     players: list[PlayerSpec]
     picks: list[int]        # overall pick numbers
-
 
 # ---------------------------------------------------------------------------
 # Core conversion: player → JJ pick-equivalent value
@@ -149,10 +141,8 @@ def player_pick_value(
 
     return round(base_jj, 1)
 
-
 def picks_total_value(picks: list[int]) -> float:
     return sum(get_pick_value(p) for p in picks)
-
 
 # ---------------------------------------------------------------------------
 # Trade evaluation
@@ -233,7 +223,6 @@ def evaluate_trade(
         "notes":   notes,
     }
 
-
 def _generate_notes(ra: dict, rb: dict, net: float, winner: str, verdict: str) -> list[str]:
     notes: list[str] = []
 
@@ -280,7 +269,6 @@ def _generate_notes(ra: dict, rb: dict, net: float, winner: str, verdict: str) -
                 )
 
     return notes
-
 
 # ---------------------------------------------------------------------------
 # Display helper

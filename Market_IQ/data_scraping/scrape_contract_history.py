@@ -25,7 +25,6 @@ Usage:
 from __future__ import annotations
 
 import re
-import sys
 import time
 import logging
 from datetime import datetime, timedelta
@@ -33,8 +32,6 @@ from pathlib import Path
 
 import requests
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +68,6 @@ _HEADERS = {
     "Accept": "text/html,application/xhtml+xml,*/*;q=0.9",
 }
 
-
 def _parse_dollars(text: str) -> float:
     """'$150,815,000' → 150.815 (millions)."""
     t = text.strip().lstrip("$").replace(",", "")
@@ -83,7 +79,6 @@ def _parse_dollars(text: str) -> float:
         return 0.0
     return val / 1_000_000 if val >= 10_000 else val
 
-
 def _parse_pct(text: str) -> float:
     """'24.1%' → 24.1 (percentage points of cap)."""
     t = text.strip().rstrip("%")
@@ -93,7 +88,6 @@ def _parse_pct(text: str) -> float:
         return float(t)
     except ValueError:
         return 0.0
-
 
 def _parse_history_table(html: str, position_group: str) -> list[dict]:
     """
@@ -166,7 +160,6 @@ def _parse_history_table(html: str, position_group: str) -> list[dict]:
         })
     return records
 
-
 # ---------------------------------------------------------------------------
 # Cache + public API
 # ---------------------------------------------------------------------------
@@ -174,14 +167,12 @@ def _parse_history_table(html: str, position_group: str) -> list[dict]:
 def _all_path() -> Path:
     return _CACHE_DIR / "all.csv"
 
-
 def _cache_is_fresh() -> bool:
     p = _all_path()
     if not p.exists():
         return False
     age = datetime.now() - datetime.fromtimestamp(p.stat().st_mtime)
     return age < timedelta(days=_CACHE_MAX_AGE_DAYS)
-
 
 def scrape_contract_history(force: bool = False, delay: float = 1.5) -> pd.DataFrame:
     """Scrape (or load cached) contract history for every position."""
@@ -221,7 +212,6 @@ def scrape_contract_history(force: bool = False, delay: float = 1.5) -> pd.DataF
     _derive_cap_table(merged)
     return merged
 
-
 def _derive_cap_table(history_df: pd.DataFrame) -> None:
     """
     Back out the league salary cap per year from the data itself:
@@ -238,7 +228,6 @@ def _derive_cap_table(history_df: pd.DataFrame) -> None:
     print("Derived salary cap (recent):",
           {int(r.signed_year): float(r.cap_millions) for r in recent.itertuples()})
 
-
 def load_history_cache() -> pd.DataFrame:
     if not _all_path().exists():
         raise FileNotFoundError(
@@ -247,7 +236,6 @@ def load_history_cache() -> pd.DataFrame:
         )
     return pd.read_csv(_all_path())
 
-
 def load_cap_by_year() -> dict[int, float]:
     """Return {signing_year: league cap in $M} derived from OTC data."""
     p = _CACHE_DIR / "cap_by_year.csv"
@@ -255,7 +243,6 @@ def load_cap_by_year() -> dict[int, float]:
         raise FileNotFoundError("No cap table. Run scrape_contract_history() first.")
     df = pd.read_csv(p)
     return {int(r.signed_year): float(r.cap_millions) for r in df.itertuples()}
-
 
 if __name__ == "__main__":
     scrape_contract_history(force=True)

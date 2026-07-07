@@ -30,12 +30,8 @@ Usage:
     python -m Market_IQ.main --market --league-year 2026
 """
 
-import sys
 import argparse
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 
 # ---------------------------------------------------------------------------
 # Display helpers
@@ -46,7 +42,6 @@ def _header(title: str) -> None:
     print(f"  {title}")
     print(f"{'-'*60}")
 
-
 # ---------------------------------------------------------------------------
 # Sub-commands
 # ---------------------------------------------------------------------------
@@ -55,7 +50,6 @@ def cmd_update() -> None:
     from Market_IQ.systems.updater import run_update
     _header("Market_IQ - Updating data")
     run_update(force_contracts=True)
-
 
 def _load_market_df(league_year: int | None):
     """
@@ -80,7 +74,6 @@ def _load_market_df(league_year: int | None):
             f"Archived years: {available or '(none yet)'}"
         )
 
-
 def cmd_market(position: str | None, league_year: int | None = None) -> None:
     from Market_IQ.systems.market_value import (
         build_benchmarks, positional_market_summary, annotate_contracts,
@@ -100,7 +93,6 @@ def cmd_market(position: str | None, league_year: int | None = None) -> None:
         _header(f"Market_IQ - Positional Market Summary (AAV in $M) - {year_label}")
         summary = positional_market_summary(df, benchmarks)
         print(summary.to_string(index=False))
-
 
 def cmd_player(name: str, position: str, aav: float, age: int) -> None:
     from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
@@ -125,7 +117,6 @@ def cmd_player(name: str, position: str, aav: float, age: int) -> None:
     sign = "+" if diff >= 0 else ""
     print(f"  Delta    : {sign}${diff:.1f}M vs. fair market")
     print(f"  Verdict  : {verdict}")
-
 
 def cmd_trade(args: argparse.Namespace) -> None:
     from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
@@ -172,7 +163,6 @@ def cmd_trade(args: argparse.Namespace) -> None:
     result = evaluate_trade(side_a, side_b, benchmarks)
     print_trade_result(result)
 
-
 def cmd_transactions(days: int, tx_type: str | None) -> None:
     from Market_IQ.data_scraping.scrape_transactions import load_recent_transactions
 
@@ -197,7 +187,6 @@ def cmd_transactions(days: int, tx_type: str | None) -> None:
         df["description"] = df["description"].str[:70]
 
     print(df[cols].sort_values("date", ascending=False).head(50).to_string(index=False))
-
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -276,7 +265,6 @@ def main() -> None:
         cmd_transactions(args.days, args.type)
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

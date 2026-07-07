@@ -20,7 +20,6 @@ Usage:
 from __future__ import annotations
 
 import re
-import sys
 import time
 import logging
 from datetime import datetime, timedelta
@@ -32,7 +31,6 @@ import requests
 import pandas as pd
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from Core.contract import Contract
 
 logger = logging.getLogger(__name__)
@@ -72,7 +70,6 @@ _HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-
 # ---------------------------------------------------------------------------
 # Dollar / year parsing helpers
 # ---------------------------------------------------------------------------
@@ -95,14 +92,12 @@ def _parse_dollars(text: str) -> float:
         return val / 1_000_000
     return val
 
-
 def _parse_int(text: str) -> Optional[int]:
     t = text.strip()
     if not t or t in ("-", "N/A"):
         return None
     digits = re.sub(r"[^\d]", "", t)
     return int(digits) if digits else None
-
 
 # ---------------------------------------------------------------------------
 # HTML parsing
@@ -220,7 +215,6 @@ def _parse_otc_table(html: str, position_group: str, source_url: str) -> list[Co
 
     return contracts
 
-
 # ---------------------------------------------------------------------------
 # Fetch layer  (requests → Playwright fallback)
 # ---------------------------------------------------------------------------
@@ -229,7 +223,6 @@ def _fetch_static(url: str) -> str:
     r = requests.get(url, headers=_HEADERS, timeout=20)
     r.raise_for_status()
     return r.text
-
 
 def _fetch_playwright(url: str) -> str:
     from playwright.sync_api import sync_playwright
@@ -254,7 +247,6 @@ def _fetch_playwright(url: str) -> str:
             ctx.close()
             browser.close()
 
-
 def _fetch_page(url: str, use_playwright: bool = False) -> str:
     if use_playwright:
         return _fetch_playwright(url)
@@ -269,14 +261,12 @@ def _fetch_page(url: str, use_playwright: bool = False) -> str:
         logger.warning(f"Static fetch failed ({e}); falling back to Playwright")
         return _fetch_playwright(url)
 
-
 # ---------------------------------------------------------------------------
 # Cache helpers
 # ---------------------------------------------------------------------------
 
 def _cache_path(position_slug: str) -> Path:
     return _CACHE_DIR / f"{position_slug}.csv"
-
 
 def _cache_is_fresh(position_slug: str) -> bool:
     p = _cache_path(position_slug)
@@ -285,18 +275,15 @@ def _cache_is_fresh(position_slug: str) -> bool:
     age = datetime.now() - datetime.fromtimestamp(p.stat().st_mtime)
     return age < timedelta(hours=_CACHE_MAX_AGE_HOURS)
 
-
 def _save_cache(contracts: list[Contract], position_slug: str) -> None:
     _CACHE_DIR.mkdir(parents=True, exist_ok=True)
     pd.DataFrame([asdict(c) for c in contracts]).to_csv(
         _cache_path(position_slug), index=False
     )
 
-
 def _load_cache(position_slug: str) -> pd.DataFrame:
     p = _cache_path(position_slug)
     return pd.read_csv(p) if p.exists() else pd.DataFrame()
-
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -328,7 +315,6 @@ def scrape_position(position_slug: str, force: bool = False) -> pd.DataFrame:
     print(f"[{pos_group}] {len(contracts)} contracts scraped and cached.")
     return pd.DataFrame([asdict(c) for c in contracts])
 
-
 def scrape_all_positions(force: bool = False, delay: float = 1.5) -> pd.DataFrame:
     """
     Scrape contracts for all tracked positions and return a merged DataFrame.
@@ -351,7 +337,6 @@ def scrape_all_positions(force: bool = False, delay: float = 1.5) -> pd.DataFram
     merged.to_csv(all_path, index=False)
     print(f"\nAll contracts: {len(merged)} rows -> {all_path}")
     return merged
-
 
 def load_contracts_cache() -> pd.DataFrame:
     """Load the combined contracts cache. Raise if not found."""

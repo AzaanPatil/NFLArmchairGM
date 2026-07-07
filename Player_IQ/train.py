@@ -17,12 +17,6 @@ Or trigger from main.py:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
-
 def run_training(verbose: bool = True) -> None:
     from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
     from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
@@ -80,7 +74,6 @@ def run_training(verbose: bool = True) -> None:
     print("\nTraining complete. Run predictions with:")
     print("  python -m Player_IQ.main --player \"Justin Jefferson\" --position WR --age 27")
 
-
 def _train_contracts_only(contracts_df) -> None:
     """Minimal fallback: train on age + position + no stats. Lower accuracy."""
     import numpy as np
@@ -108,7 +101,6 @@ def _train_contracts_only(contracts_df) -> None:
     model = PlayerValueModel.train(X, y, [], n_estimators=100)
     model.save()
     print(f"\n  {model.eval_summary()}")
-
 
 if __name__ == "__main__":
     run_training()

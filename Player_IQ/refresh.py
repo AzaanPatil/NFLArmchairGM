@@ -20,18 +20,14 @@ Safe to run directly / synchronously too:
 from __future__ import annotations
 
 import json
-import sys
 from datetime import datetime
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
 
 _DATA_DIR = Path(__file__).parent / "data"
 _STATE_PATH = _DATA_DIR / "state.json"
 _LOCK_PATH = _DATA_DIR / ".refresh.lock"
 _ARCHIVE_ROOT = _DATA_DIR / "archive"
 _MODEL_DIR = _DATA_DIR / "models"
-
 
 def _load_state() -> dict:
     if _STATE_PATH.exists():
@@ -41,11 +37,9 @@ def _load_state() -> dict:
             pass
     return {}
 
-
 def _save_state(state: dict) -> None:
     _DATA_DIR.mkdir(parents=True, exist_ok=True)
     _STATE_PATH.write_text(json.dumps(state, indent=2))
-
 
 def run_full_refresh(start_year: int = 2015) -> None:
     from Player_IQ.data_scraping.scrape_player_stats import scrape_all_stats
@@ -81,7 +75,6 @@ def run_full_refresh(start_year: int = 2015) -> None:
         _LOCK_PATH.unlink()
 
     print("[Player_IQ refresh] Done.")
-
 
 if __name__ == "__main__":
     try:

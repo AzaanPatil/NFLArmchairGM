@@ -29,14 +29,9 @@ Usage:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from typing import Sequence
 
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 
 # ---------------------------------------------------------------------------
 # The chart — picks 1-224 mapped to point values
@@ -83,7 +78,6 @@ _JJ_CHART: dict[int, float] = {
 # Picks beyond 224 (NFL compensatory selections) get a floor value of 1.
 _JJ_FLOOR = 1.0
 
-
 # ---------------------------------------------------------------------------
 # Core lookup
 # ---------------------------------------------------------------------------
@@ -91,7 +85,6 @@ _JJ_FLOOR = 1.0
 def get_pick_value(pick: int) -> float:
     """Return the Jimmy Johnson chart value for an overall pick number."""
     return float(_JJ_CHART.get(pick, _JJ_FLOOR))
-
 
 # ---------------------------------------------------------------------------
 # Trade evaluation
@@ -149,7 +142,6 @@ def trade_summary(
         "picks_b_gives": b_annotated,
     }
 
-
 def print_trade(result: dict) -> None:
     """Pretty-print a trade_summary result."""
     a, b = result["label_a"], result["label_b"]
@@ -172,7 +164,6 @@ def print_trade(result: dict) -> None:
     print(f"  Winner: {result['winner']}")
     print(f"{'-'*50}\n")
 
-
 # ---------------------------------------------------------------------------
 # DataFrame utilities
 # ---------------------------------------------------------------------------
@@ -185,7 +176,6 @@ def add_jj_values(df: pd.DataFrame, pick_col: str = "pick") -> pd.DataFrame:
     out = df.copy()
     out["jj_value"] = out[pick_col].apply(get_pick_value)
     return out
-
 
 def team_draft_capital(df: pd.DataFrame, pick_col: str = "pick") -> pd.DataFrame:
     """
@@ -205,7 +195,6 @@ def team_draft_capital(df: pd.DataFrame, pick_col: str = "pick") -> pd.DataFrame
     )
     result["avg_jj_per_pick"] = (result["total_jj_value"] / result["pick_count"]).round(1)
     return result.sort_values("total_jj_value", ascending=False).reset_index(drop=True)
-
 
 def pick_value_table(start: int = 1, end: int = 256) -> pd.DataFrame:
     """Return a DataFrame of pick → JJ value for the given range."""

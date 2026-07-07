@@ -23,7 +23,6 @@ Usage:
 from __future__ import annotations
 
 import re
-import sys
 import time
 import logging
 from dataclasses import asdict
@@ -34,7 +33,6 @@ from typing import Optional
 import pandas as pd
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from Core.player_season import PlayerSeason
 
 logger = logging.getLogger(__name__)
@@ -73,7 +71,6 @@ _HEADERS = {
     ),
 }
 
-
 # ---------------------------------------------------------------------------
 # Playwright fetch
 # ---------------------------------------------------------------------------
@@ -110,7 +107,6 @@ def _fetch_rendered(url: str, show_more_clicks: int = _SHOW_MORE_CLICKS) -> str:
             ctx.close()
             browser.close()
 
-
 # ---------------------------------------------------------------------------
 # HTML parser
 # ---------------------------------------------------------------------------
@@ -124,11 +120,9 @@ def _safe_float(text: str) -> Optional[float]:
     except ValueError:
         return None
 
-
 def _extract_espn_id(href: str) -> str:
     m = _ESPN_PLAYER_ID_RE.search(href)
     return m.group(1) if m else ""
-
 
 def _parse_stats_page(html: str, category: str, season: int) -> list[dict]:
     """
@@ -215,7 +209,6 @@ def _parse_stats_page(html: str, category: str, season: int) -> list[dict]:
         })
 
     return records
-
 
 # ---------------------------------------------------------------------------
 # Category → PlayerSeason assembler
@@ -312,7 +305,6 @@ def _records_to_player_seasons(
 
     return seasons
 
-
 # ---------------------------------------------------------------------------
 # Category-aware stat parsing  (rename duplicate column names by category)
 # ---------------------------------------------------------------------------
@@ -346,7 +338,6 @@ _CATEGORY_RENAMES: dict[str, dict[str, str]] = {
 _CATEGORY_RENAMES["defense_sacks"] = _CATEGORY_RENAMES["defense"]
 _CATEGORY_RENAMES["defense_ints"] = _CATEGORY_RENAMES["defense"]
 
-
 def _rename_cols(records: list[dict], category: str) -> list[dict]:
     renames = _CATEGORY_RENAMES.get(category, {})
     if not renames:
@@ -360,14 +351,12 @@ def _rename_cols(records: list[dict], category: str) -> list[dict]:
         out.append(row)
     return out
 
-
 # ---------------------------------------------------------------------------
 # Cache layer
 # ---------------------------------------------------------------------------
 
 def _cache_path(year: int, category: str) -> Path:
     return _CACHE_DIR / str(year) / f"{category}.csv"
-
 
 def _is_cached(year: int, category: str, max_age_hours: Optional[float] = None) -> bool:
     """
@@ -384,19 +373,16 @@ def _is_cached(year: int, category: str, max_age_hours: Optional[float] = None) 
     age_hours = (time.time() - p.stat().st_mtime) / 3600
     return age_hours < max_age_hours
 
-
 def _save_cache(records: list[dict], year: int, category: str) -> None:
     p = _cache_path(year, category)
     p.parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(records).to_csv(p, index=False)
-
 
 def _load_cache(year: int, category: str) -> list[dict]:
     p = _cache_path(year, category)
     if not p.exists():
         return []
     return pd.read_csv(p).to_dict("records")
-
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -452,7 +438,6 @@ def scrape_stats_category(
 
     return all_records
 
-
 def scrape_all_stats(
     start: int = 2015,
     end: int = 2024,
@@ -491,7 +476,6 @@ def scrape_all_stats(
     df.to_csv(out_path, index=False)
     print(f"\nAll stats: {len(df)} player-seasons -> {out_path}")
     return df
-
 
 def load_stats_cache() -> pd.DataFrame:
     """Load the merged stats cache. Raise if not found."""

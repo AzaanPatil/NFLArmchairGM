@@ -46,14 +46,11 @@ Maturity / projection
 from __future__ import annotations
 
 import re
-import sys
 from pathlib import Path
 from typing import Optional
 
 import numpy as np
 import pandas as pd
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
 _ADJUST_DIR = Path(__file__).parent.parent / "data" / "adjustments"
 
@@ -88,12 +85,10 @@ _POS_GROUP: dict[str, str] = {
 
 POSITION_GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K/P"]
 
-
 def _normalise_name(name: str) -> str:
     n = re.sub(r"[^a-z ]", "", str(name).lower().strip())
     # Strip generational suffixes so "Henry Ruggs III" matches "Henry Ruggs"
     return re.sub(r"\s+(jr|sr|ii|iii|iv|v)$", "", n).strip()
-
 
 def _load_adjustments() -> tuple[dict, dict]:
     """Return ({(norm_name, year): notes}, {(norm_name, year): severity})."""
@@ -110,7 +105,6 @@ def _load_adjustments() -> tuple[dict, dict]:
             penalties[(_normalise_name(r.player_name), int(r.draft_year))] = float(r.severity)
 
     return deceased, penalties
-
 
 # ---------------------------------------------------------------------------
 # Scoring
@@ -135,7 +129,6 @@ def _prepare(draft_df: pd.DataFrame) -> pd.DataFrame:
     df["is_deceased_exempt"] = [k in deceased for k in keys]
     df["off_field_severity"] = [penalties.get(k, 0.0) for k in keys]
     return df
-
 
 def _expectation_curve(
     prepared: pd.DataFrame,
@@ -167,7 +160,6 @@ def _expectation_curve(
     smooth = raw.rolling(15, center=True, min_periods=1).mean()
     return np.maximum(smooth.to_numpy(), 1.0)
 
-
 def _accrual_share(prepared: pd.DataFrame, elapsed: int) -> float:
     """
     Empirical share of eventual class AV banked after `elapsed` seasons,
@@ -188,7 +180,6 @@ def _accrual_share(prepared: pd.DataFrame, elapsed: int) -> float:
     banked = float((mature["w_av"] * np.minimum(elapsed, career_len) / career_len).sum())
     return banked / total
 
-
 def _contribution(row: pd.Series, expected: np.ndarray) -> float:
     """One player's (possibly penalized) contribution to his class."""
     score = float(row["player_score"])
@@ -197,7 +188,6 @@ def _contribution(row: pd.Series, expected: np.ndarray) -> float:
         slot_exp = float(expected[int(row["pick"]) - 1])
         score = score - 2.0 * sev * max(score, slot_exp)
     return score
-
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -316,7 +306,6 @@ def class_rankings(
         no_data = no_data.assign(rank=None, rank_best=None, rank_worst=None)
         ranked = pd.concat([ranked, no_data], ignore_index=True)
     return ranked
-
 
 def class_detail(
     draft_df: pd.DataFrame,

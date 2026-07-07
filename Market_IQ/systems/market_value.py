@@ -24,15 +24,10 @@ Usage:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
 from typing import Literal
 
 import pandas as pd
 import numpy as np
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 
 # ---------------------------------------------------------------------------
 # Position normalisation  (mirrors Draft_IQ/systems/positional_value.py)
@@ -77,14 +72,12 @@ _TIER_PERCENTILES = {
 _OVERPAID_THRESHOLD = 0.20   # 20% above fair-market → OVERPAID
 _VALUE_THRESHOLD    = 0.15   # 15% below fair-market → VALUE
 
-
 # ---------------------------------------------------------------------------
 # Benchmark builder
 # ---------------------------------------------------------------------------
 
 def _normalise_pos(raw_pos: str) -> str:
     return _POS_GROUP.get(str(raw_pos).strip().upper(), "OTHER")
-
 
 def build_benchmarks(df: pd.DataFrame) -> dict[str, dict]:
     """
@@ -128,7 +121,6 @@ def build_benchmarks(df: pd.DataFrame) -> dict[str, dict]:
 
     return benchmarks
 
-
 # ---------------------------------------------------------------------------
 # Classification
 # ---------------------------------------------------------------------------
@@ -160,7 +152,6 @@ def classify_contract(
         return "BACKUP"
     return "MINIMUM"
 
-
 def expected_aav(
     position: str,
     tier: ContractTier,
@@ -182,7 +173,6 @@ def expected_aav(
         "MINIMUM":   0,
     }
     return pcts.get(mapping.get(tier, 0), 0.0)
-
 
 def market_verdict(
     position: str,
@@ -224,7 +214,6 @@ def market_verdict(
         return "VALUE"
     return "FAIR"
 
-
 # ---------------------------------------------------------------------------
 # Summary tables
 # ---------------------------------------------------------------------------
@@ -249,7 +238,6 @@ def positional_market_summary(
         })
     return pd.DataFrame(rows)
 
-
 def annotate_contracts(
     df: pd.DataFrame,
     benchmarks: dict[str, dict],
@@ -272,7 +260,6 @@ def annotate_contracts(
         axis=1,
     )
     return out
-
 
 def top_contracts_by_position(
     df: pd.DataFrame,

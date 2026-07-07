@@ -85,6 +85,27 @@ NFLArmchairGM/
 
 ---
 
+## 🌐 Web Application (Django, in progress)
+
+The project is now also an installable Python package with a Django + DRF
+backend scaffold under `webapp/` (React frontend planned). The CLI modules
+above are unaffected — this sits alongside them, and Phase 2+ will expose
+their data through a real API.
+
+```bash
+pip install -e ".[web]"      # editable install + Django/DRF/psycopg
+cp .env.example .env         # optional — defaults to local SQLite
+python manage.py migrate
+python manage.py import_teams
+python manage.py createsuperuser   # optional, for /admin/
+python manage.py runserver
+```
+
+Set `DATABASE_URL` in `.env` to point at Postgres for anything beyond
+local dev (see `.env.example`).
+
+---
+
 ## 🔄 Data Pipeline
 
 ```text

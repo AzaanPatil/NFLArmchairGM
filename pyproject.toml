@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nflarmchairgm"
+version = "0.1.0"
+description = "NFL front-office simulation platform: draft analysis, contract market value, and player value modeling."
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "playwright>=1.40.0",
+    "beautifulsoup4>=4.12.0",
+    "lxml>=4.9.0",
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    "schedule>=1.2.0",
+    "scikit-learn>=1.3.0",
+]
+
+[project.optional-dependencies]
+web = [
+    "django>=5.0",
+    "djangorestframework>=3.15",
+    "django-environ>=0.11",
+    "psycopg[binary]>=3.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["Core*", "Draft_IQ*", "Market_IQ*", "Player_IQ*", "Utils*", "webapp*", "accounts*", "content*", "cap*", "rosters*", "forum*", "sitecontrol*"]

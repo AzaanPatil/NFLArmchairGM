@@ -31,8 +31,6 @@ import time
 from datetime import datetime, date
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 try:
     import schedule
 except ImportError:
@@ -59,7 +57,6 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-
 # ---------------------------------------------------------------------------
 # NFL calendar logic
 # ---------------------------------------------------------------------------
@@ -67,7 +64,6 @@ logger = logging.getLogger(__name__)
 def _current_interval_hours() -> int:
     """Return how many hours to wait between update runs, based on today's date."""
     return nfl_update_interval_hours()
-
 
 def _season_label() -> str:
     today = date.today()
@@ -78,13 +74,11 @@ def _season_label() -> str:
     if m in (7, 8):                        return "Training Camp"
     return "Offseason"
 
-
 # ---------------------------------------------------------------------------
 # Job
 # ---------------------------------------------------------------------------
 
 _running = True
-
 
 def _update_job() -> None:
     label = _season_label()
@@ -95,7 +89,6 @@ def _update_job() -> None:
     except Exception as e:
         logger.error(f"Update failed: {e}", exc_info=True)
 
-
 def _reschedule(interval_hours: int) -> None:
     """Clear all jobs and register a fresh one at the new interval."""
     schedule.clear()
@@ -105,12 +98,10 @@ def _reschedule(interval_hours: int) -> None:
         f"[{_season_label()} mode]."
     )
 
-
 def _handle_signal(sig, frame) -> None:
     global _running
     logger.info("Shutdown signal received — stopping scheduler.")
     _running = False
-
 
 # ---------------------------------------------------------------------------
 # Entry point
@@ -154,7 +145,6 @@ def run() -> None:
         time.sleep(60)   # check every minute for pending jobs
 
     logger.info("Scheduler stopped cleanly.")
-
 
 if __name__ == "__main__":
     run()

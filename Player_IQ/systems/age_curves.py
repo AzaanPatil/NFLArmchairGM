@@ -29,11 +29,6 @@ Usage:
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 _POS_GROUP: dict[str, str] = {
     "QB": "QB", "WR": "WR",
     "RB": "RB", "HB": "RB", "FB": "RB",
@@ -46,10 +41,8 @@ _POS_GROUP: dict[str, str] = {
     "K": "K/P", "P": "K/P", "LS": "K/P",
 }
 
-
 def _normalise_pos(raw: str) -> str:
     return _POS_GROUP.get(str(raw).strip().upper(), "OTHER")
-
 
 # ---------------------------------------------------------------------------
 # Position curve parameters
@@ -85,7 +78,6 @@ _CURVE_PARAMS: dict[str, dict] = {
 _FLOOR = 0.10   # minimum relative value (still active but severely diminished)
 _ENTRY_AGE = 22.0
 
-
 def production_factor(age: float, position: str) -> float:
     """
     Return a multiplier in [0.10, 1.00] representing a player's market value
@@ -120,16 +112,13 @@ def production_factor(age: float, position: str) -> float:
     factor = max(1.0 - decline, _FLOOR)
     return round(factor, 3)
 
-
 def peak_age_for(position: str) -> float:
     pos = _normalise_pos(position)
     return float(_CURVE_PARAMS.get(pos, _CURVE_PARAMS["OTHER"])["peak_age"])
 
-
 def retire_age_for(position: str) -> float:
     pos = _normalise_pos(position)
     return float(_CURVE_PARAMS.get(pos, _CURVE_PARAMS["OTHER"])["retire_age"])
-
 
 def peak_value_age(position: str, current_age: float, stats_df=None) -> float:
     """
@@ -144,7 +133,6 @@ def peak_value_age(position: str, current_age: float, stats_df=None) -> float:
     if current_age >= pos_peak:
         return pos_peak
     return min(current_age + 2, pos_peak)  # project up to 2 years forward
-
 
 def decline_projection(
     position: str,
@@ -161,7 +149,6 @@ def decline_projection(
         result[int(age)] = production_factor(age, position)
     return result
 
-
 def age_adjusted_aav(
     peak_aav: float,
     position: str,
@@ -170,7 +157,6 @@ def age_adjusted_aav(
     """Scale a known peak AAV down to current market value based on age."""
     current_factor = production_factor(current_age, position)
     return round(peak_aav * current_factor, 2)
-
 
 def implied_peak_aav(
     current_aav: float,
@@ -185,7 +171,6 @@ def implied_peak_aav(
     if current_factor <= 0:
         return current_aav
     return round(current_aav / current_factor, 2)
-
 
 # ---------------------------------------------------------------------------
 # Injury / durability adjustment

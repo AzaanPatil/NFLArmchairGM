@@ -40,8 +40,6 @@ from typing import Optional
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
-
 # Position group mapping (mirrors Market_IQ)
 _POS_GROUP: dict[str, str] = {
     "QB": "QB",
@@ -72,16 +70,13 @@ FEATURE_NAMES = [
     "career_best_rush_yds_pg", "career_best_sacks_pg",
 ]
 
-
 def _normalise_pos(raw: str) -> str:
     return _POS_GROUP.get(str(raw).strip().upper(), "OTHER")
-
 
 def _normalise_name(name: str) -> str:
     """Lowercase, strip punctuation for fuzzy matching."""
     import re
     return re.sub(r"[^a-z ]", "", name.lower().strip())
-
 
 def _match_player(name: str, stats_index: dict[str, list[str]]) -> Optional[str]:
     """
@@ -99,13 +94,11 @@ def _match_player(name: str, stats_index: dict[str, list[str]]) -> Optional[str]
         return stats_index[close[0]][0]
     return None
 
-
 def _safe(df_row: pd.Series, col: str, default: float = 0.0) -> float:
     val = df_row.get(col, default)
     if val is None or (isinstance(val, float) and np.isnan(val)):
         return default
     return float(val)
-
 
 # ---------------------------------------------------------------------------
 # Per-season feature extractor
@@ -143,7 +136,6 @@ def _season_features(season_row: pd.Series) -> dict:
         "ff_pg":          pg("forced_fumbles"),
     }
 
-
 # ---------------------------------------------------------------------------
 # Shared stats lookup + feature vector builder
 # ---------------------------------------------------------------------------
@@ -154,7 +146,6 @@ def build_stats_index(stats_df: pd.DataFrame) -> dict[str, list[str]]:
         n: list(g["player_name"].unique())
         for n, g in stats_df.groupby("_norm_name")
     }
-
 
 def _player_season_table(
     stats_df: pd.DataFrame,
@@ -207,7 +198,6 @@ def _player_season_table(
     # One row per season: keep the row with the most games played
     grp = grp.sort_values("games", ascending=False).drop_duplicates("season")
     return _remember(grp.set_index("season"))
-
 
 def build_feature_vector(
     pos: str,
@@ -292,7 +282,6 @@ def build_feature_vector(
         _career_best("sacks_pg"),
     ]
 
-
 # ---------------------------------------------------------------------------
 # Main builder
 # ---------------------------------------------------------------------------
@@ -343,7 +332,6 @@ def build_training_matrix(
     X = np.array(X_rows, dtype=np.float32)
     y = np.array(y_vals, dtype=np.float32)
     return X, y, names
-
 
 def build_training_matrix_history(
     history_df: pd.DataFrame,
@@ -437,7 +425,6 @@ def build_training_matrix_history(
     X = np.array(X_rows, dtype=np.float32)
     y = np.array(y_vals, dtype=np.float32)
     return X, y, names
-
 
 def player_to_features(
     player_name: str,

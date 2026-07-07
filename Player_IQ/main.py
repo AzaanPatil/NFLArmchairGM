@@ -24,12 +24,7 @@ Usage:
 
 from __future__ import annotations
 
-import sys
 import argparse
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).parent.parent))
-
 
 # ---------------------------------------------------------------------------
 # Display helpers
@@ -39,7 +34,6 @@ def _header(title: str) -> None:
     print(f"\n{'-'*60}")
     print(f"  {title}")
     print(f"{'-'*60}")
-
 
 def _print_value_report(report: dict) -> None:
     """Pretty-print a value_report() dict."""
@@ -68,7 +62,6 @@ def _print_value_report(report: dict) -> None:
         for note in report["notes"]:
             print(f"    - {note}")
 
-
 # ---------------------------------------------------------------------------
 # Sub-commands
 # ---------------------------------------------------------------------------
@@ -80,11 +73,9 @@ def cmd_scrape(start: int, end: int, force: bool) -> None:
     df = scrape_all_stats(start=start, end=end, force=force)
     print(f"\nDone. {len(df)} total player-seasons cached.")
 
-
 def cmd_train() -> None:
     from Player_IQ.train import run_training
     run_training()
-
 
 def cmd_player(
     player_name: str,
@@ -123,7 +114,6 @@ def cmd_player(
         )
 
     _print_value_report(report)
-
 
 def cmd_trade_with_players(args: argparse.Namespace) -> None:
     """
@@ -183,7 +173,6 @@ def cmd_trade_with_players(args: argparse.Namespace) -> None:
     result = evaluate_trade(side_a, side_b, benchmarks)
     print_trade_result(result)
 
-
 def cmd_model_info() -> None:
     from Player_IQ.systems.value_model import PlayerValueModel
     try:
@@ -192,7 +181,6 @@ def cmd_model_info() -> None:
         print(f"  {model.eval_summary()}")
     except FileNotFoundError as e:
         print(f"\n  No model found: {e}")
-
 
 # ---------------------------------------------------------------------------
 # CLI
@@ -254,7 +242,6 @@ def main() -> None:
         cmd_model_info()
     else:
         parser.print_help()
-
 
 if __name__ == "__main__":
     main()

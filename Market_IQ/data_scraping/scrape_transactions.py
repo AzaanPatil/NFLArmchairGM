@@ -21,7 +21,6 @@ Usage:
 from __future__ import annotations
 
 import re
-import sys
 import time
 import logging
 from datetime import date, timedelta
@@ -32,7 +31,6 @@ import requests
 import pandas as pd
 from bs4 import BeautifulSoup
 
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from Core.transaction import Transaction, classify_transaction
 
 logger = logging.getLogger(__name__)
@@ -77,11 +75,9 @@ _ESPN_TEAM_MAP: dict[str, str] = {
     "KC": "KC",
 }
 
-
 def _normalise_team(team: str) -> str:
     t = team.strip().upper()
     return _ESPN_TEAM_MAP.get(t, t)
-
 
 # ---------------------------------------------------------------------------
 # HTML parser
@@ -177,7 +173,6 @@ def _parse_transactions_page(html: str, date_str: str) -> list[Transaction]:
 
     return transactions
 
-
 def _extract_player_name(desc: str) -> str:
     """Heuristic: extract the most likely player name from a transaction description."""
     # Try explicit pattern first
@@ -196,7 +191,6 @@ def _extract_player_name(desc: str) -> str:
 
     return ""
 
-
 # ---------------------------------------------------------------------------
 # Cache layer
 # ---------------------------------------------------------------------------
@@ -204,10 +198,8 @@ def _extract_player_name(desc: str) -> str:
 def _cache_path(date_str: str) -> Path:
     return _CACHE_DIR / f"{date_str}.csv"
 
-
 def _is_cached(date_str: str) -> bool:
     return _cache_path(date_str).exists()
-
 
 def _save_cache(transactions: list[Transaction], date_str: str) -> None:
     _CACHE_DIR.mkdir(parents=True, exist_ok=True)
@@ -215,14 +207,12 @@ def _save_cache(transactions: list[Transaction], date_str: str) -> None:
         _cache_path(date_str), index=False
     )
 
-
 def _load_cache(date_str: str) -> pd.DataFrame:
     p = _cache_path(date_str)
     # Zero-byte files mark days with no transactions — pd.read_csv chokes on them
     if not p.exists() or p.stat().st_size == 0:
         return pd.DataFrame()
     return pd.read_csv(p)
-
 
 # ---------------------------------------------------------------------------
 # Public API
@@ -259,7 +249,6 @@ def fetch_transactions_day(date_str: str, force: bool = False) -> pd.DataFrame:
 
     return pd.DataFrame([asdict(t) for t in transactions]) if transactions else pd.DataFrame()
 
-
 def fetch_transactions_range(
     start: str,
     end: str,
@@ -285,7 +274,6 @@ def fetch_transactions_range(
 
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
-
 def load_recent_transactions(days: int = 30) -> pd.DataFrame:
     """
     Load the last N days of cached transactions (no network call).
@@ -298,7 +286,6 @@ def load_recent_transactions(days: int = 30) -> pd.DataFrame:
         if not df.empty:
             frames.append(df)
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
-
 
 def new_transactions_since(last_checked: str) -> pd.DataFrame:
     """
