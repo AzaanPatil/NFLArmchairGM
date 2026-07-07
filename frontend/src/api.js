@@ -133,3 +133,27 @@ export function getWeaknesses(buildId, topN = 5) {
 export function getDepthChart(buildId) {
   return apiGet(`/api/rosters/builds/${buildId}/depth-chart/`);
 }
+
+// --- Phase 6: Forum (Guest reads, User posts/comments/votes) -------------
+
+export function listPosts(sort = "recent", team) {
+  const q = new URLSearchParams({ sort });
+  if (team) q.set("team", team);
+  return apiGet(`/api/forum/posts/?${q}`);
+}
+
+export function getPost(postId) {
+  return apiGet(`/api/forum/posts/${postId}/`);
+}
+
+export function publishBuild(buildId, title) {
+  return apiPost("/api/forum/posts/", { build_id: buildId, title });
+}
+
+export function addComment(postId, body) {
+  return apiPost(`/api/forum/posts/${postId}/comment/`, { body });
+}
+
+export function votePost(postId, value) {
+  return apiPost(`/api/forum/posts/${postId}/vote/`, { value });
+}

@@ -30,4 +30,5 @@ urlpatterns = [
     path('api/sitecontrol/', include('sitecontrol.urls')),
     path('api/', include('content.urls')),
     path('api/rosters/', include('rosters.urls')),
+    path('api/forum/', include('forum.urls')),
 ]

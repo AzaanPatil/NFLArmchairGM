@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   getTeams, listBuilds, createBuild, getBuild,
-  releasePlayer, getWeaknesses,
+  releasePlayer, getWeaknesses, publishBuild,
 } from "../api.js";
 
 /**
@@ -62,6 +62,14 @@ export default function ArmchairGM({ isAuthenticated }) {
     loadWeaknesses(build.id);
   }
 
+  async function handlePublish() {
+    if (!build) return;
+    const title = window.prompt("Title for this build post?", build.label);
+    if (!title) return;
+    await publishBuild(build.id, title);
+    alert("Published! Check the Forum tab.");
+  }
+
   if (!isAuthenticated) {
     return <p>Sign in to unlock Armchair GM — pick a real team and build your roster.</p>;
   }
@@ -105,6 +113,7 @@ export default function ArmchairGM({ isAuthenticated }) {
               Cap space (top-51): <strong>${build.cap_sheet.cap_space_offseason}M</strong> | Dead
               money: ${build.cap_sheet.dead_money_total}M | League cap: ${build.cap_sheet.league_cap}M
             </p>
+            <button onClick={handlePublish}>Publish to Forum</button>
           </section>
 
           {/* Phase 5 centerpiece */}

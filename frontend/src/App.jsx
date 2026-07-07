@@ -4,12 +4,14 @@ import DraftClassExplorer from "./pages/DraftClassExplorer.jsx";
 import MarketBrowser from "./pages/MarketBrowser.jsx";
 import PlayerValueTool from "./pages/PlayerValueTool.jsx";
 import ArmchairGM from "./pages/ArmchairGM.jsx";
+import Forum from "./pages/Forum.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
   gm: { label: "Armchair GM", Component: ArmchairGM },
+  forum: { label: "Forum", Component: Forum },
 };
 
 /**
