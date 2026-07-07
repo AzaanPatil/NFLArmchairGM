@@ -15,7 +15,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from content.models import Team
-from rosters import services
+from rosters import depth_chart, services
 from rosters.models import UserRosterBuild
 from rosters.serializers import UserRosterBuildDetailSerializer, UserRosterBuildSerializer
 
@@ -110,6 +110,27 @@ class UserRosterBuildViewSet(viewsets.ModelViewSet):
             receive_players=d.get("receive_players", []),
             receive_pick_rounds=d.get("receive_pick_rounds", []),
         )
+
+    @action(detail=True, methods=["get"])
+    def weaknesses(self, request, pk=None):
+        """
+        GET /api/rosters/builds/<id>/weaknesses/?top_n=5
+        The "most glaring weaknesses... with team depth" feature —
+        see rosters/depth_chart.py.
+        """
+        from dataclasses import asdict
+        build = self.get_object()
+        top_n = int(request.query_params.get("top_n", 5))
+        grades = depth_chart.team_weaknesses(build, top_n=top_n)
+        return Response({"weaknesses": [asdict(g) for g in grades]})
+
+    @action(detail=True, methods=["get"], url_path="depth-chart")
+    def depth_chart_view(self, request, pk=None):
+        """GET /api/rosters/builds/<id>/depth-chart/ — every position group, not just the worst N."""
+        from dataclasses import asdict
+        build = self.get_object()
+        grades = depth_chart.build_depth_chart(build)
+        return Response({"depth_chart": [asdict(g) for g in grades]})
 
     @action(detail=True, methods=["get"], url_path="suggest-aav")
     def suggest_aav(self, request, pk=None):

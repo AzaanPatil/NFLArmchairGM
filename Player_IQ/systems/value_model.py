@@ -221,16 +221,24 @@ class PlayerValueModel:
         games_pct_2yr: float = 0.85,
         games_pct_3yr: float = 0.85,
         current_year: Optional[int] = None,
+        stats_index: Optional[dict] = None,
+        memo: Optional[dict] = None,
     ) -> dict:
         """
         Full value report for one player:
           current_aav, peak_aav, current_jj, peak_jj,
           decline_curve, durability_mult, notes
+
+        Pass stats_index/memo (from Player_IQ.systems.features.
+        prepare_stats_for_inference) when valuing many players in one
+        pass — e.g. a whole roster — or each call independently repeats
+        an expensive full-table scan (~940ms/player; ~85s for a 89-man
+        roster without this, vs. well under a second with it).
         """
         # ---- Current value ----
         X_current = player_to_features(
             player_name, position, current_age, stats_df,
-            current_year=current_year,
+            current_year=current_year, stats_index=stats_index, memo=memo,
         )
         current_aav = float(self.predict_aav(X_current)[0])
 
@@ -246,8 +254,8 @@ class PlayerValueModel:
 
         X_peak = player_to_features(
             player_name, position, current_age, stats_df,
-            current_year=current_year,
-            age_override=peak_age,
+            current_year=current_year, age_override=peak_age,
+            stats_index=stats_index, memo=memo,
         )
         raw_peak = float(self.predict_aav(X_peak)[0])
 

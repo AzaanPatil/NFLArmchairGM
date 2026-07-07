@@ -205,6 +205,57 @@ class ArmchairGMTests(TestCase):
         self.assertEqual(resp.status_code, 400)
 
     # -----------------------------------------------------------------
+    # Depth chart / weaknesses
+    # -----------------------------------------------------------------
+
+    def test_depth_chart_covers_every_position_group(self):
+        from rosters.depth_chart import _POSITION_ORDER
+        build = self._make_build()
+        resp = self.client.get(f"/api/rosters/builds/{build.id}/depth-chart/")
+        self.assertEqual(resp.status_code, 200, resp.data)
+        positions = {g["position"] for g in resp.data["depth_chart"]}
+        self.assertEqual(positions, set(_POSITION_ORDER))
+
+    def test_weaknesses_are_ranked_worst_first(self):
+        build = self._make_build()
+        resp = self.client.get(f"/api/rosters/builds/{build.id}/weaknesses/?top_n=5")
+        self.assertEqual(resp.status_code, 200, resp.data)
+        scores = [w["weakness_score"] for w in resp.data["weaknesses"]]
+        self.assertEqual(len(scores), 5)
+        self.assertEqual(scores, sorted(scores, reverse=True))
+
+    def test_thin_position_flagged_after_cuts(self):
+        # Real KAN QB depth (4 rostered) doesn't trigger a THIN/LIGHT
+        # flag on its own — force the scenario by cutting down to one,
+        # same boundary this depth_chart._DEPTH_THRESHOLDS["QB"] draws
+        # the LIGHT line at (min=1, adequate=2).
+        build = self._make_build()
+        qbs = list(build.roster_entries.filter(is_active=True, player__position="QB"))
+        for entry in qbs[1:]:
+            entry.is_active = False
+            entry.save(update_fields=["is_active"])
+
+        resp = self.client.get(f"/api/rosters/builds/{build.id}/weaknesses/?top_n=11")
+        qb_grade = next(w for w in resp.data["weaknesses"] if w["position"] == "QB")
+        self.assertEqual(qb_grade["count"], 1)
+        self.assertEqual(qb_grade["depth_status"], "LIGHT")
+        self.assertTrue(any("below typical NFL depth" in n for n in qb_grade["notes"]))
+
+    def test_aging_starter_flagged_with_no_successor(self):
+        # Travis Kelce (real KAN contract) is well past a TE's positional
+        # peak age — should surface as a succession-risk note.
+        build = self._make_build()
+        resp = self.client.get(f"/api/rosters/builds/{build.id}/depth-chart/")
+        te_grade = next(g for g in resp.data["depth_chart"] if g["position"] == "TE")
+        self.assertIn("Travis Kelce", te_grade["aging_starters"])
+
+    def test_weaknesses_guest_forbidden(self):
+        build = self._make_build()
+        anon = APIClient()
+        resp = anon.get(f"/api/rosters/builds/{build.id}/weaknesses/")
+        self.assertIn(resp.status_code, (401, 403))
+
+    # -----------------------------------------------------------------
     # helpers
     # -----------------------------------------------------------------
 

@@ -86,3 +86,50 @@ export function getPlayerValueReport({ name, position, age, gamesPct, tier }) {
 export function evaluateTrade(sideA, sideB) {
   return apiPost("/api/trade/evaluate/", { side_a: sideA, side_b: sideB });
 }
+
+// --- Phase 4/5: Armchair GM (User tier — requires login) -----------------
+
+export function getTeams() {
+  return apiGet("/api/teams/");
+}
+
+export function listBuilds() {
+  return apiGet("/api/rosters/builds/");
+}
+
+export function createBuild(teamId, leagueYear, label) {
+  return apiPost("/api/rosters/builds/", { team: teamId, league_year: leagueYear, label });
+}
+
+export function getBuild(buildId) {
+  return apiGet(`/api/rosters/builds/${buildId}/`);
+}
+
+export function signPlayer(buildId, playerName, position, age, aav, years, guaranteedYears = 0) {
+  return apiPost(`/api/rosters/builds/${buildId}/sign/`, {
+    player_name: playerName, position, age, aav, years, guaranteed_years: guaranteedYears,
+  });
+}
+
+export function releasePlayer(buildId, playerName, postJune1 = false) {
+  return apiPost(`/api/rosters/builds/${buildId}/release/`, { player_name: playerName, post_june_1: postJune1 });
+}
+
+export function restructurePlayer(buildId, playerName, amount) {
+  return apiPost(`/api/rosters/builds/${buildId}/restructure/`, { player_name: playerName, amount });
+}
+
+export function tradeInBuild(buildId, givePlayers, givePickIds, receivePlayers, receivePickRounds) {
+  return apiPost(`/api/rosters/builds/${buildId}/trade/`, {
+    give_players: givePlayers, give_pick_ids: givePickIds,
+    receive_players: receivePlayers, receive_pick_rounds: receivePickRounds,
+  });
+}
+
+export function getWeaknesses(buildId, topN = 5) {
+  return apiGet(`/api/rosters/builds/${buildId}/weaknesses/?top_n=${topN}`);
+}
+
+export function getDepthChart(buildId) {
+  return apiGet(`/api/rosters/builds/${buildId}/depth-chart/`);
+}

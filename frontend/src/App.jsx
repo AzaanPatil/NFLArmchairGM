@@ -3,11 +3,13 @@ import { fetchMe, logout, loginUrl } from "./api.js";
 import DraftClassExplorer from "./pages/DraftClassExplorer.jsx";
 import MarketBrowser from "./pages/MarketBrowser.jsx";
 import PlayerValueTool from "./pages/PlayerValueTool.jsx";
+import ArmchairGM from "./pages/ArmchairGM.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
+  gm: { label: "Armchair GM", Component: ArmchairGM },
 };
 
 /**
@@ -71,7 +73,7 @@ export default function App() {
         ))}
       </nav>
 
-      <Component />
+      <Component isAuthenticated={me.is_authenticated} />
     </main>
   );
 }
