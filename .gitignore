@@ -26,3 +26,7 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Transient runtime state (not useful in version control)
+*.lock
+Player_IQ/data/refresh.log

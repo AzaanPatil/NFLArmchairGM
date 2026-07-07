@@ -369,8 +369,20 @@ def _cache_path(year: int, category: str) -> Path:
     return _CACHE_DIR / str(year) / f"{category}.csv"
 
 
-def _is_cached(year: int, category: str) -> bool:
-    return _cache_path(year, category).exists()
+def _is_cached(year: int, category: str, max_age_hours: Optional[float] = None) -> bool:
+    """
+    True if a cache file exists and, when max_age_hours is given, is still
+    fresh enough. Historical seasons are final and pass max_age_hours=None
+    (cached forever); only the in-progress season needs a freshness check,
+    since new games add stats week to week.
+    """
+    p = _cache_path(year, category)
+    if not p.exists():
+        return False
+    if max_age_hours is None:
+        return True
+    age_hours = (time.time() - p.stat().st_mtime) / 3600
+    return age_hours < max_age_hours
 
 
 def _save_cache(records: list[dict], year: int, category: str) -> None:
@@ -395,12 +407,17 @@ def scrape_stats_category(
     year: int,
     force: bool = False,
     page_delay: float = 1.5,
+    max_age_hours: Optional[float] = None,
 ) -> list[dict]:
     """
     Scrape or load cached stats for one ESPN stat category and year.
     Returns a list of raw stat dicts (one per player row).
+
+    max_age_hours: if given, a cache older than this is treated as stale
+    and re-scraped. Pass this for the current season only — completed
+    seasons never need to be re-fetched.
     """
-    if not force and _is_cached(year, category):
+    if not force and _is_cached(year, category, max_age_hours):
         cached = _load_cache(year, category)
         print(f"[{category}/{year}] Loaded {len(cached)} rows from cache.")
         return cached
@@ -441,17 +458,24 @@ def scrape_all_stats(
     end: int = 2024,
     force: bool = False,
     category_delay: float = 2.0,
+    current_season_max_age_hours: Optional[float] = 20.0,
 ) -> pd.DataFrame:
     """
     Scrape all stat categories for all years in [start, end].
     Returns a merged DataFrame with one row per (player, season).
+
+    Only `end` (the most recent season) is re-checked for freshness —
+    completed seasons are final and stay cached forever. Pass
+    current_season_max_age_hours=None to disable even that (old
+    "cache forever" behavior).
     """
     all_seasons: list[PlayerSeason] = []
 
     for year in range(start, end + 1):
+        max_age = current_season_max_age_hours if year == end else None
         by_category: dict[str, list[dict]] = {}
         for cat in _CATEGORIES:
-            recs = scrape_stats_category(cat, year, force=force)
+            recs = scrape_stats_category(cat, year, force=force, max_age_hours=max_age)
             by_category[cat] = recs
             time.sleep(category_delay)
 

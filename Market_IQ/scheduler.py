@@ -40,6 +40,7 @@ except ImportError:
     sys.exit(1)
 
 from Market_IQ.systems.updater import run_update, load_state
+from Core.league_year import nfl_update_interval_hours
 
 # ---------------------------------------------------------------------------
 # Logging — write to file so the scheduler can run unattended
@@ -65,27 +66,7 @@ logger = logging.getLogger(__name__)
 
 def _current_interval_hours() -> int:
     """Return how many hours to wait between update runs, based on today's date."""
-    today = date.today()
-    m, d = today.month, today.day
-
-    # Free agency (March 1 – April 15): very active
-    if m == 3 or (m == 4 and d <= 15):
-        return 2
-
-    # Draft week (April 20 – May 5)
-    if (m == 4 and d >= 20) or (m == 5 and d <= 5):
-        return 4
-
-    # Regular season + playoffs (September – January)
-    if m in (9, 10, 11, 12, 1):
-        return 12
-
-    # Training camp / preseason (July – August)
-    if m in (7, 8):
-        return 24
-
-    # Dead offseason (May 6 onwards, June)
-    return 48
+    return nfl_update_interval_hours()
 
 
 def _season_label() -> str:

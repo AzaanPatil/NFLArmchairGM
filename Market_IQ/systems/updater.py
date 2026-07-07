@@ -41,6 +41,8 @@ logger = logging.getLogger(__name__)
 
 _DATA_DIR   = Path(__file__).parent.parent / "data"
 _STATE_FILE = _DATA_DIR / "state.json"
+_ARCHIVE_ROOT = _DATA_DIR / "archive"
+_CONTRACTS_CACHE = Path(__file__).parent.parent / "data" / "raw" / "contracts" / "all.csv"
 
 # Minimum hours between contract cache refreshes
 _CONTRACT_REFRESH_HOURS = 24
@@ -110,8 +112,19 @@ def run_update(force_contracts: bool = False) -> dict:
         new_transactions_since,
     )
     from Market_IQ.data_scraping.scrape_contracts import scrape_all_positions
+    from Core.data_lifecycle import check_and_archive_rollover
 
     state = load_state()
+
+    # League-year rollover: freeze last league year's contract snapshot
+    # before any new-year data starts overwriting the live cache.
+    state = check_and_archive_rollover(
+        state,
+        archive_root=_ARCHIVE_ROOT,
+        current_files={"contracts": _CONTRACTS_CACHE},
+        module_name="Market_IQ",
+    )
+
     today_str = date.today().isoformat()
     last_checked = state.get("last_transaction_date", "")
 

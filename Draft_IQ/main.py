@@ -247,6 +247,11 @@ def main():
 
     args = parser.parse_args()
 
+    # Auto-refresh contracts/transactions on open (NFL-calendar aware).
+    # Draft_IQ doesn't own the Player_IQ model, so skip that slower tier.
+    from Core.startup import ensure_fresh_data
+    ensure_fresh_data(fast=True, slow=False)
+
     if args.class_rankings:
         _show_class_rankings(args.class_position, args.class_start, args.class_end)
         return

@@ -23,6 +23,11 @@ Usage:
 
     # Start the background auto-update scheduler
     python -m Market_IQ.scheduler
+
+    # League year "tabs": the live cache is always the current league
+    # year; past years are frozen snapshots once they roll over
+    python -m Market_IQ.main --list-league-years
+    python -m Market_IQ.main --market --league-year 2026
 """
 
 import sys
@@ -52,23 +57,47 @@ def cmd_update() -> None:
     run_update(force_contracts=True)
 
 
-def cmd_market(position: str | None) -> None:
-    from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
+def _load_market_df(league_year: int | None):
+    """
+    Default (league_year=None): the live cache — always the current
+    (latest) league year's tab, kept fresh by the auto-refresh hook.
+    league_year=YEAR: a frozen archive snapshot from a past league year,
+    which is never updated once written (see Core.data_lifecycle).
+    """
+    if league_year is None:
+        from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
+        return load_contracts_cache()
+
+    from pathlib import Path
+    from Core.data_lifecycle import load_archived_year, list_archived_years
+    archive_root = Path(__file__).parent / "data" / "archive"
+    try:
+        return load_archived_year(archive_root, league_year, "all")
+    except FileNotFoundError:
+        available = list_archived_years(archive_root)
+        raise SystemExit(
+            f"No frozen snapshot for league year {league_year}. "
+            f"Archived years: {available or '(none yet)'}"
+        )
+
+
+def cmd_market(position: str | None, league_year: int | None = None) -> None:
     from Market_IQ.systems.market_value import (
         build_benchmarks, positional_market_summary, annotate_contracts,
         top_contracts_by_position,
     )
 
-    df = load_contracts_cache()
+    df = _load_market_df(league_year)
     benchmarks = build_benchmarks(df)
+    year_label = f"League Year {league_year} (frozen)" if league_year else "Current"
 
     if position:
-        _header(f"Market_IQ - {position.upper()} Contract Market")
+        _header(f"Market_IQ - {position.upper()} Contract Market - {year_label}")
         annotated = annotate_contracts(df, benchmarks)
         top = top_contracts_by_position(annotated, position, n=15)
         print(top.to_string(index=False))
     else:
-        _header("Market_IQ - Positional Market Summary (AAV in $M)")
+        _header(f"Market_IQ - Positional Market Summary (AAV in $M) - {year_label}")
         summary = positional_market_summary(df, benchmarks)
         print(summary.to_string(index=False))
 
@@ -186,6 +215,12 @@ def main() -> None:
                         help="Show positional contract market summary")
     parser.add_argument("--position",     type=str,
                         help="Filter market view or player eval to this position (e.g. QB, WR)")
+    parser.add_argument("--league-year",  type=int, default=None,
+                        help="View a frozen past league year's snapshot instead of "
+                             "the live/current tab (e.g. --league-year 2026). "
+                             "Only years already rolled over are available.")
+    parser.add_argument("--list-league-years", action="store_true",
+                        help="List which past league years have a frozen snapshot")
 
     # Player contract evaluation
     parser.add_argument("--player",       type=str,   help="Player name for contract eval")
@@ -214,10 +249,23 @@ def main() -> None:
 
     args = parser.parse_args()
 
-    if args.update:
+    # Auto-refresh on open (NFL-calendar aware); skip the fast tier when
+    # --update is explicit since cmd_update() already forces a full refresh.
+    from Core.startup import ensure_fresh_data
+    ensure_fresh_data(fast=not args.update)
+
+    if args.list_league_years:
+        from pathlib import Path
+        from Core.data_lifecycle import list_archived_years
+        from Core.league_year import current_league_year
+        archived = list_archived_years(Path(__file__).parent / "data" / "archive")
+        _header("Market_IQ - League Year Tabs")
+        print(f"  Current (live): {current_league_year()}")
+        print(f"  Frozen archives: {archived or '(none yet)'}")
+    elif args.update:
         cmd_update()
     elif args.market or args.position:
-        cmd_market(args.position)
+        cmd_market(args.position, args.league_year)
     elif args.player:
         if not args.position or not args.aav or not args.age:
             parser.error("--player requires --position, --aav, and --age")

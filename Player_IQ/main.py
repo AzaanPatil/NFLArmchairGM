@@ -235,6 +235,11 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    # Auto-refresh on open (NFL-calendar aware); skip whichever tier the
+    # user is explicitly invoking here to avoid doing it twice.
+    from Core.startup import ensure_fresh_data
+    ensure_fresh_data(fast=True, slow=not (args.scrape or args.train))
+
     if args.scrape:
         cmd_scrape(args.start, args.end, args.force)
     elif args.train:
