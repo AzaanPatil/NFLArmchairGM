@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { listPosts, getPost, addComment, votePost } from "../api.js";
+import { listPosts, getPost, addComment, votePost, hidePost, unhidePost } from "../api.js";
 
 /**
  * PuckPedia-style build feed. Guests can browse everything here;
  * commenting/voting requires login (App.jsx's isAuthenticated prop
  * just gates whether those controls render/act, the backend enforces
- * the real permission either way).
+ * the real permission either way). Admins additionally get a
+ * hide/unhide moderation control (Phase 7) — hidden posts still show
+ * up here for them (is_hidden field visible) but disappear from the
+ * feed for everyone else.
  */
-export default function Forum({ isAuthenticated }) {
+export default function Forum({ isAuthenticated, tier }) {
   const [sort, setSort] = useState("recent");
   const [posts, setPosts] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -33,6 +36,13 @@ export default function Forum({ isAuthenticated }) {
     if (!commentBody.trim() || !selected) return;
     await addComment(selected.id, commentBody);
     setCommentBody("");
+    openPost(selected.id);
+  }
+
+  async function handleToggleHide() {
+    if (!selected) return;
+    if (selected.is_hidden) await unhidePost(selected.id);
+    else await hidePost(selected.id);
     openPost(selected.id);
   }
 
@@ -66,6 +76,15 @@ export default function Forum({ isAuthenticated }) {
           <button onClick={() => setSelected(null)}>&larr; Back to feed</button>
           <h3>{selected.title} — {selected.team_abbreviation} ({selected.league_year})</h3>
           <p>by {selected.author_email}</p>
+
+          {tier === "admin" && (
+            <p>
+              <button onClick={handleToggleHide}>
+                {selected.is_hidden ? "Unhide post" : "Hide post"}
+              </button>{" "}
+              {selected.is_hidden && <em>(currently hidden from Guests/Users)</em>}
+            </p>
+          )}
 
           {isAuthenticated && (
             <p>

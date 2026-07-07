@@ -157,3 +157,33 @@ export function addComment(postId, body) {
 export function votePost(postId, value) {
   return apiPost(`/api/forum/posts/${postId}/vote/`, { value });
 }
+
+// --- Phase 7: Admin tier (sitecontrol) ------------------------------------
+
+export function getAnnouncements() {
+  return apiGet("/api/sitecontrol/announcements/");
+}
+
+export function postAnnouncement(title, body) {
+  return apiPost("/api/sitecontrol/announcements/", { title, body });
+}
+
+export function getDashboard(days = 7) {
+  return apiGet(`/api/sitecontrol/dashboard/?days=${days}`);
+}
+
+export function getAuditLog() {
+  return apiGet("/api/sitecontrol/audit-log/");
+}
+
+export function hidePost(postId) {
+  return apiPost("/api/sitecontrol/moderation/hide-post/", { post_id: postId });
+}
+
+export function unhidePost(postId) {
+  return apiPost("/api/sitecontrol/moderation/unhide-post/", { post_id: postId });
+}
+
+export function banUser(userId) {
+  return apiPost("/api/sitecontrol/moderation/ban-user/", { user_id: userId });
+}

@@ -26,6 +26,7 @@ class BuildPost(models.Model):
     league_year = models.PositiveSmallIntegerField()
     title = models.CharField(max_length=200)
     snapshot = models.JSONField()   # frozen build state at publish time — see module docstring
+    is_hidden = models.BooleanField(default=False)   # Phase 7 moderation — see sitecontrol.services
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

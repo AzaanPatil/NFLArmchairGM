@@ -5,6 +5,7 @@ import MarketBrowser from "./pages/MarketBrowser.jsx";
 import PlayerValueTool from "./pages/PlayerValueTool.jsx";
 import ArmchairGM from "./pages/ArmchairGM.jsx";
 import Forum from "./pages/Forum.jsx";
+import AdminDashboard from "./pages/AdminDashboard.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
@@ -12,6 +13,7 @@ const TABS = {
   player: { label: "Player Value", Component: PlayerValueTool },
   gm: { label: "Armchair GM", Component: ArmchairGM },
   forum: { label: "Forum", Component: Forum },
+  admin: { label: "Admin", Component: AdminDashboard },
 };
 
 /**
@@ -75,7 +77,7 @@ export default function App() {
         ))}
       </nav>
 
-      <Component isAuthenticated={me.is_authenticated} />
+      <Component isAuthenticated={me.is_authenticated} tier={me.user?.tier} />
     </main>
   );
 }

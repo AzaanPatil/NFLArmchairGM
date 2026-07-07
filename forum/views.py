@@ -28,6 +28,12 @@ class BuildPostViewSet(viewsets.ModelViewSet):
             score=Coalesce(Sum("votes__value"), 0),
             comment_count=Count("comments", distinct=True),
         )
+        # Hidden posts (Phase 7 moderation) are invisible to everyone except
+        # Admins — this filters list AND detail/action endpoints uniformly,
+        # since DRF's get_object() resolves through get_queryset() too.
+        user = self.request.user
+        if not (user.is_authenticated and user.is_staff):
+            qs = qs.filter(is_hidden=False)
         team = self.request.query_params.get("team")
         if team:
             qs = qs.filter(team__abbreviation=team.upper())

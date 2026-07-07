@@ -21,7 +21,7 @@ class BuildPostListSerializer(serializers.ModelSerializer):
         model = BuildPost
         fields = [
             "id", "title", "author_email", "team_abbreviation", "league_year",
-            "score", "comment_count", "created_at",
+            "score", "comment_count", "is_hidden", "created_at",
         ]
 
 
