@@ -34,3 +34,7 @@ Player_IQ/data/refresh.log
 # Django
 db.sqlite3
 /staticfiles/
+
+# Frontend (Node/Vite)
+frontend/node_modules/
+frontend/dist/

@@ -38,7 +38,12 @@ SECRET_KEY = env(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env.bool("DEBUG", default=True)
 
-ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1"])
+ALLOWED_HOSTS = env.list(
+    "ALLOWED_HOSTS",
+    # 'testserver' is Django's own test-client hostname — harmless to
+    # allow by default, only ever used by manage.py test / pytest runs.
+    default=["localhost", "127.0.0.1", "testserver"],
+)
 
 
 # Application definition
@@ -50,10 +55,18 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sites',   # required by allauth
 
     'rest_framework',
+    'corsheaders',
 
-    # NFLArmchairGM apps (Phase 0 scaffolding — models land in later phases)
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',
+    'allauth.socialaccount.providers.apple',
+
+    # NFLArmchairGM apps (models land phase-by-phase)
     'accounts',
     'content',
     'cap',
@@ -64,12 +77,19 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
+]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
 ROOT_URLCONF = 'webapp.urls'
@@ -104,6 +124,62 @@ DATABASES = {
         'DATABASE_URL',
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     )
+}
+
+
+AUTH_USER_MODEL = 'accounts.User'
+SITE_ID = 1
+
+
+# --- CORS --------------------------------------------------------------
+# The frontend is a separately-hosted React app (not Django templates),
+# so cross-origin requests need explicit allowlisting. Session cookies
+# carry auth, so CORS_ALLOW_CREDENTIALS must be on and the frontend's
+# fetch/axios calls must set credentials: 'include'.
+CORS_ALLOWED_ORIGINS = env.list(
+    "CORS_ALLOWED_ORIGINS",
+    default=["http://localhost:5173", "http://127.0.0.1:5173"],  # Vite dev server
+)
+CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=CORS_ALLOWED_ORIGINS)
+
+
+# --- django-allauth ------------------------------------------------------
+# OAuth-only accounts (Google, Apple) per the product requirement — no
+# traditional username/password signup form.
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_EMAIL_VERIFICATION = "none"   # social providers already verify email
+ACCOUNT_SIGNUP_FIELDS = ["email*"]
+ACCOUNT_UNIQUE_EMAIL = True
+SOCIALACCOUNT_LOGIN_ON_GET = True     # skip the "confirm connect" intermediate page
+
+# Client credentials come from .env — see .env.example. The app boots and
+# every non-auth route works fine with these unset; only the OAuth login
+# buttons themselves need real values (from Google Cloud Console /
+# Apple Developer — see README for setup notes).
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "APP": {
+            "client_id": env("GOOGLE_CLIENT_ID", default=""),
+            "secret": env("GOOGLE_CLIENT_SECRET", default=""),
+            "key": "",
+        },
+        "SCOPE": ["profile", "email"],
+    },
+    "apple": {
+        "APP": {
+            "client_id": env("APPLE_CLIENT_ID", default=""),
+            "secret": env("APPLE_CLIENT_SECRET", default=""),
+            "key": env("APPLE_KEY_ID", default=""),
+        },
+        # certificate_key (the .p8 private key content) is provider-level
+        # config, not part of APP — allauth warns if it's nested wrong.
+        "settings": {
+            "certificate_key": env("APPLE_PRIVATE_KEY", default=""),
+        },
+        # Apple's team ID is embedded in the client_id per allauth's docs;
+        # see .env.example for the full Apple Sign-In setup notes.
+    },
 }
 
 
@@ -151,10 +227,9 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # Django REST Framework
 # https://www.django-rest-framework.org/api-guide/settings/
 #
-# AllowAny by default since Guest is meant to be a no-account read tier —
-# Phase 1 replaces this with real IsAuthenticated/IsAdminUser permission
-# classes on the endpoints that need them (User/Admin-only routes), it
-# does not need to change this global default.
+# AllowAny by default — Guest is a no-account read tier, so most routes
+# stay open. Individual views opt into IsAuthenticated/IsAdminUser where
+# the tier requires it (see accounts.views, sitecontrol.views).
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.AllowAny',

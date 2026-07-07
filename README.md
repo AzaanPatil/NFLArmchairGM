@@ -85,24 +85,41 @@ NFLArmchairGM/
 
 ---
 
-## 🌐 Web Application (Django, in progress)
+## 🌐 Web Application (Django + React, in progress)
 
 The project is now also an installable Python package with a Django + DRF
-backend scaffold under `webapp/` (React frontend planned). The CLI modules
-above are unaffected — this sits alongside them, and Phase 2+ will expose
-their data through a real API.
+backend under `webapp/` and a React (Vite) frontend under `frontend/`. The
+CLI modules above are unaffected — this sits alongside them.
 
+Three tiers exist and are enforced end-to-end: **Guest** (no account,
+`AllowAny` endpoints), **User** (logged in via Google/Apple OAuth,
+`IsAuthenticated`), **Admin** (`is_staff`, `IsAdminUser` + Django admin).
+Feature content lands phase-by-phase; Phase 1 is the auth/permission
+plumbing itself.
+
+**Backend:**
 ```bash
-pip install -e ".[web]"      # editable install + Django/DRF/psycopg
-cp .env.example .env         # optional — defaults to local SQLite
+pip install -e ".[web]"      # editable install + Django/DRF/allauth/psycopg
+cp .env.example .env         # optional — defaults to local SQLite, OAuth disabled
 python manage.py migrate
 python manage.py import_teams
 python manage.py createsuperuser   # optional, for /admin/
 python manage.py runserver
 ```
 
-Set `DATABASE_URL` in `.env` to point at Postgres for anything beyond
-local dev (see `.env.example`).
+**Frontend** (requires Node.js — not installed/verified in this environment,
+so treat the `frontend/` scaffold as written-but-unrun until someone with
+Node confirms it):
+```bash
+cd frontend
+npm install
+npm run dev      # http://localhost:5173, proxies /api and /accounts to :8000
+```
+
+Google/Apple sign-in won't work until you supply real OAuth credentials in
+`.env` (see the setup notes in `.env.example`) — the app boots fine without
+them, only the login buttons are inert. Set `DATABASE_URL` in `.env` to
+point at Postgres for anything beyond local dev.
 
 ---
 

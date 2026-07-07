@@ -15,8 +15,17 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+
+    # Classic server-rendered allauth flow (login/logout/social redirect
+    # handshake) — the React frontend links to these directly for now;
+    # revisit allauth.headless for a pure-JSON auth flow if/when the SPA
+    # needs one.
+    path('accounts/', include('allauth.urls')),
+
+    path('api/accounts/', include('accounts.urls')),
+    path('api/sitecontrol/', include('sitecontrol.urls')),
 ]
