@@ -28,4 +28,5 @@ urlpatterns = [
 
     path('api/accounts/', include('accounts.urls')),
     path('api/sitecontrol/', include('sitecontrol.urls')),
+    path('api/', include('content.urls')),
 ]

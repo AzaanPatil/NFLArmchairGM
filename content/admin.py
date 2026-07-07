@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from content.models import Team
+from content.models import Contract, DraftPick, Team
 
 
 @admin.register(Team)
@@ -8,3 +8,17 @@ class TeamAdmin(admin.ModelAdmin):
     list_display = ["abbreviation", "city", "name", "conference", "division"]
     list_filter = ["conference", "division"]
     search_fields = ["abbreviation", "city", "name"]
+
+
+@admin.register(DraftPick)
+class DraftPickAdmin(admin.ModelAdmin):
+    list_display = ["season", "round", "pick", "team", "player_name", "position", "weighted_av"]
+    list_filter = ["season", "position"]
+    search_fields = ["player_name", "team"]
+
+
+@admin.register(Contract)
+class ContractAdmin(admin.ModelAdmin):
+    list_display = ["player_name", "team", "position", "aav", "years_remaining", "signed_year"]
+    list_filter = ["position"]
+    search_fields = ["player_name", "team"]

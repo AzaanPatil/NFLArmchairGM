@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
 import { fetchMe, logout, loginUrl } from "./api.js";
+import DraftClassExplorer from "./pages/DraftClassExplorer.jsx";
+import MarketBrowser from "./pages/MarketBrowser.jsx";
+import PlayerValueTool from "./pages/PlayerValueTool.jsx";
+
+const TABS = {
+  draft: { label: "Draft Classes", Component: DraftClassExplorer },
+  market: { label: "Contract Market", Component: MarketBrowser },
+  player: { label: "Player Value", Component: PlayerValueTool },
+};
 
 /**
- * Minimal proof that the three tiers are wired end-to-end from the
- * browser: Guest sees login buttons, User/Admin see their tier and a
- * logout button. Real routing/pages come with each feature phase —
- * this is deliberately not more than that yet.
+ * Guest tier browsing (Phase 2): three read-only tools over
+ * Draft_IQ/Market_IQ/Player_IQ data, no login required. The
+ * Guest/User/Admin auth proof from Phase 1 stays at the top.
  */
 export default function App() {
   const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("draft");
 
   useEffect(() => {
     fetchMe()
@@ -24,8 +33,10 @@ export default function App() {
 
   if (loading) return <p>Loading...</p>;
 
+  const { Component } = TABS[tab];
+
   return (
-    <main style={{ fontFamily: "sans-serif", maxWidth: 480, margin: "3rem auto" }}>
+    <main style={{ fontFamily: "sans-serif", maxWidth: 800, margin: "3rem auto" }}>
       <h1>NFLArmchairGM</h1>
 
       {!me.is_authenticated ? (
@@ -47,6 +58,20 @@ export default function App() {
           <button onClick={handleLogout}>Log out</button>
         </section>
       )}
+
+      <nav style={{ margin: "1.5rem 0", display: "flex", gap: "0.5rem" }}>
+        {Object.entries(TABS).map(([key, { label }]) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            style={{ fontWeight: tab === key ? "bold" : "normal" }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <Component />
     </main>
   );
 }
