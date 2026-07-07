@@ -92,3 +92,32 @@ class Contract(models.Model):
 
     def __str__(self) -> str:
         return f"{self.player_name} ({self.position}) - ${self.aav}M AAV"
+
+
+class PlayerValueModelVersion(models.Model):
+    """
+    Registry row for one Player_IQ training run — Phase 8. Complements,
+    doesn't replace, the flat value_model.joblib/meta.json files
+    Player_IQ's CLI/API already read (see
+    Player_IQ.systems.value_model.PlayerValueModel.save(), which writes
+    both the flat "latest" files AND an immutable versioned copy under
+    Player_IQ/data/models/versions/). This table is populated by
+    scanning that directory — `manage.py sync_model_registry` — and
+    `is_active` marks whichever version is currently live in the flat
+    files; `manage.py rollback_model <id>` flips it back.
+    """
+
+    file_path = models.CharField(max_length=255, unique=True)   # relative to Player_IQ/data/models/versions/
+    trained_at = models.DateTimeField()
+    n_samples = models.PositiveIntegerField()
+    cv_mae = models.FloatField()
+    cap_now = models.FloatField()
+    is_active = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-trained_at"]
+
+    def __str__(self) -> str:
+        flag = " (active)" if self.is_active else ""
+        return f"{self.trained_at:%Y-%m-%d %H:%M} — {self.n_samples} samples, MAE {self.cv_mae}%{flag}"

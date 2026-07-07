@@ -97,12 +97,39 @@ class PlayerValueModel:
     # Persistence
     # ------------------------------------------------------------------
 
-    def save(self) -> None:
+    def save(self, versioned: bool = True) -> Path:
+        """
+        Writes the flat "latest" files load() and every CLI/API caller
+        already expect (value_model.joblib / value_model_meta.json,
+        unchanged) — this is still what "the live model" means.
+
+        When versioned=True (the default), also writes an immutable
+        timestamped copy under data/models/versions/, so a bad retrain
+        overwriting the flat files doesn't destroy the ability to go
+        back. content.PlayerValueModelVersion (see
+        content/management/commands/sync_model_registry.py) is the
+        Django-side registry that scans this directory into a browsable/
+        rollback-able DB table — this method only owns the files.
+        """
         import joblib, json
         _MODEL_DIR.mkdir(parents=True, exist_ok=True)
         joblib.dump(self._gbr, _MODEL_PATH)
         _META_PATH.write_text(json.dumps(self._meta, indent=2))
         print(f"Model saved -> {_MODEL_PATH}")
+
+        if not versioned:
+            return _MODEL_PATH
+
+        versions_dir = _MODEL_DIR / "versions"
+        versions_dir.mkdir(parents=True, exist_ok=True)
+        trained_at = self._meta.get("trained_at") or __import__("datetime").datetime.now().isoformat()
+        stamp = trained_at.replace(":", "").replace("-", "").replace(".", "_")
+        versioned_path = versions_dir / f"value_model_{stamp}.joblib"
+        versioned_meta_path = versions_dir / f"value_model_{stamp}.meta.json"
+        joblib.dump(self._gbr, versioned_path)
+        versioned_meta_path.write_text(json.dumps(self._meta, indent=2))
+        print(f"Versioned copy -> {versioned_path}")
+        return versioned_path
 
     @classmethod
     def load(cls) -> "PlayerValueModel":

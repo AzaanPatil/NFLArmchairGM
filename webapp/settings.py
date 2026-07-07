@@ -240,3 +240,42 @@ REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 50,
 }
+
+
+# --- Celery (Phase 8) ----------------------------------------------------
+# Replaces Core/startup.py's per-CLI-invocation, subprocess+lockfile auto-
+# refresh with real scheduled jobs — see webapp/celery.py's module
+# docstring for what has and hasn't been verified (no broker available
+# in this dev environment). Defaults point at a local Redis that isn't
+# actually running here; set CELERY_BROKER_URL in .env once one is.
+CELERY_BROKER_URL = env("CELERY_BROKER_URL", default="redis://localhost:6379/0")
+CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", default="redis://localhost:6379/0")
+CELERY_TIMEZONE = TIME_ZONE
+CELERY_TASK_TRACK_STARTED = True
+# A hard time limit on the slow tier so a hung ESPN scrape can't wedge a
+# worker forever — generous relative to the ~20-30 min it normally takes.
+CELERY_TASK_TIME_LIMIT = 60 * 60
+
+CELERY_BEAT_SCHEDULE = {
+    # Fast tier: contracts + transactions. Safe to check hourly — the
+    # underlying run_update() has its own internal 24h staleness check
+    # for the (expensive) contracts re-scrape and only re-fetches
+    # transactions for days not already cached, so an hourly tick mostly
+    # no-ops. This is a simpler, slightly more conservative cadence than
+    # Core.league_year.nfl_update_interval_hours()'s full NFL-calendar
+    # adaptiveness (2h free agency / 12h season / 48h dead offseason) —
+    # documented simplification, not a re-implementation of that logic.
+    "refresh-market-data": {
+        "task": "content.refresh_market_data",
+        "schedule": 60 * 60,
+    },
+    # Slow tier: ESPN stats scrape + Player_IQ retrain (~20-30 min).
+    # Weekly is deliberately conservative; Core.startup's old trigger
+    # (also weekly, or immediately after a league-year rollover) is the
+    # same cadence, just moved from "next time someone runs a CLI
+    # command" to a fixed schedule.
+    "refresh-player-model": {
+        "task": "content.refresh_player_model",
+        "schedule": 60 * 60 * 24 * 7,
+    },
+}

@@ -27,6 +27,10 @@ web = [
     "django-allauth[socialaccount]>=65.0",
     "django-cors-headers>=4.4",
 ]
+jobs = [
+    "celery>=5.3",
+    "redis>=5.0",
+]
 dev = [
     "pytest>=8.0",
 ]
