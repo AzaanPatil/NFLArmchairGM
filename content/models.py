@@ -94,6 +94,49 @@ class Contract(models.Model):
         return f"{self.player_name} ({self.position}) - ${self.aav}M AAV"
 
 
+class Trade(models.Model):
+    """
+    One asset (player or pick) moved in an NFL trade, 2002-present —
+    Phase 9. Sourced from nflverse's trades release (see
+    Market_IQ.data_scraping.scrape_trades), which republishes PFR's
+    trade data as a clean CSV. A trade with N assets moving between two
+    teams produces N rows sharing the same trade_id; asset_type is
+    derived at import time (PICK if pick_number is present, else
+    PLAYER) since the source CSV doesn't carry that flag explicitly —
+    it's not a real ambiguity, just an unlabeled column pair.
+    """
+
+    PLAYER = "PLAYER"
+    PICK = "PICK"
+    ASSET_TYPE_CHOICES = [(PLAYER, "Player"), (PICK, "Pick")]
+
+    trade_id = models.PositiveIntegerField()
+    season = models.PositiveSmallIntegerField()
+    trade_date = models.DateField(null=True, blank=True)
+    gave_team = models.CharField(max_length=3)
+    received_team = models.CharField(max_length=3)
+    asset_type = models.CharField(max_length=8, choices=ASSET_TYPE_CHOICES)
+    player_name = models.CharField(max_length=128, blank=True)
+    pfr_id = models.CharField(max_length=32, blank=True)
+    pick_season = models.PositiveSmallIntegerField(null=True, blank=True)
+    pick_round = models.PositiveSmallIntegerField(null=True, blank=True)
+    pick_number = models.PositiveSmallIntegerField(null=True, blank=True)
+    conditional = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-season", "trade_id"]
+        indexes = [
+            models.Index(fields=["trade_id"]),
+            models.Index(fields=["season"]),
+            models.Index(fields=["gave_team"]),
+            models.Index(fields=["received_team"]),
+        ]
+
+    def __str__(self) -> str:
+        asset = self.player_name or f"Rd{self.pick_round} Pk{self.pick_number} ({self.pick_season})"
+        return f"{self.season}: {self.gave_team} -> {self.received_team}: {asset}"
+
+
 class PlayerValueModelVersion(models.Model):
     """
     Registry row for one Player_IQ training run — Phase 8. Complements,
