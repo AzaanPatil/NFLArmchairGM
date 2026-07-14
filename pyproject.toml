@@ -36,7 +36,7 @@ dev = [
 ]
 
 [tool.setuptools.packages.find]
-include = ["Core*", "Draft_IQ*", "Market_IQ*", "Player_IQ*", "Utils*", "webapp*", "accounts*", "content*", "cap*", "rosters*", "forum*", "sitecontrol*"]
+include = ["Core*", "Draft_IQ*", "Market_IQ*", "Player_IQ*", "GM_IQ*", "Utils*", "webapp*", "accounts*", "content*", "cap*", "rosters*", "forum*", "sitecontrol*", "gm*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

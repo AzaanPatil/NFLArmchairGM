@@ -73,6 +73,7 @@ INSTALLED_APPS = [
     'rosters',
     'forum',
     'sitecontrol',
+    'gm',
 ]
 
 MIDDLEWARE = [
