@@ -123,4 +123,34 @@ class GMFreeAgencyIndex(models.Model):
         return f"{self.gm.name}: FA composite {self.composite_index:.2f}"
 
 
-# GMPositionHitRate lands in Phase 9.5, once GM_IQ.systems.positions exists.
+class GMPositionHitRate(models.Model):
+    """
+    One row per (GM, domain, position group) with a big-enough sample
+    to be worth showing — computed from GM_IQ.systems.positions.
+    position_breakdown(). domain is DRAFT or FA so the same GM's
+    draft-niche and FA-niche positions don't collide; both use the
+    canonical 10-group scheme (Draft_IQ.systems.class_quality.
+    canonical_position_group) so they're directly comparable.
+    Position groups below GM_IQ.systems.positions.POSITION_MIN_N simply
+    don't get a row here (surfaced as 'insufficient_sample' in the API,
+    not silently absent — see gm/views.py).
+    """
+
+    DRAFT = "DRAFT"
+    FA = "FA"
+    DOMAIN_CHOICES = [(DRAFT, "Draft"), (FA, "Free Agency")]
+
+    gm = models.ForeignKey(GeneralManager, on_delete=models.CASCADE, related_name="position_hit_rates")
+    domain = models.CharField(max_length=5, choices=DOMAIN_CHOICES)
+    position_group = models.CharField(max_length=8)
+    n = models.PositiveIntegerField()
+    hit_rate = models.FloatField()
+    avg_surplus = models.FloatField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["gm", "domain", "position_group"], name="unique_gm_domain_posgroup"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.gm.name} {self.domain} {self.position_group}: {self.hit_rate:.0%} ({self.n})"

@@ -47,7 +47,7 @@ def gm_draft_picks(tenures_df: pd.DataFrame, draft_df: pd.DataFrame) -> pd.DataF
     if tagged.empty:
         return pd.DataFrame(columns=[
             "gm_id", "decision_weight", "season", "pick", "player_name",
-            "pos_group", "slot_expectation", "contribution", "hit",
+            "pos_group", "slot_expectation", "contribution", "surplus", "hit",
         ])
 
     prepared = _prepare(draft_df)
@@ -71,6 +71,7 @@ def gm_draft_picks(tenures_df: pd.DataFrame, draft_df: pd.DataFrame) -> pd.DataF
                 "pos_group": result["pos_group"],
                 "slot_expectation": result["slot_expectation"],
                 "contribution": result["contribution"],
+                "surplus": result["contribution"] - result["slot_expectation"],
                 "hit": result["hit"],
             })
     return pd.DataFrame(rows)
@@ -86,13 +87,11 @@ def gm_draft_index(tenures_df: pd.DataFrame, draft_df: pd.DataFrame) -> pd.DataF
     if picks.empty:
         return pd.DataFrame(columns=["gm_id", "total_picks", "hits", "hit_rate", "surplus_per_pick"])
 
-    picks = picks.assign(
-        surplus=picks["decision_weight"] * (picks["contribution"] - picks["slot_expectation"])
-    )
+    picks = picks.assign(weighted_surplus=picks["decision_weight"] * picks["surplus"])
     grouped = picks.groupby("gm_id").agg(
         total_picks=("pick", "count"),
         hits=("hit", "sum"),
-        surplus_per_pick=("surplus", "mean"),
+        surplus_per_pick=("weighted_surplus", "mean"),
     ).reset_index()
     grouped["hit_rate"] = grouped["hits"] / grouped["total_picks"]
     return grouped[["gm_id", "total_picks", "hits", "hit_rate", "surplus_per_pick"]]

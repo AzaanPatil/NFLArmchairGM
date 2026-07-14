@@ -39,6 +39,7 @@ from __future__ import annotations
 import pandas as pd
 
 from Core.franchise import abbr_from_nickname
+from Draft_IQ.systems.class_quality import canonical_position_group
 from GM_IQ.systems.tenure_resolver import tenure_rows
 from Player_IQ.systems.features import (
     build_age_signing_lookups,
@@ -90,7 +91,7 @@ def gm_signings(
     tagged = tenure_rows(tenures_df, resolved, team_col="team", season_col="season")
     if tagged.empty:
         return pd.DataFrame(columns=[
-            "gm_id", "decision_weight", "season", "player_name", "position",
+            "gm_id", "decision_weight", "season", "player_name", "position", "pos_group",
             "predicted_cap_pct", "actual_cap_pct", "surplus", "hit",
         ])
 
@@ -122,6 +123,7 @@ def gm_signings(
             "season": signed_year,
             "player_name": row.player_name,
             "position": row.position,
+            "pos_group": canonical_position_group(row.position),
             "predicted_cap_pct": predicted_cap_pct,
             "actual_cap_pct": actual_cap_pct,
             "surplus": surplus,

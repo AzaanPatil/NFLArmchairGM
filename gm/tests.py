@@ -1,7 +1,7 @@
 from django.core.management import call_command
 from django.test import TestCase
 
-from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMTenure
+from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMPositionHitRate, GMTenure
 
 
 class ImportGmTenuresTests(TestCase):
@@ -115,3 +115,33 @@ class ComputeGmIndicesTests(TestCase):
         call_command("compute_gm_indices")
         self.assertEqual(GMDraftIndex.objects.count(), draft_count_before)
         self.assertEqual(GMFreeAgencyIndex.objects.count(), fa_count_before)
+
+    def test_ineligible_gms_have_no_percentile_and_are_never_specialists(self):
+        ineligible = GMDraftIndex.objects.exclude(ineligible_reason="")
+        self.assertGreater(ineligible.count(), 0)  # the pilot dataset has some thin tenures (single-year GMs)
+        for row in ineligible:
+            self.assertIsNone(row.percentile)
+            self.assertFalse(row.is_specialist)
+
+    def test_specialist_tag_requires_top_decile_percentile(self):
+        for row in GMDraftIndex.objects.filter(is_specialist=True):
+            self.assertGreaterEqual(row.percentile, 90.0)
+        for row in GMFreeAgencyIndex.objects.filter(is_specialist=True):
+            self.assertGreaterEqual(row.percentile, 90.0)
+
+    def test_real_ozzie_newsome_ravens_draft_niche_matches_known_reputation(self):
+        # A well-documented real narrative: the Ravens under Ozzie
+        # Newsome built through the trenches (OL/DL) and famously
+        # struggled to draft/develop wide receivers.
+        niches = {
+            r.position_group: r.avg_surplus
+            for r in GMPositionHitRate.objects.filter(gm__gm_id="ozzie-newsome", domain="DRAFT")
+        }
+        self.assertIn("WR", niches)
+        self.assertIn("OL", niches)
+        self.assertLess(niches["WR"], niches["OL"])
+
+    def test_position_hit_rate_rows_meet_the_minimum_sample_floor(self):
+        from GM_IQ.systems.positions import POSITION_MIN_N
+        for row in GMPositionHitRate.objects.all():
+            self.assertGreaterEqual(row.n, POSITION_MIN_N)

@@ -85,6 +85,18 @@ _POS_GROUP: dict[str, str] = {
 
 POSITION_GROUPS = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "CB", "S", "K/P"]
 
+def canonical_position_group(position: str) -> str:
+    """
+    Any raw position abbreviation (QB, OT, OLB, FS, ...) -> one of the
+    10 POSITION_GROUPS above, or 'OTHER'. Public wrapper around the
+    _POS_GROUP mapping already used internally by _prepare() — GM_IQ
+    reuses this so a GM's draft-niche and FA-niche positions land on
+    the same axis (Market_IQ/Player_IQ use a different, EDGE-split
+    11-group scheme for contract-market analysis, a deliberately
+    different purpose from this cross-domain GM comparison).
+    """
+    return _POS_GROUP.get(position.upper(), "OTHER")
+
 def _normalise_name(name: str) -> str:
     n = re.sub(r"[^a-z ]", "", str(name).lower().strip())
     # Strip generational suffixes so "Henry Ruggs III" matches "Henry Ruggs"
