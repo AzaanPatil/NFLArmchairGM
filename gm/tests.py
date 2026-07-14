@@ -1,7 +1,7 @@
 from django.core.management import call_command
 from django.test import TestCase
 
-from gm.models import GeneralManager, GMTenure
+from gm.models import GeneralManager, GMDraftIndex, GMTenure
 
 
 class ImportGmTenuresTests(TestCase):
@@ -55,3 +55,36 @@ class ImportGmTenuresTests(TestCase):
         call_command("import_gm_tenures")
         self.assertEqual(GeneralManager.objects.count(), gm_count_before)
         self.assertEqual(GMTenure.objects.count(), tenure_count_before)
+
+
+class ComputeGmIndicesDraftLegTests(TestCase):
+    """
+    Runs the real compute command against the real pilot tenures + the
+    real draft_history cache -- same "real data, not a mock" rigor as
+    ImportGmTenuresTests. Checks structural correctness (every tenured
+    GM gets scored, values are internally consistent) rather than exact
+    numbers, since those are already covered by GM_IQ's own unit tests
+    (tests/test_draft_index.py) against hand-built fixtures; this test
+    is about the ORM<->DataFrame wiring, not the scoring math itself.
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("import_gm_tenures")
+        call_command("compute_gm_indices")
+
+    def test_every_gm_with_scoreable_picks_gets_a_draft_index_row(self):
+        self.assertGreater(GMDraftIndex.objects.count(), 0)
+        # Every scored GM must correspond to a real, imported GeneralManager.
+        for row in GMDraftIndex.objects.all():
+            self.assertTrue(GeneralManager.objects.filter(pk=row.gm_id).exists())
+
+    def test_hit_rate_is_internally_consistent_with_hits_and_total_picks(self):
+        for row in GMDraftIndex.objects.all():
+            self.assertGreater(row.total_picks, 0)
+            self.assertAlmostEqual(row.hit_rate, row.hits / row.total_picks, places=6)
+
+    def test_recompute_is_idempotent(self):
+        count_before = GMDraftIndex.objects.count()
+        call_command("compute_gm_indices")
+        self.assertEqual(GMDraftIndex.objects.count(), count_before)

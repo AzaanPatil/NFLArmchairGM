@@ -37,5 +37,14 @@ def canonical_franchise_id(abbr: str) -> str:
 
 
 def abbrs_for_franchise(canonical_id: str) -> list[str]:
-    """Inverse: every abbreviation this franchise has ever used."""
-    return sorted(a for a, c in FRANCHISE_ALIASES.items() if c == canonical_id.upper())
+    """
+    Inverse: every abbreviation this franchise has ever used. An
+    abbreviation that isn't in PFR_TEAM_MAP/_ALIASES at all (e.g. a typo,
+    or a team this map hasn't been taught about yet) has no entries
+    mapping to it — falls back to treating it as its own single-abbreviation
+    franchise rather than silently returning an empty list, which would
+    make every one of that franchise's GM tenures score zero picks.
+    """
+    canonical_id = canonical_id.upper()
+    found = sorted(a for a, c in FRANCHISE_ALIASES.items() if c == canonical_id)
+    return found or [canonical_id]

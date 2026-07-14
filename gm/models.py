@@ -66,5 +66,32 @@ class GMTenure(models.Model):
         return f"{self.gm.name} — {self.team} ({self.start_season}-{end})"
 
 
-# GMDraftIndex, GMFreeAgencyIndex, GMPositionHitRate land in later Phase 9
-# increments (9.3/9.4/9.5), once the compute code that populates them exists.
+class GMDraftIndex(models.Model):
+    """
+    One row per GM, computed by `manage.py compute_gm_indices` from
+    GM_IQ.systems.draft_index.gm_draft_index() (which itself scores
+    every pick during that GM's tenure via Draft_IQ.systems.class_quality
+    .pick_value_vs_expectation(project_to_maturity=True) — see that
+    module for why the maturity projection matters: without it, every
+    recent GM scores near the bottom purely from recency, not drafting
+    quality, which a real spot-check against actual data caught).
+    percentile/is_specialist are populated once GM_IQ.systems.percentiles
+    lands (Phase 9.5) — until then they stay null/False for every row.
+    """
+
+    gm = models.OneToOneField(GeneralManager, on_delete=models.CASCADE, related_name="draft_index")
+    total_picks = models.PositiveIntegerField()
+    hits = models.PositiveIntegerField()
+    hit_rate = models.FloatField()
+    surplus_per_pick = models.FloatField()
+    percentile = models.FloatField(null=True, blank=True)
+    is_specialist = models.BooleanField(default=False)
+    ineligible_reason = models.CharField(max_length=128, blank=True)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.gm.name}: draft surplus {self.surplus_per_pick:.2f}/pick, hit rate {self.hit_rate:.0%}"
+
+
+# GMFreeAgencyIndex, GMPositionHitRate land in later Phase 9 increments
+# (9.4/9.5), once the compute code that populates them exists.

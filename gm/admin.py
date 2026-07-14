@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from gm.models import GeneralManager, GMTenure
+from gm.models import GeneralManager, GMDraftIndex, GMTenure
 
 
 @admin.register(GeneralManager)
@@ -14,3 +14,10 @@ class GMTenureAdmin(admin.ModelAdmin):
     list_display = ["gm", "team", "start_season", "end_season", "role", "decision_weight", "verified"]
     list_filter = ["team", "role", "verified"]
     search_fields = ["gm__name", "team"]
+
+
+@admin.register(GMDraftIndex)
+class GMDraftIndexAdmin(admin.ModelAdmin):
+    list_display = ["gm", "total_picks", "hits", "hit_rate", "surplus_per_pick", "percentile", "is_specialist"]
+    list_filter = ["is_specialist"]
+    search_fields = ["gm__name"]

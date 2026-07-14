@@ -193,6 +193,76 @@ def _contribution(row: pd.Series, expected: np.ndarray) -> float:
 # Public API
 # ---------------------------------------------------------------------------
 
+def pick_value_vs_expectation(
+    draft_df: pd.DataFrame,
+    season: int,
+    pick: int,
+    center_year: Optional[int] = None,
+    project_to_maturity: bool = False,
+    _prepared: Optional[pd.DataFrame] = None,
+    _expected: Optional[np.ndarray] = None,
+) -> Optional[dict]:
+    """
+    Per-pick value vs. slot expectation, for callers outside this module
+    (GM_IQ's draft value index) that need pick-level results instead of
+    class_rankings()'s per-season aggregates. Thin wrapper around the
+    existing _prepare/_expectation_curve/_contribution — no new math.
+
+    Returns {'player_name', 'pos_group', 'score', 'slot_expectation',
+    'contribution', 'hit', 'maturity'}, or None if that pick isn't in
+    draft_df, is deceased-exempt, or (project_to_maturity=True only) has
+    zero elapsed seasons to project from.
+
+    hit = contribution >= slot_expectation.
+
+    project_to_maturity: slot_expectation is built from FULLY MATURE
+    classes (season <= _MATURE_THROUGH) — comparing a recent pick's raw,
+    not-yet-accrued contribution against that baseline unfairly penalizes
+    every recent pick regardless of how good it turns out to be, the same
+    problem class_rankings() solves for whole classes via maturity-scaling
+    (see _accrual_share). When True, contribution is divided by this
+    pick's empirical maturity share (elapsed = LAST_COMPLETED_SEASON -
+    season + 1) to estimate its eventual value before comparing to
+    slot_expectation — matching class_rankings()'s own `raw_index /
+    maturity` treatment, not new math. Off by default so existing
+    class_detail()-style callers are unaffected.
+
+    _prepared/_expected are an optional memoization passthrough for bulk
+    callers scoring many picks (e.g. every pick in a GM's tenure) so the
+    whole-dataset prepare + per-season expectation curve isn't recomputed
+    once per pick — pass the outputs of _prepare()/_expectation_curve()
+    straight through if you already have them.
+    """
+    prepared = _prepared if _prepared is not None else _prepare(draft_df)
+    row = prepared[(prepared["season"] == season) & (prepared["pick"] == pick)]
+    if row.empty or bool(row.iloc[0]["is_deceased_exempt"]):
+        return None
+    r = row.iloc[0]
+
+    expected = _expected if _expected is not None else _expectation_curve(
+        prepared, center_year=center_year if center_year is not None else season
+    )
+    slot_exp = float(expected[int(pick) - 1])
+    contribution = _contribution(r, expected)
+
+    maturity = 1.0
+    if project_to_maturity:
+        elapsed = LAST_COMPLETED_SEASON - int(season) + 1
+        maturity = min(_accrual_share(prepared, elapsed), 1.0)
+        if maturity <= 0.0:
+            return None
+        contribution = contribution / maturity
+
+    return {
+        "player_name": r["pfr_player_name"],
+        "pos_group": r["pos_group"],
+        "score": float(r["player_score"]),
+        "slot_expectation": slot_exp,
+        "contribution": contribution,
+        "hit": contribution >= slot_exp,
+        "maturity": maturity,
+    }
+
 def class_rankings(
     draft_df: pd.DataFrame,
     position: Optional[str] = None,
