@@ -15,6 +15,8 @@ abbreviation conventions for the same continuous Texans franchise
 across data sources; it's handled identically to the real relocations.
 """
 
+from typing import Optional
+
 from Core.team import PFR_TEAM_MAP
 
 _ALIASES: dict[str, str] = {
@@ -29,6 +31,15 @@ FRANCHISE_ALIASES: dict[str, str] = {
     **{abbr: abbr for abbr in PFR_TEAM_MAP},
     **_ALIASES,
 }
+
+# OTC's contract-history/contracts CSVs use team NICKNAMES ("Bengals"),
+# not PFR abbreviations, unlike draft_history.csv/trades.csv. Build the
+# reverse lookup from the same PFR_TEAM_MAP source of truth rather than
+# a second hand-maintained table. Duplicate nicknames across relocated
+# franchises (e.g. "Raiders" for both OAK and LVR) resolve to whichever
+# abbreviation the dict comprehension writes last — harmless, since
+# canonical_franchise_id() maps either alias to the same franchise id.
+_NICKNAME_TO_ABBR: dict[str, str] = {t.name: abbr for abbr, t in PFR_TEAM_MAP.items()}
 
 
 def canonical_franchise_id(abbr: str) -> str:
@@ -48,3 +59,28 @@ def abbrs_for_franchise(canonical_id: str) -> list[str]:
     canonical_id = canonical_id.upper()
     found = sorted(a for a, c in FRANCHISE_ALIASES.items() if c == canonical_id)
     return found or [canonical_id]
+
+
+def abbr_from_nickname(nickname: str) -> Optional[str]:
+    """
+    'Bengals' -> 'CIN', or None if the nickname isn't recognized (e.g. a
+    "/"-joined multi-team string — callers should split and resolve
+    those themselves, or skip the row; a full name has no sensible
+    single-abbreviation fallback the way an unknown abbreviation does
+    in abbrs_for_franchise()).
+
+    Returns a real PFR abbreviation, NOT a canonical franchise id — use
+    this (not canonical_franchise_id_from_nickname) wherever the result
+    feeds into tenure_rows()/abbrs_for_franchise(), which both operate
+    on abbreviations. A relocated franchise's current nickname resolves
+    to whichever of its abbreviations PFR_TEAM_MAP lists last (e.g.
+    "Rams" -> one of LAR/RAM/STL) — any of them is equally correct,
+    since canonical_franchise_id() treats them as interchangeable.
+    """
+    return _NICKNAME_TO_ABBR.get(nickname.strip())
+
+
+def canonical_franchise_id_from_nickname(nickname: str) -> Optional[str]:
+    """'Bengals' -> 'CIN' -> canonical id spanning relocations, or None if unrecognized."""
+    abbr = abbr_from_nickname(nickname)
+    return canonical_franchise_id(abbr) if abbr else None

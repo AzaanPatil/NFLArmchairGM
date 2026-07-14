@@ -93,5 +93,34 @@ class GMDraftIndex(models.Model):
         return f"{self.gm.name}: draft surplus {self.surplus_per_pick:.2f}/pick, hit rate {self.hit_rate:.0%}"
 
 
-# GMFreeAgencyIndex, GMPositionHitRate land in later Phase 9 increments
-# (9.4/9.5), once the compute code that populates them exists.
+class GMFreeAgencyIndex(models.Model):
+    """
+    One row per GM, computed by `manage.py compute_gm_indices` from
+    GM_IQ.systems.fa_index.gm_fa_index() — a composite of the signings
+    leg (contract_history surplus vs. Player_IQ's predicted value,
+    including re-signings per the user's confirmed scope) and the
+    trades leg (net JJ-chart value via GM_IQ.systems.trades), blended
+    60/40 by z-score since they're in different units. total_waiver_claims
+    stays 0 until content.Transaction accumulates real history (no
+    backfill exists — see that model's docstring).
+    percentile/is_specialist are populated once GM_IQ.systems.percentiles
+    lands (Phase 9.5) — until then they stay null/False for every row.
+    """
+
+    gm = models.OneToOneField(GeneralManager, on_delete=models.CASCADE, related_name="fa_index")
+    total_signings = models.PositiveIntegerField()
+    total_trades = models.PositiveIntegerField()
+    total_waiver_claims = models.PositiveIntegerField(default=0)
+    signings_hit_rate = models.FloatField()
+    trades_hit_rate = models.FloatField()
+    composite_index = models.FloatField()
+    percentile = models.FloatField(null=True, blank=True)
+    is_specialist = models.BooleanField(default=False)
+    ineligible_reason = models.CharField(max_length=128, blank=True)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return f"{self.gm.name}: FA composite {self.composite_index:.2f}"
+
+
+# GMPositionHitRate lands in Phase 9.5, once GM_IQ.systems.positions exists.

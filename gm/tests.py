@@ -1,7 +1,7 @@
 from django.core.management import call_command
 from django.test import TestCase
 
-from gm.models import GeneralManager, GMDraftIndex, GMTenure
+from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMTenure
 
 
 class ImportGmTenuresTests(TestCase):
@@ -57,15 +57,18 @@ class ImportGmTenuresTests(TestCase):
         self.assertEqual(GMTenure.objects.count(), tenure_count_before)
 
 
-class ComputeGmIndicesDraftLegTests(TestCase):
+class ComputeGmIndicesTests(TestCase):
     """
     Runs the real compute command against the real pilot tenures + the
-    real draft_history cache -- same "real data, not a mock" rigor as
-    ImportGmTenuresTests. Checks structural correctness (every tenured
-    GM gets scored, values are internally consistent) rather than exact
-    numbers, since those are already covered by GM_IQ's own unit tests
-    (tests/test_draft_index.py) against hand-built fixtures; this test
-    is about the ORM<->DataFrame wiring, not the scoring math itself.
+    real draft_history/contract_history/trades/stats caches and the
+    real trained Player_IQ model -- same "real data, not a mock" rigor
+    as ImportGmTenuresTests. Checks structural correctness (every
+    tenured GM gets scored, values are internally consistent) rather
+    than exact numbers, since those are already covered by GM_IQ's own
+    unit tests (tests/test_draft_index.py, tests/test_fa_index.py)
+    against hand-built fixtures; this test is about the ORM<->DataFrame
+    wiring, not the scoring math itself. Both legs share one
+    setUpTestData run since `compute_gm_indices` always computes both.
     """
 
     @classmethod
@@ -84,7 +87,31 @@ class ComputeGmIndicesDraftLegTests(TestCase):
             self.assertGreater(row.total_picks, 0)
             self.assertAlmostEqual(row.hit_rate, row.hits / row.total_picks, places=6)
 
+    def test_every_gm_with_scoreable_signings_or_trades_gets_an_fa_index_row(self):
+        self.assertGreater(GMFreeAgencyIndex.objects.count(), 0)
+        for row in GMFreeAgencyIndex.objects.all():
+            self.assertTrue(GeneralManager.objects.filter(pk=row.gm_id).exists())
+
+    def test_fa_hit_rates_are_valid_fractions(self):
+        for row in GMFreeAgencyIndex.objects.all():
+            self.assertGreaterEqual(row.signings_hit_rate, 0.0)
+            self.assertLessEqual(row.signings_hit_rate, 1.0)
+            self.assertGreaterEqual(row.trades_hit_rate, 0.0)
+            self.assertLessEqual(row.trades_hit_rate, 1.0)
+
+    def test_real_2012_rg3_trade_favors_rams_gm_over_washington_gm(self):
+        # The real spot check this project uses for the trade leg: the
+        # Rams are widely regarded as having won this trade decisively.
+        les_snead = GMFreeAgencyIndex.objects.get(gm__gm_id="les-snead")
+        bruce_allen = GMFreeAgencyIndex.objects.get(gm__gm_id="bruce-allen-1")
+        self.assertGreater(les_snead.trades_hit_rate, 0)
+        # Snead's composite should clearly outrank Allen's given that
+        # single trade's outsized swing among a fairly small trade count.
+        self.assertGreater(les_snead.composite_index, bruce_allen.composite_index)
+
     def test_recompute_is_idempotent(self):
-        count_before = GMDraftIndex.objects.count()
+        draft_count_before = GMDraftIndex.objects.count()
+        fa_count_before = GMFreeAgencyIndex.objects.count()
         call_command("compute_gm_indices")
-        self.assertEqual(GMDraftIndex.objects.count(), count_before)
+        self.assertEqual(GMDraftIndex.objects.count(), draft_count_before)
+        self.assertEqual(GMFreeAgencyIndex.objects.count(), fa_count_before)

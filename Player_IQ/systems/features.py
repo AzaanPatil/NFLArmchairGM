@@ -333,6 +333,69 @@ def build_training_matrix(
     y = np.array(y_vals, dtype=np.float32)
     return X, y, names
 
+def build_age_signing_lookups(
+    stats_df: pd.DataFrame,
+    current_contracts_df: Optional[pd.DataFrame] = None,
+) -> tuple[dict[str, int], dict[str, float], int]:
+    """
+    Precompute the two lookups estimate_age_at_signing()/is_rookie_deal()
+    need, once, for callers scoring many contracts in a pass (e.g.
+    GM_IQ's free agency index over the whole contract_history table) —
+    without this, each call would redo a full-table groupby from scratch.
+
+    Returns (entry_year, age_now, min_stats_season):
+      entry_year   — {normalized_name: first recorded stats season}
+      age_now      — {normalized_name: current age}, from the active-
+                      contracts cache (has no age column in history)
+      min_stats_season — earliest season in stats_df, the floor below
+                      which there's no pre-signing production to judge
+    """
+    entry_year: dict[str, int] = (
+        stats_df.assign(_norm_name=stats_df["player_name"].apply(_normalise_name))
+        .groupby("_norm_name")["season"].min().astype(int).to_dict()
+    )
+    age_now: dict[str, float] = {}
+    if current_contracts_df is not None and not current_contracts_df.empty:
+        for _, r in current_contracts_df.iterrows():
+            a = r.get("age")
+            if a is not None and not pd.isna(a) and float(a) > 0:
+                age_now[_normalise_name(str(r.get("player_name", "")))] = float(a)
+    return entry_year, age_now, int(stats_df["season"].min())
+
+
+def is_rookie_deal(player_name: str, signed_year: int, entry_year: dict[str, int]) -> bool:
+    """A contract signed before/in a player's first recorded season is draft-slotted, not market-priced."""
+    first_season = entry_year.get(_normalise_name(player_name))
+    return first_season is not None and signed_year <= first_season
+
+
+def estimate_age_at_signing(
+    player_name: str,
+    signed_year: int,
+    entry_year: dict[str, int],
+    age_now: dict[str, float],
+    min_stats_season: int,
+) -> float:
+    """
+    Age at signing, back-calculated from current age when known, else
+    estimated from league entry (~22 at first recorded season), else
+    the league-average fallback of 26 — the same three-tier estimate
+    build_training_matrix_history() has always used, extracted here so
+    other callers (GM_IQ's free agency index) don't re-derive it by hand.
+    Pass the lookups from build_age_signing_lookups().
+    """
+    from datetime import datetime
+    this_year = datetime.now().year
+
+    norm = _normalise_name(player_name)
+    first_season = entry_year.get(norm)
+    if norm in age_now:
+        return max(21.0, age_now[norm] - (this_year - signed_year))
+    elif first_season is not None and first_season > min_stats_season:
+        return 22.0 + (signed_year - first_season)
+    return 26.0
+
+
 def build_training_matrix_history(
     history_df: pd.DataFrame,
     stats_df: pd.DataFrame,
@@ -352,25 +415,11 @@ def build_training_matrix_history(
     recorded season is draft-slotted, not production-priced, and would
     teach the model that zero stats can mean a big payday.
     """
-    from datetime import datetime
-    this_year = datetime.now().year
-
     stats_df = stats_df.copy()
     stats_df["_norm_name"] = stats_df["player_name"].apply(_normalise_name)
     min_stats_season = int(stats_df["season"].min())
 
-    # First recorded season per player (for rookie-deal detection + age est.)
-    entry_year: dict[str, int] = (
-        stats_df.groupby("_norm_name")["season"].min().astype(int).to_dict()
-    )
-
-    # Current age lookup from the active-contracts cache
-    age_now: dict[str, float] = {}
-    if current_contracts_df is not None and not current_contracts_df.empty:
-        for _, r in current_contracts_df.iterrows():
-            a = r.get("age")
-            if a is not None and not pd.isna(a) and float(a) > 0:
-                age_now[_normalise_name(str(r.get("player_name", "")))] = float(a)
+    entry_year, age_now, _ = build_age_signing_lookups(stats_df, current_contracts_df)
 
     X_rows: list[list[float]] = []
     y_vals: list[float] = []
@@ -391,22 +440,14 @@ def build_training_matrix_history(
 
         player_name = str(row.get("player_name", ""))
         pos = _normalise_pos(str(row.get("position", "")))
-        norm = _normalise_name(player_name)
 
-        # Skip rookie deals: signed before (or in) the player's first season
-        first_season = entry_year.get(norm)
-        if first_season is not None and signed_year <= first_season:
+        if is_rookie_deal(player_name, signed_year, entry_year):
             skipped_rookie += 1
             continue
 
-        # Age at signing: back-calculate from current age, else estimate
-        # from league entry (~22 at first season), else league-average 26
-        if norm in age_now:
-            age_at_signing = max(21.0, age_now[norm] - (this_year - signed_year))
-        elif first_season is not None and first_season > min_stats_season:
-            age_at_signing = 22.0 + (signed_year - first_season)
-        else:
-            age_at_signing = 26.0
+        age_at_signing = estimate_age_at_signing(
+            player_name, signed_year, entry_year, age_now, min_stats_season
+        )
 
         player_stats = _player_season_table(
             stats_df, player_name, pos, stats_index=stats_index, memo=lookup_memo

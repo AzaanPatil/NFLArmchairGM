@@ -12,8 +12,9 @@ scoring every eligible GM anyway — so "don't cache, recompute per
 request" buys nothing here but latency. Mirrors the Phase 8 model-
 registry precedent (compute once, serve reads from a cache table).
 
-Phase 9.3 scope: draft leg only. FA leg (9.4) and percentiles/position
-niches (9.5) extend this same command as they land.
+Phase 9.4 scope: draft leg + FA leg (signings + trades). Percentiles/
+position niches (9.5) extend this same command once GM_IQ.systems.
+percentiles/positions land.
 
 Usage:
     python manage.py compute_gm_indices
@@ -24,7 +25,14 @@ from django.core.management.base import BaseCommand
 
 from Draft_IQ.data_scraping.scrape_draft_history import load_draft_history
 from GM_IQ.systems.draft_index import gm_draft_index
-from gm.models import GeneralManager, GMDraftIndex, GMTenure
+from GM_IQ.systems.fa_index import gm_fa_index
+from Market_IQ.data_scraping.scrape_contract_history import load_history_cache
+from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
+from Market_IQ.data_scraping.scrape_trades import load_trades
+from Market_IQ.systems.market_value import build_benchmarks
+from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
+from Player_IQ.systems.value_model import PlayerValueModel
+from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMTenure
 
 
 class Command(BaseCommand):
@@ -32,9 +40,14 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         tenures_df = self._tenures_df()
-        draft_df = load_draft_history()
 
+        self._compute_draft_index(tenures_df)
+        self._compute_fa_index(tenures_df)
+
+    def _compute_draft_index(self, tenures_df: pd.DataFrame) -> None:
+        draft_df = load_draft_history()
         draft_index = gm_draft_index(tenures_df, draft_df)
+
         created = updated = 0
         for row in draft_index.itertuples():
             gm = GeneralManager.objects.get(gm_id=row.gm_id)
@@ -52,6 +65,37 @@ class Command(BaseCommand):
 
         self.stdout.write(self.style.SUCCESS(
             f"Draft index: {created} created, {updated} updated ({len(draft_index)} GMs scored)."
+        ))
+
+    def _compute_fa_index(self, tenures_df: pd.DataFrame) -> None:
+        history_df = load_history_cache()
+        trades_df = load_trades()
+        stats_df = load_stats_cache()
+        contracts_df = load_contracts_cache()
+        benchmarks = build_benchmarks(contracts_df)
+        model = PlayerValueModel.load()
+
+        fa_index = gm_fa_index(tenures_df, history_df, trades_df, stats_df, model, benchmarks, contracts_df)
+
+        created = updated = 0
+        for row in fa_index.itertuples():
+            gm = GeneralManager.objects.get(gm_id=row.gm_id)
+            _, was_created = GMFreeAgencyIndex.objects.update_or_create(
+                gm=gm,
+                defaults={
+                    "total_signings": int(row.total_signings),
+                    "total_trades": int(row.total_trades),
+                    "total_waiver_claims": int(row.total_waiver_claims),
+                    "signings_hit_rate": float(row.signings_hit_rate),
+                    "trades_hit_rate": float(row.trades_hit_rate),
+                    "composite_index": float(row.composite_index),
+                },
+            )
+            created += was_created
+            updated += not was_created
+
+        self.stdout.write(self.style.SUCCESS(
+            f"FA index: {created} created, {updated} updated ({len(fa_index)} GMs scored)."
         ))
 
     @staticmethod
