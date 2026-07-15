@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
@@ -102,6 +103,12 @@ class ComputeCoachTreeIndexTests(TestCase):
         call_command("sync_coach_records")
         call_command("import_coaching_trees")
         call_command("compute_coach_tree_index")
+        cls.admin = get_user_model().objects.create_user(
+            username="admin-coach-tests", email="admin-coach-tests@example.com", password="x", is_staff=True,
+        )
+
+    def setUp(self):
+        self.client.force_login(self.admin)
 
     def test_every_mentor_gets_an_index_row(self):
         self.assertGreater(CoachingTreeIndex.objects.count(), 0)
@@ -129,3 +136,65 @@ class ComputeCoachTreeIndexTests(TestCase):
         count = CoachingTreeIndex.objects.count()
         call_command("compute_coach_tree_index")
         self.assertEqual(CoachingTreeIndex.objects.count(), count)
+
+    # --- API layer (Phase 10.4) --------------------------------------
+    # IsAdminUser (beta-gating, see coach/views.py's module docstring):
+    # self.setUp() above logs in as the admin user for every test below.
+
+    def test_tree_leaderboard_requires_admin(self):
+        self.client.logout()
+        resp = self.client.get("/api/coach/tree-leaderboard/")
+        self.assertIn(resp.status_code, (401, 403))
+
+    def test_tree_leaderboard_sorted_best_first(self):
+        resp = self.client.get("/api/coach/tree-leaderboard/")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.json()
+        self.assertGreater(len(rows), 0)
+        self.assertEqual(rows[0]["coach_id"], "bill-parcells")
+        composites = [r["composite_index"] for r in rows]
+        self.assertEqual(composites, sorted(composites, reverse=True))
+
+    def test_coach_detail_includes_stints_record_and_tree_index(self):
+        resp = self.client.get("/api/coach/bill-belichick/")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["coach_id"], "bill-belichick")
+        self.assertGreater(len(data["stints"]), 0)
+        self.assertIsNotNone(data["record"])
+        self.assertEqual(data["record"]["championships"], 6)
+        self.assertIsNotNone(data["tree_index"])
+
+    def test_coach_detail_unknown_id_404s(self):
+        resp = self.client.get("/api/coach/not-a-real-coach/")
+        self.assertEqual(resp.status_code, 404)
+
+    def test_coach_list_handles_coach_with_no_tree_index_gracefully(self):
+        # Most coaches never appear as a mentor -- tree_index must be a
+        # clean null for them, not a 500.
+        no_tree = Coach.objects.filter(tree_index__isnull=True).first()
+        self.assertIsNotNone(no_tree)
+        resp = self.client.get(f"/api/coach/{no_tree.coach_id}/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIsNone(resp.json()["tree_index"])
+
+    def test_tree_detail_shows_multi_generational_shanahan_chain(self):
+        resp = self.client.get("/api/coach/mike-shanahan/tree/")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        by_id = {d["coach_id"]: d for d in data["disciples"]}
+
+        self.assertEqual(by_id["kyle-shanahan"]["generation"], 1)
+        self.assertEqual(by_id["kyle-shanahan"]["mentor_id"], "mike-shanahan")
+        self.assertEqual(by_id["sean-mcvay"]["generation"], 2)
+        self.assertEqual(by_id["sean-mcvay"]["mentor_id"], "kyle-shanahan")
+        # Zac Taylor is McVay's own disciple -- 3 generations from Mike Shanahan.
+        self.assertEqual(by_id["zac-taylor"]["generation"], 3)
+        self.assertEqual(by_id["zac-taylor"]["mentor_id"], "sean-mcvay")
+
+    def test_tree_edges_qa_queue_filters_by_verified(self):
+        resp = self.client.get("/api/coach/tree-edges/?verified=false")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.json()["results"]
+        self.assertGreater(len(rows), 0)
+        self.assertTrue(all(r["verified"] is False for r in rows))
