@@ -188,7 +188,7 @@ export function banUser(userId) {
   return apiPost("/api/sitecontrol/moderation/ban-user/", { user_id: userId });
 }
 
-// --- Phase 9: GM Tracker (Guest tier — read-only, like Phase 2's tools) --
+// --- Phase 9: GM Tracker (beta — admin-only, IsAdminUser server-side) ---
 
 export function getGMLeaderboard({ index = "draft", specialistsOnly = false, limit } = {}) {
   const q = new URLSearchParams({ index });
@@ -203,4 +203,21 @@ export function getGMDetail(gmId) {
 
 export function getGMPositions(gmId, domain = "draft") {
   return apiGet(`/api/gm/${gmId}/positions/?domain=${domain}`);
+}
+
+// --- Phase 10: Coach Tracker (beta — admin-only, IsAdminUser server-side) --
+
+export function getCoachTreeLeaderboard({ eliteOnly = false, limit } = {}) {
+  const q = new URLSearchParams();
+  if (eliteOnly) q.set("elite_only", "true");
+  if (limit) q.set("limit", limit);
+  return apiGet(`/api/coach/tree-leaderboard/?${q}`);
+}
+
+export function getCoachDetail(coachId) {
+  return apiGet(`/api/coach/${coachId}/`);
+}
+
+export function getCoachTreeDetail(coachId) {
+  return apiGet(`/api/coach/${coachId}/tree/`);
 }

@@ -95,6 +95,14 @@ class CoachTreeDetailView(APIView):
         if edges_df.empty:
             return Response({"coach_id": coach_id, "name": root.name, "disciples": []})
 
+        # source_notes for whichever edge connects a protege to their
+        # immediate mentor -- attribution surfaced per disciple, not
+        # just on the separate tree-edges QA-queue endpoint (a protege
+        # with edges to more than one mentor across their career, e.g.
+        # Leslie Frazier under both Reid and Dungy, keeps one note per
+        # mentor relationship).
+        source_by_edge = {(e.protege.coach_id, e.mentor.coach_id): e.source_notes for e in edges}
+
         descendant_ids = all_descendants(coach_id, edges_df)
 
         # BFS generation depth + immediate-mentor lookup, reusing the
@@ -124,11 +132,13 @@ class CoachTreeDetailView(APIView):
                 }
             except CoachRecord.DoesNotExist:
                 pass
+            mentor_id = mentor_of.get(did)
             disciples.append({
                 "coach_id": c.coach_id,
                 "name": c.name,
                 "generation": generation.get(did),
-                "mentor_id": mentor_of.get(did),
+                "mentor_id": mentor_id,
+                "source_notes": source_by_edge.get((did, mentor_id), ""),
                 "record": record,
             })
 

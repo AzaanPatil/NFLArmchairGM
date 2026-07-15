@@ -7,6 +7,7 @@ import ArmchairGM from "./pages/ArmchairGM.jsx";
 import Forum from "./pages/Forum.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import GMTracker from "./pages/GMTracker.jsx";
+import CoachTracker from "./pages/CoachTracker.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
@@ -17,13 +18,14 @@ const TABS = {
   admin: { label: "Admin", Component: AdminDashboard },
 };
 
-// GM Tracker (Phase 9) and Coach Tracker (Phase 10, once built) are in
-// beta -- the underlying data/model is still being reviewed, so both
-// stay admin-only (backed by IsAdminUser server-side; this is just
-// keeping the tab out of view for everyone else, not the real
-// enforcement) until the user is comfortable publishing them.
+// GM Tracker (Phase 9) and Coach Tracker (Phase 10) are in beta -- the
+// underlying data/model is still being reviewed, so both stay
+// admin-only (backed by IsAdminUser server-side; this is just keeping
+// the tab out of view for everyone else, not the real enforcement)
+// until the user is comfortable publishing them.
 const ADMIN_ONLY_TABS = {
   gmtracker: { label: "GM Tracker (beta)", Component: GMTracker },
+  coachtracker: { label: "Coach Tracker (beta)", Component: CoachTracker },
 };
 
 /**
