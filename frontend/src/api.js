@@ -187,3 +187,20 @@ export function unhidePost(postId) {
 export function banUser(userId) {
   return apiPost("/api/sitecontrol/moderation/ban-user/", { user_id: userId });
 }
+
+// --- Phase 9: GM Tracker (Guest tier — read-only, like Phase 2's tools) --
+
+export function getGMLeaderboard({ index = "draft", specialistsOnly = false, limit } = {}) {
+  const q = new URLSearchParams({ index });
+  if (specialistsOnly) q.set("specialists_only", "true");
+  if (limit) q.set("limit", limit);
+  return apiGet(`/api/gm/leaderboard/?${q}`);
+}
+
+export function getGMDetail(gmId) {
+  return apiGet(`/api/gm/${gmId}/`);
+}
+
+export function getGMPositions(gmId, domain = "draft") {
+  return apiGet(`/api/gm/${gmId}/positions/?domain=${domain}`);
+}

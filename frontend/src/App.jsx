@@ -6,12 +6,14 @@ import PlayerValueTool from "./pages/PlayerValueTool.jsx";
 import ArmchairGM from "./pages/ArmchairGM.jsx";
 import Forum from "./pages/Forum.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
+import GMTracker from "./pages/GMTracker.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
   gm: { label: "Armchair GM", Component: ArmchairGM },
+  gmtracker: { label: "GM Tracker", Component: GMTracker },
   forum: { label: "Forum", Component: Forum },
   admin: { label: "Admin", Component: AdminDashboard },
 };
