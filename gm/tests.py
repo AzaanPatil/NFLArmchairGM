@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 
@@ -78,6 +79,9 @@ class ComputeGmIndicesTests(TestCase):
     def setUpTestData(cls):
         call_command("import_gm_tenures")
         call_command("compute_gm_indices")
+        cls.admin = get_user_model().objects.create_user(
+            username="admin-gm-tests", email="admin-gm-tests@example.com", password="x", is_staff=True,
+        )
 
     def test_every_gm_with_scoreable_picks_gets_a_draft_index_row(self):
         self.assertGreater(GMDraftIndex.objects.count(), 0)
@@ -105,12 +109,48 @@ class ComputeGmIndicesTests(TestCase):
     def test_real_2012_rg3_trade_favors_rams_gm_over_washington_gm(self):
         # The real spot check this project uses for the trade leg: the
         # Rams are widely regarded as having won this trade decisively.
+        #
+        # Checks the RAW trade record directly (GM_IQ.systems.trades),
+        # not GMFreeAgencyIndex.composite_index -- composite_index is a
+        # z-score BLENDED ACROSS THE WHOLE ELIGIBLE POOL, so it moves
+        # every time any other GM's data changes (e.g. a real bug fix:
+        # Core.franchise's nflverse-code aliases, added in Phase 10.1,
+        # gave Les Snead many more real post-2020 "LA"-coded trades that
+        # were previously silently dropped -- objectively more correct,
+        # but it dilutes this one trade's outsized share of his
+        # composite and can flip a close pool-relative comparison like
+        # this one). The RG3 trade's own sign is a fixed historical
+        # fact and should never depend on what ELSE happened to other
+        # GMs' data -- so verify that fact directly instead.
+        from GM_IQ.systems.fa_index import gm_fa_index
+        from GM_IQ.systems.tenure_resolver import load_gm_tenures
+        from Market_IQ.data_scraping.scrape_contract_history import load_history_cache
+        from Market_IQ.data_scraping.scrape_contracts import load_contracts_cache
+        from Market_IQ.data_scraping.scrape_trades import load_trades
+        from Market_IQ.systems.market_value import build_benchmarks
+        from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
+        from Player_IQ.systems.value_model import PlayerValueModel
+        from GM_IQ.systems.trades import gm_trades
+
+        tenures_df = load_gm_tenures()
+        trades_df = load_trades()
+        stats_df = load_stats_cache()
+        model = PlayerValueModel.load()
+        contracts_df = load_contracts_cache()
+        benchmarks = build_benchmarks(contracts_df)
+
+        trades = gm_trades(tenures_df, trades_df, stats_df, model, benchmarks)
+        rg3_trade = trades[trades["trade_id"] == 503]
+        les_snead_net = rg3_trade[rg3_trade["gm_id"] == "les-snead"]["net_value"].iloc[0]
+        bruce_allen_net = rg3_trade[rg3_trade["gm_id"] == "bruce-allen-1"]["net_value"].iloc[0]
+        self.assertGreater(les_snead_net, 0)
+        self.assertLess(bruce_allen_net, 0)
+        self.assertGreater(les_snead_net, bruce_allen_net)
+
+        # Both GMs still have SOME trade activity recorded in the ORM
+        # (a weaker, pool-independent sanity check than composite_index).
         les_snead = GMFreeAgencyIndex.objects.get(gm__gm_id="les-snead")
-        bruce_allen = GMFreeAgencyIndex.objects.get(gm__gm_id="bruce-allen-1")
-        self.assertGreater(les_snead.trades_hit_rate, 0)
-        # Snead's composite should clearly outrank Allen's given that
-        # single trade's outsized swing among a fairly small trade count.
-        self.assertGreater(les_snead.composite_index, bruce_allen.composite_index)
+        self.assertGreater(les_snead.total_trades, 0)
 
     def test_recompute_is_idempotent(self):
         draft_count_before = GMDraftIndex.objects.count()
@@ -153,6 +193,18 @@ class ComputeGmIndicesTests(TestCase):
     # Added as methods on this class, not a separate TestCase, so the
     # ~35-minute real-model-inference setUpTestData above only runs once
     # for both the compute-pipeline assertions and these endpoint checks.
+    #
+    # IsAdminUser (Phase 10 beta-gating, see gm/views.py's module
+    # docstring): every API call below logs in as the admin user created
+    # in setUpTestData first.
+
+    def setUp(self):
+        self.client.force_login(self.admin)
+
+    def test_leaderboard_endpoint_requires_admin(self):
+        self.client.logout()
+        resp = self.client.get("/api/gm/leaderboard/?index=draft")
+        self.assertIn(resp.status_code, (401, 403))
 
     def test_leaderboard_endpoint_returns_sorted_specialists(self):
         resp = self.client.get("/api/gm/leaderboard/?index=draft&specialists_only=true")
@@ -182,10 +234,18 @@ class ComputeGmIndicesTests(TestCase):
         self.assertEqual(resp.status_code, 404)
 
     def test_gm_list_endpoint_handles_gm_with_no_fa_index_gracefully(self):
-        # Some GMs have a draft index but no FA index row at all (zero
-        # scoreable signings/trades) -- the API must return null, not 500.
-        no_fa = GeneralManager.objects.filter(fa_index__isnull=True).first()
-        self.assertIsNotNone(no_fa, "fixture expectation: at least one GM has no FA index")
+        # A GM with a draft index but no FA index row at all (zero
+        # scoreable signings/trades) must render as a clean JSON null,
+        # not a 500 -- constructed directly rather than relying on one
+        # existing naturally in the current dataset (a real GM used to
+        # have no FA row here, but Phase 10.1's franchise-alias fix
+        # gave every currently-tenured GM at least some real trade
+        # data, which is a correctness improvement, not something this
+        # edge-case test should depend on holding by chance).
+        no_fa = GeneralManager.objects.create(gm_id="test-gm-no-fa-index", name="Test GM No FA")
+        self.addCleanup(no_fa.delete)
+        self.assertFalse(GMFreeAgencyIndex.objects.filter(gm=no_fa).exists())
+
         resp = self.client.get(f"/api/gm/{no_fa.gm_id}/")
         self.assertEqual(resp.status_code, 200)
         self.assertIsNone(resp.json()["fa_index"])

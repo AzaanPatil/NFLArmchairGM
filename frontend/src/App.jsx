@@ -13,9 +13,17 @@ const TABS = {
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
   gm: { label: "Armchair GM", Component: ArmchairGM },
-  gmtracker: { label: "GM Tracker", Component: GMTracker },
   forum: { label: "Forum", Component: Forum },
   admin: { label: "Admin", Component: AdminDashboard },
+};
+
+// GM Tracker (Phase 9) and Coach Tracker (Phase 10, once built) are in
+// beta -- the underlying data/model is still being reviewed, so both
+// stay admin-only (backed by IsAdminUser server-side; this is just
+// keeping the tab out of view for everyone else, not the real
+// enforcement) until the user is comfortable publishing them.
+const ADMIN_ONLY_TABS = {
+  gmtracker: { label: "GM Tracker (beta)", Component: GMTracker },
 };
 
 /**
@@ -41,7 +49,8 @@ export default function App() {
 
   if (loading) return <p>Loading...</p>;
 
-  const { Component } = TABS[tab];
+  const visibleTabs = me.user?.tier === "admin" ? { ...TABS, ...ADMIN_ONLY_TABS } : TABS;
+  const { Component } = visibleTabs[tab] ?? TABS.draft;
 
   return (
     <main style={{ fontFamily: "sans-serif", maxWidth: 800, margin: "3rem auto" }}>
@@ -68,7 +77,7 @@ export default function App() {
       )}
 
       <nav style={{ margin: "1.5rem 0", display: "flex", gap: "0.5rem" }}>
-        {Object.entries(TABS).map(([key, { label }]) => (
+        {Object.entries(visibleTabs).map(([key, { label }]) => (
           <button
             key={key}
             onClick={() => setTab(key)}

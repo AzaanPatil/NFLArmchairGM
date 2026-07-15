@@ -4,9 +4,12 @@ import { getGMDetail, getGMLeaderboard, getGMPositions } from "../api.js";
 /**
  * GM Tracker (Phase 9): draft/free-agency value index leaderboard,
  * "[Department] Specialist" tags, and per-GM position niche
- * breakdown. Guest tier, same as every other analysis tool — no
- * login required. Same "written but not run" caveat as every other
- * frontend file in this project: no Node.js in this dev environment.
+ * breakdown. Admin-only while in beta (backed by IsAdminUser
+ * server-side; see gm/views.py) — the underlying data/model is still
+ * being reviewed, so this stays out of Guest/User view until the user
+ * is comfortable publishing it. Same "written but not run" caveat as
+ * every other frontend file in this project: no Node.js in this dev
+ * environment.
  */
 export default function GMTracker() {
   const [index, setIndex] = useState("draft");
@@ -24,11 +27,20 @@ export default function GMTracker() {
 
   return (
     <div>
-      <h2>GM Tracker</h2>
+      <h2>GM Tracker <em>(beta — admin only)</em></h2>
       <p>
         Draft value and free agency value indices per GM, with
         "[Department] Specialist" tags for the top decile and each
         GM's best/worst positions.
+      </p>
+      <p style={{ fontSize: "0.85em", color: "#666" }}>
+        Sources: GM tenure history researched from Wikipedia, Pro-Football-Reference,
+        and contemporaneous NFL reporting — see the source note on each tenure entry
+        below. Draft, contract, and trade data via{" "}
+        <a href="https://github.com/nflverse/nflverse-data" target="_blank" rel="noreferrer">
+          nflverse
+        </a>{" "}
+        (courtesy Lee Sharpe and the nflverse open-data project).
       </p>
 
       <label>
@@ -137,6 +149,11 @@ function GMDetail({ gmId, onClose }) {
             {t.team} {t.start_season}–{t.end_season ?? "present"} ({t.role}
             {t.decision_weight < 1 ? `, ${(t.decision_weight * 100).toFixed(0)}% weight` : ""})
             {!t.verified && " — unverified"}
+            {t.source_notes && (
+              <div style={{ fontSize: "0.8em", color: "#666", marginLeft: "1rem" }}>
+                Source: {t.source_notes}
+              </div>
+            )}
           </li>
         ))}
       </ul>

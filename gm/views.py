@@ -5,15 +5,20 @@ Unlike content's compute-backed endpoints (which recompute live per
 request), everything here reads from the cached gm.* tables
 `manage.py compute_gm_indices` populates — see gm/models.py's module
 docstring for why (percentiles are a cross-GM batch computation, so
-"don't cache" buys nothing but latency). AllowAny throughout: this is
-Guest-tier browsing content, same as every other analysis tool in this
-project.
+"don't cache" buys nothing but latency).
+
+IsAdminUser throughout, NOT AllowAny (a deliberate deviation from this
+project's usual Guest-tier-browsing default): this feature is in beta
+— the underlying data (a hand-curated tenure dataset, a maturity-
+projected value model) is still being reviewed for accuracy, so it's
+kept admin-only until that review is done and the user chooses to
+publish it. Revisit to AllowAny once out of beta.
 """
 
 from __future__ import annotations
 
 from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -29,7 +34,7 @@ from gm.serializers import (
 class GeneralManagerViewSet(viewsets.ReadOnlyModelViewSet):
     """GET /api/gm/ (list) and /api/gm/<gm_id>/ (detail) -- lookup by gm_id, not the numeric pk."""
     queryset = GeneralManager.objects.select_related("draft_index", "fa_index").prefetch_related("tenures")
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
     lookup_field = "gm_id"
 
     def get_serializer_class(self):
@@ -44,7 +49,7 @@ class GMTenureViewSet(viewsets.ReadOnlyModelViewSet):
     can mark them confirmed.
     """
     serializer_class = GMTenureSerializer
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
 
     def get_queryset(self):
         qs = GMTenure.objects.select_related("gm").all()
@@ -64,7 +69,7 @@ class GMLeaderboardView(APIView):
     entirely -- they're visible on their own GM detail page with their
     ineligible_reason, but ranking them here would be misleading.
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
 
     def get(self, request):
         p = request.query_params
@@ -111,7 +116,7 @@ class GMPositionBreakdownView(APIView):
     top5/bottom5 (by avg_surplus) among position groups with enough
     sample size; below-floor groups are listed separately, not omitted.
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAdminUser]
 
     def get(self, request, gm_id: str):
         domain = request.query_params.get("domain", "draft").upper()

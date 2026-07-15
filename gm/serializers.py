@@ -6,7 +6,9 @@ from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMPositio
 class GMTenureSerializer(serializers.ModelSerializer):
     class Meta:
         model = GMTenure
-        fields = ["team", "start_season", "end_season", "role", "decision_weight", "verified"]
+        # source_notes exposed for attribution (courtesy + fair-use):
+        # every curated fact here traces back to a real cited source.
+        fields = ["team", "start_season", "end_season", "role", "decision_weight", "verified", "source_notes"]
 
 
 class GMDraftIndexSerializer(serializers.ModelSerializer):
