@@ -148,3 +148,60 @@ class ComputeGmIndicesTests(TestCase):
         from GM_IQ.systems.positions import POSITION_MIN_N
         for row in GMPositionHitRate.objects.all():
             self.assertGreaterEqual(row.n, POSITION_MIN_N)
+
+    # --- API layer (Phase 9.7) -------------------------------------------
+    # Added as methods on this class, not a separate TestCase, so the
+    # ~35-minute real-model-inference setUpTestData above only runs once
+    # for both the compute-pipeline assertions and these endpoint checks.
+
+    def test_leaderboard_endpoint_returns_sorted_specialists(self):
+        resp = self.client.get("/api/gm/leaderboard/?index=draft&specialists_only=true")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.json()
+        self.assertGreater(len(rows), 0)
+        self.assertTrue(all(r["is_specialist"] for r in rows))
+        surpluses = [r["surplus_per_pick"] for r in rows]
+        self.assertEqual(surpluses, sorted(surpluses, reverse=True))
+
+    def test_leaderboard_endpoint_rejects_unknown_index(self):
+        resp = self.client.get("/api/gm/leaderboard/?index=bogus")
+        self.assertEqual(resp.status_code, 400)
+
+    def test_gm_detail_endpoint_includes_tenures_and_both_indices(self):
+        resp = self.client.get("/api/gm/ozzie-newsome/")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertEqual(data["gm_id"], "ozzie-newsome")
+        self.assertEqual(len(data["tenures"]), 1)
+        self.assertEqual(data["tenures"][0]["team"], "BAL")
+        self.assertIsNotNone(data["draft_index"])
+        self.assertIsNotNone(data["fa_index"])
+
+    def test_gm_detail_endpoint_unknown_gm_id_404s(self):
+        resp = self.client.get("/api/gm/not-a-real-gm/")
+        self.assertEqual(resp.status_code, 404)
+
+    def test_gm_list_endpoint_handles_gm_with_no_fa_index_gracefully(self):
+        # Some GMs have a draft index but no FA index row at all (zero
+        # scoreable signings/trades) -- the API must return null, not 500.
+        no_fa = GeneralManager.objects.filter(fa_index__isnull=True).first()
+        self.assertIsNotNone(no_fa, "fixture expectation: at least one GM has no FA index")
+        resp = self.client.get(f"/api/gm/{no_fa.gm_id}/")
+        self.assertEqual(resp.status_code, 200)
+        self.assertIsNone(resp.json()["fa_index"])
+
+    def test_position_breakdown_endpoint_matches_known_ozzie_newsome_narrative(self):
+        resp = self.client.get("/api/gm/ozzie-newsome/positions/?domain=draft")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        top_groups = [r["position_group"] for r in data["top5"]]
+        bottom_groups = [r["position_group"] for r in data["bottom5"]]
+        self.assertIn("OL", top_groups)
+        self.assertIn("WR", bottom_groups)
+
+    def test_tenures_qa_queue_filters_by_verified(self):
+        resp = self.client.get("/api/gm/tenures/?verified=false")
+        self.assertEqual(resp.status_code, 200)
+        rows = resp.json()["results"]
+        self.assertGreater(len(rows), 0)
+        self.assertTrue(all(r["verified"] is False for r in rows))

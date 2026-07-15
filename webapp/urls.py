@@ -31,4 +31,5 @@ urlpatterns = [
     path('api/', include('content.urls')),
     path('api/rosters/', include('rosters.urls')),
     path('api/forum/', include('forum.urls')),
+    path('api/gm/', include('gm.urls')),
 ]
