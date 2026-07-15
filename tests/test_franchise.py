@@ -7,10 +7,25 @@ from Core.franchise import (
 
 
 def test_relocated_franchises_resolve_to_same_canonical_id():
-    assert canonical_franchise_id("OAK") == canonical_franchise_id("LVR")
-    assert canonical_franchise_id("SDG") == canonical_franchise_id("LAC")
-    assert canonical_franchise_id("STL") == canonical_franchise_id("RAM") == canonical_franchise_id("LAR")
+    assert canonical_franchise_id("OAK") == canonical_franchise_id("LVR") == canonical_franchise_id("LV")
+    assert canonical_franchise_id("SDG") == canonical_franchise_id("LAC") == canonical_franchise_id("SD")
+    assert (canonical_franchise_id("STL") == canonical_franchise_id("RAM")
+            == canonical_franchise_id("LAR") == canonical_franchise_id("LA"))
     assert canonical_franchise_id("HTX") == canonical_franchise_id("HOU")
+
+
+def test_nflverse_convention_codes_resolve_to_same_canonical_id_as_pfr_codes():
+    # games.csv (Phase 10, Coach_IQ) uses nflverse's own team-code
+    # convention for non-relocated teams too (GB/KC/NE/NO/SF/TB), which
+    # differs from PFR_TEAM_MAP's codes (GNB/KAN/NWE/NOR/SFO/TAM) --
+    # confirmed by downloading games.csv directly and diffing its team
+    # codes against PFR_TEAM_MAP's keys.
+    assert canonical_franchise_id("GB") == canonical_franchise_id("GNB")
+    assert canonical_franchise_id("KC") == canonical_franchise_id("KAN")
+    assert canonical_franchise_id("NE") == canonical_franchise_id("NWE")
+    assert canonical_franchise_id("NO") == canonical_franchise_id("NOR")
+    assert canonical_franchise_id("SF") == canonical_franchise_id("SFO")
+    assert canonical_franchise_id("TB") == canonical_franchise_id("TAM")
 
 
 def test_non_relocated_team_is_its_own_canonical_id():
@@ -19,15 +34,19 @@ def test_non_relocated_team_is_its_own_canonical_id():
 
 
 def test_abbrs_for_franchise_is_the_inverse_lookup():
-    assert abbrs_for_franchise("RAIDERS") == ["LVR", "OAK"]
-    assert abbrs_for_franchise("CHARGERS") == ["LAC", "SDG"]
-    assert abbrs_for_franchise("RAMS") == ["LAR", "RAM", "STL"]
+    assert abbrs_for_franchise("RAIDERS") == ["LV", "LVR", "OAK"]
+    assert abbrs_for_franchise("CHARGERS") == ["LAC", "SD", "SDG"]
+    assert abbrs_for_franchise("RAMS") == ["LA", "LAR", "RAM", "STL"]
     assert abbrs_for_franchise("TEXANS") == ["HOU", "HTX"]
+    assert abbrs_for_franchise("GNB") == ["GB", "GNB"]
     assert abbrs_for_franchise("DAL") == ["DAL"]
 
 
 def test_round_trip_every_alias_resolves_back_to_a_group_containing_itself():
-    for abbr in ["OAK", "LVR", "SDG", "LAC", "STL", "RAM", "LAR", "HTX", "HOU", "WAS", "DAL"]:
+    for abbr in [
+        "OAK", "LVR", "LV", "SDG", "LAC", "SD", "STL", "RAM", "LAR", "LA",
+        "HTX", "HOU", "WAS", "DAL", "GB", "KC", "NE", "NO", "SF", "TB",
+    ]:
         group = abbrs_for_franchise(canonical_franchise_id(abbr))
         assert abbr in group
 

@@ -13,6 +13,16 @@ No season-cutover logic is needed here — the map is a flat,
 season-independent lookup. HTX/HOU isn't a relocation at all, just two
 abbreviation conventions for the same continuous Texans franchise
 across data sources; it's handled identically to the real relocations.
+
+Phase 10 addition: nflverse's games.csv (Coach_IQ's source of truth for
+head-coach identity/record) uses nflverse's OWN team-code convention
+(GB, KC, LA, LV, NE, NO, SD, SF, TB, ...), which is DIFFERENT from
+PFR_TEAM_MAP's codes (GNB, KAN, LAR, LVR, NWE, NOR, SDG, SFO, TAM) —
+confirmed by downloading games.csv directly and diffing its team-code
+set against PFR_TEAM_MAP's keys. Left unmapped, 9 franchises' games
+would silently resolve to zero coaching data. LA (post-2020 nflverse
+convention) means the Rams specifically, not the Chargers — LAC is
+already its own unambiguous code in both conventions.
 """
 
 from typing import Optional
@@ -20,11 +30,16 @@ from typing import Optional
 from Core.team import PFR_TEAM_MAP
 
 _ALIASES: dict[str, str] = {
-    "OAK": "RAIDERS", "LVR": "RAIDERS",
-    "SDG": "CHARGERS", "LAC": "CHARGERS",
-    "STL": "RAMS", "RAM": "RAMS", "LAR": "RAMS",
+    "OAK": "RAIDERS", "LVR": "RAIDERS", "LV": "RAIDERS",
+    "SDG": "CHARGERS", "LAC": "CHARGERS", "SD": "CHARGERS",
+    "STL": "RAMS", "RAM": "RAMS", "LAR": "RAMS", "LA": "RAMS",
     "HTX": "TEXANS", "HOU": "TEXANS",
     "WAS": "WASHINGTON",
+    # nflverse-convention codes for non-relocated teams: map straight to
+    # the existing PFR_TEAM_MAP code (already its own canonical id via
+    # the base comprehension below) rather than inventing a new string —
+    # there's no ambiguity here the way there is for a real relocation.
+    "GB": "GNB", "KC": "KAN", "NE": "NWE", "NO": "NOR", "SF": "SFO", "TB": "TAM",
 }
 
 FRANCHISE_ALIASES: dict[str, str] = {
