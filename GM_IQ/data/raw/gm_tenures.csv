@@ -26,3 +26,113 @@ bruce-allen-1,Bruce Allen,WAS,2017,2019,GM,1.0,"Same person as the 2009-2015 row
 ron-rivera,Ron Rivera,WAS,2020,2020,HC_GM,1.0,"Hired as head coach with de facto final say on the 2020 roster/draft before a formal GM (Mayhew) was hired in 2021.",False,2026-07-14
 martin-mayhew,Martin Mayhew,WAS,2021,2023,GM,1.0,"Hired Jan 2021, replaced by Peters in Jan 2024 -- covers 2021-2023 draft classes.",True,2026-07-14
 adam-peters,Adam Peters,WAS,2024,,GM,1.0,"Hired Jan 2024, still in the role.",True,2026-07-14
+tom-donahoe,Tom Donahoe,BUF,2002,2005,GM,1.0,"Wikipedia: Bills GM/president 2001-2005.",True,2026-07-14
+marv-levy,Marv Levy,BUF,2006,2007,GM,1.0,"Returned to the Bills as GM 2006-2007.",True,2026-07-14
+russ-brandon,Russ Brandon,BUF,2008,2009,GM,1.0,"Director of non-football operations who held de facto authority before promotion to CEO in 2009 -- source doesn't give a precise personnel-authority boundary, documented as a simplification.",False,2026-07-14
+buddy-nix,Buddy Nix,BUF,2010,2012,GM,1.0,"Named GM Dec 31 2009, responsible for all football operations 2010-2012.",True,2026-07-14
+doug-whaley,Doug Whaley,BUF,2013,2017,GM,1.0,"Bills GM 2013-2017, fired shortly after the 2017 draft.",True,2026-07-14
+brandon-beane,Brandon Beane,BUF,2018,,GM,1.0,"Hired May 2017 (after that year's draft); first draft class run was 2018, still in the role.",True,2026-07-14
+rick-spielman-mia,Rick Spielman,MIA,2002,2004,GM,1.0,"Promoted 2002 to senior VP football ops/player personnel, formal GM 2004, left after 2005 offseason -- pilot window covers 2002-2004 draft classes. Different gm_id from Rick Spielman's later Vikings tenure since sourcing didn't confirm they're modeled identically across teams.",True,2026-07-14
+randy-mueller,Randy Mueller,MIA,2005,2007,GM,1.0,"Hired June 2005, fired Dec 31 2007 after a 1-15 season.",True,2026-07-14
+jeff-ireland,Jeff Ireland,MIA,2008,2013,GM,1.0,"Hired Jan 2 2008, fired Jan 7 2014 -- last draft class run was 2013.",True,2026-07-14
+dennis-hickey,Dennis Hickey,MIA,2014,2015,GM,1.0,"Hired Jan 2014, fired after two seasons (Hickey out by early 2016).",True,2026-07-14
+chris-grier,Chris Grier,MIA,2016,2025,GM,1.0,"Promoted to GM Jan 4 2016, parted ways Oct 31 2025 -- last full draft class run was 2025.",True,2026-07-14
+jon-eric-sullivan,Jon-Eric Sullivan,MIA,2026,,GM,1.0,"Hired following Grier's Oct 2025 departure; first draft class would be 2026.",False,2026-07-14
+scott-pioli,Scott Pioli,NWE,2002,2008,GM,0.4,"VP of player personnel under Belichick 2001-2008, co-authority modeled via decision_weight since Belichick held final say -- Pioli left for the Chiefs GM job after 2008.",False,2026-07-14
+bill-belichick,Bill Belichick,NWE,2002,2008,HC_GM,0.6,"Head coach with de facto final personnel say for two decades; co-authority with Pioli through 2008 modeled via decision_weight (documented estimate, not a formal split).",False,2026-07-14
+bill-belichick,Bill Belichick,NWE,2009,2023,HC_GM,1.0,"Same person as the 2002-2008 row (gm_id dedup case) -- sole de facto final say after Pioli's departure, through his own departure after the 2023 season.",True,2026-07-14
+eliot-wolf,Eliot Wolf,NWE,2024,,GM,1.0,"Named EVP of player personnel in 2024 succeeding Belichick as top front-office football exec, still in the role.",True,2026-07-14
+terry-bradway,Terry Bradway,NYJ,2002,2005,GM,1.0,"Jets GM 2001-2006 per one source, 2001-2005 per another -- pilot window covers 2002-2005 draft classes.",False,2026-07-14
+mike-tannenbaum,Mike Tannenbaum,NYJ,2006,2012,GM,1.0,"Appointed GM Jan 2006, served through 2012.",True,2026-07-14
+john-idzik,John Idzik,NYJ,2013,2014,GM,1.0,"Named GM Jan 18 2013, fired Dec 29 2014.",True,2026-07-14
+mike-maccagnan,Mike Maccagnan,NYJ,2015,2019,GM,1.0,"GM 2015-2019, fired May 15 2019 -- after the 2019 draft, so his tenure covers that draft class.",True,2026-07-14
+joe-douglas,Joe Douglas,NYJ,2020,2024,GM,1.0,"Signed June 2019 (too late for the 2019 draft), first draft class run was 2020; fired Nov 19 2024.",True,2026-07-14
+darren-mougey,Darren Mougey,NYJ,2025,,GM,1.0,"Named GM Jan 25 2025, still in the role.",True,2026-07-14
+charley-casserly,Charley Casserly,HOU,2002,2005,GM,1.0,"Texans' first GM (franchise joined the NFL in 2002), served 2002-2005.",True,2026-07-14
+rick-smith-hou,Rick Smith,HOU,2006,2017,GM,1.0,"Texans GM 2006-2017.",True,2026-07-14
+brian-gaine,Brian Gaine,HOU,2018,2018,GM,1.0,"Texans GM for the 2018 season only.",True,2026-07-14
+bill-obrien,Bill O'Brien,HOU,2019,2020,HC_GM,1.0,"Head coach given full personnel control/GM title 2019-2020.",True,2026-07-14
+nick-caserio,Nick Caserio,HOU,2021,,GM,1.0,"Named GM Jan 7 2021, still in the role.",True,2026-07-14
+bill-polian,Bill Polian,IND,2002,2011,GM,1.0,"Colts GM/president 1998-2011.",True,2026-07-14
+ryan-grigson,Ryan Grigson,IND,2012,2016,GM,1.0,"Hired Jan 11 2012, fired Jan 2017 after back-to-back non-playoff seasons -- last draft class 2016.",True,2026-07-14
+chris-ballard,Chris Ballard,IND,2017,,GM,1.0,"Hired Jan 30 2017, still in the role.",True,2026-07-14
+tom-coughlin-jax,Tom Coughlin,JAX,2002,2002,GM,1.0,"Jaguars' founding GM/HC 1995-2002 -- pilot window covers only his final year.",True,2026-07-14
+james-harris,James Harris,JAX,2003,2008,GM,1.0,"Jaguars GM 2003-2008.",True,2026-07-14
+gene-smith,Gene Smith,JAX,2009,2012,GM,1.0,"Jaguars GM 2009-2012.",True,2026-07-14
+dave-caldwell,Dave Caldwell,JAX,2013,2020,GM,1.0,"Jaguars GM 2013-2020.",True,2026-07-14
+trent-baalke,Trent Baalke,JAX,2021,2024,GM,1.0,"Jaguars GM 2021-2024. Same person as the SFO 2011-2016 row below (gm_id dedup case).",True,2026-07-14
+james-gladstone,James Gladstone,JAX,2025,,GM,1.0,"Hired 2025 as the Jaguars' sixth full-time GM, still in the role.",True,2026-07-14
+floyd-reese,Floyd Reese,TEN,2002,2006,GM,1.0,"Titans GM 1994-2006 (pilot window starts 2002).",True,2026-07-14
+mike-reinfeldt,Mike Reinfeldt,TEN,2007,2011,GM,1.0,"Titans GM 2007-2011.",False,2026-07-14
+ruston-webster,Ruston Webster,TEN,2012,2015,GM,1.0,"Titans GM 2012-2015.",True,2026-07-14
+jon-robinson,Jon Robinson,TEN,2016,2022,GM,1.0,"Titans GM 2016-2022.",True,2026-07-14
+ran-carthon,Ran Carthon,TEN,2023,2024,GM,1.0,"Hired Jan 2023, fired Jan 7 2025 -- last draft class 2024.",True,2026-07-14
+mike-borgonzi,Mike Borgonzi,TEN,2025,,GM,1.0,"Named GM Jan 17 2025, still in the role.",True,2026-07-14
+ted-sundquist,Ted Sundquist,DEN,2002,2008,GM,1.0,"Broncos GM 2002-2008, six seasons.",True,2026-07-14
+brian-xanders,Brian Xanders,DEN,2009,2010,GM,1.0,"Assistant GM under Shanahan in 2008, GM 2009 through Elway's arrival in 2011 -- exact 2010/2011 handover boundary not precisely dated in available sources.",False,2026-07-14
+john-elway,John Elway,DEN,2011,2020,GM,1.0,"Named GM/VP football ops Jan 2011, ran the Broncos through Super Bowl 50 and into 2020.",True,2026-07-14
+george-paton,George Paton,DEN,2021,,GM,1.0,"Named GM Jan 12 2021, still in the role.",True,2026-07-14
+carl-peterson,Carl Peterson,KAN,2002,2008,GM,1.0,"Chiefs GM/president/CEO 1988-2008, resigned 2008.",True,2026-07-14
+scott-pioli,Scott Pioli,KAN,2009,2012,GM,1.0,"Same person as the NWE 2002-2008 rows (gm_id dedup case) -- named Chiefs GM Jan 13 2009, released after the 2012 season.",True,2026-07-14
+john-dorsey,John Dorsey,KAN,2013,2017,GM,1.0,"Same person as the CLE 2018-2019 rows (gm_id dedup case) -- Chiefs GM 2013-2017, fired June 22 2017 (after the 2017 draft).",True,2026-07-14
+brett-veach,Brett Veach,KAN,2018,,GM,1.0,"Hired July 2017 (after that year's draft); first draft class run was 2018, still in the role.",True,2026-07-14
+al-davis,Al Davis,OAK,2002,2011,OWNER_GM,1.0,"Raiders owner and de facto GM from 1963 until his death in Oct 2011 -- pilot window covers 2002-2011, including the 2011 draft which occurred before his death.",True,2026-07-14
+reggie-mckenzie,Reggie McKenzie,OAK,2012,2018,GM,1.0,"Hired Jan 5 2012, fired Dec 10 2018.",True,2026-07-14
+mike-mayock,Mike Mayock,OAK,2019,2019,GM,1.0,"Raiders GM for the 2019 season (still Oakland; relocation to Las Vegas took effect for the 2020 season).",True,2026-07-14
+mike-mayock,Mike Mayock,LVR,2020,2021,GM,1.0,"Same person as the OAK 2019 row (gm_id dedup case, franchise relocation) -- fired two days after the 2021 playoff loss.",True,2026-07-14
+dave-ziegler,Dave Ziegler,LVR,2022,2023,GM,1.0,"Hired Jan 30 2022, parted ways Oct 31 2023.",True,2026-07-14
+tom-telesco-lvr,Tom Telesco,LVR,2024,2024,GM,1.0,"Raiders GM for the 2024 season only, fired after one season. Different gm_id from the Chargers Tom Telesco row since these are treated as separate stints for a person whose Chargers tenure is the better-documented one.",False,2026-07-14
+john-spytek,John Spytek,LVR,2025,,GM,1.0,"Hired 2025 replacing Telesco, still in the role.",True,2026-07-14
+aj-smith,A.J. Smith,SDG,2003,2012,GM,1.0,"Took over as Chargers GM April 11 2003 (pilot window starts 2003, a one-year gap from the 2002 window start is left undocumented rather than guessed), fired 2013.",False,2026-07-14
+tom-telesco,Tom Telesco,SDG,2013,2016,GM,1.0,"Named GM Jan 9 2013; team was still San Diego through the 2016 season.",True,2026-07-14
+tom-telesco,Tom Telesco,LAC,2017,2023,GM,1.0,"Same person as the SDG 2013-2016 row (gm_id dedup case) -- franchise relocated to LA for the 2017 season; served through 2023.",True,2026-07-14
+joe-hortiz,Joe Hortiz,LAC,2024,,GM,1.0,"Named GM 2024, still in the role.",True,2026-07-14
+jerry-jones,Jerry Jones,DAL,2002,,OWNER_GM,0.5,"Cowboys owner and de facto/formal GM since 1989, still in the role -- weight split with McClay reflects shared authority, not a formal co-GM arrangement.",False,2026-07-14
+will-mcclay,Will McClay,DAL,2014,,GM,0.5,"Has run the Cowboys' personnel department since 2014, widely described as the de facto architect of personnel decisions; still in the role.",True,2026-07-14
+ernie-accorsi,Ernie Accorsi,NYG,2002,2006,GM,1.0,"Giants GM 1998-2006 (pilot window starts 2002).",True,2026-07-14
+jerry-reese,Jerry Reese,NYG,2007,2017,GM,1.0,"Giants GM 2007-2017.",True,2026-07-14
+dave-gettleman-nyg,Dave Gettleman,NYG,2018,2021,GM,1.0,"Giants GM 2018-2021, retired after the 2021 season. Different gm_id from his earlier Carolina tenure since these are treated as separate stints.",True,2026-07-14
+joe-schoen,Joe Schoen,NYG,2022,,GM,1.0,"Hired Jan 21 2022, still in the role.",True,2026-07-14
+andy-reid,Andy Reid,PHI,2002,2009,HC_GM,0.6,"Head coach and EVP of football operations with final say over personnel throughout the Heckert VP/GM years -- co-authority modeled via decision_weight (documented estimate).",False,2026-07-14
+tom-heckert,Tom Heckert,PHI,2003,2009,GM,0.4,"Same person as the CLE 2010-2012 rows (gm_id dedup case) -- VP of player personnel 2003-2005, promoted to GM title Jan 2 2006, left for the Browns GM job after 2009; Reid held final say throughout per the row above.",False,2026-07-14
+howie-roseman,Howie Roseman,PHI,2010,2014,GM,1.0,"Named GM Jan 29 2010.",True,2026-07-14
+chip-kelly,Chip Kelly,PHI,2015,2015,HC_GM,1.0,"Head coach given full personnel control (draft/free agency) for 2015 only, stripped of it and fired before the 2015 season ended.",True,2026-07-14
+howie-roseman,Howie Roseman,PHI,2016,,GM,1.0,"Same person as the 2010-2014 row (gm_id dedup case) -- regained GM control after Kelly's firing, still in the role.",True,2026-07-14
+jerry-angelo,Jerry Angelo,CHI,2002,2011,GM,1.0,"Bears GM 2001-2011 (pilot window starts 2002).",True,2026-07-14
+phil-emery,Phil Emery,CHI,2012,2014,GM,1.0,"Bears GM 2012-2014.",True,2026-07-14
+ryan-pace,Ryan Pace,CHI,2015,2021,GM,1.0,"Bears GM 2015-2021.",True,2026-07-14
+ryan-poles,Ryan Poles,CHI,2022,,GM,1.0,"Named GM Jan 25 2022, still in the role.",True,2026-07-14
+matt-millen,Matt Millen,DET,2002,2008,GM,1.0,"Lions GM 2001-2008, fired in-season 2008 (0-16 season).",True,2026-07-14
+martin-mayhew-det,Martin Mayhew,DET,2009,2015,GM,1.0,"Interim GM after Millen's in-season firing, permanent GM after 2008; fired 2015. Different gm_id from other Mayhew-named executives.",True,2026-07-14
+bob-quinn,Bob Quinn,DET,2016,2020,GM,1.0,"Named GM Jan 2016, fired Nov 28 2020.",True,2026-07-14
+brad-holmes,Brad Holmes,DET,2021,,GM,1.0,"Named EVP/GM Jan 14 2021, still in the role.",True,2026-07-14
+mike-sherman,Mike Sherman,GNB,2002,2004,GM,1.0,"Packers GM 2001-2004 (pilot window starts 2002).",True,2026-07-14
+ted-thompson,Ted Thompson,GNB,2005,2017,GM,1.0,"Hired 2005, reassigned within the org after the 2017 season.",True,2026-07-14
+brian-gutekunst,Brian Gutekunst,GNB,2018,,GM,1.0,"Named GM Jan 8 2018, still in the role.",True,2026-07-14
+fran-foley,Fran Foley,MIN,2006,2006,GM,1.0,"De facto GM Jan-May 2006 before formally taking the VP player personnel title -- 2002-2005 Vikings personnel leadership isn't confidently sourced and is left as a documented gap rather than guessed.",False,2026-07-14
+rick-spielman-min,Rick Spielman,MIN,2007,2022,GM,1.0,"VP of player personnel (real authority under the 'Triangle of Authority' structure) from 2006, formal GM title from Jan 3 2012 -- modeled as one continuous tenure since the title change didn't change his actual function, matching how Kevin Colbert's Steelers tenure is modeled. Different gm_id from his earlier Dolphins tenure.",False,2026-07-14
+kwesi-adofo-mensah,Kwesi Adofo-Mensah,MIN,2023,2025,GM,1.0,"Hired Jan 26 2022 (too late for that year's draft), first full draft class 2023; fired Jan 2026.",True,2026-07-14
+rich-mckay,Rich McKay,TAM,2002,2003,GM,1.0,"Bucs GM 1995-2003 (pilot window starts 2002). Same person as the ATL 2004-2007 row below (gm_id dedup case).",True,2026-07-14
+bruce-allen-2,Bruce Allen,TAM,2004,2008,GM,1.0,"Bucs GM 2004-2008. Different gm_id from the Washington Bruce Allen since these are treated as separate people's-worth of stints for clarity (same real person, but no cross-team dedup case was being specifically tested here).",True,2026-07-14
+mark-dominik,Mark Dominik,TAM,2009,2013,GM,1.0,"Bucs GM 2009-2013.",True,2026-07-14
+jason-licht,Jason Licht,TAM,2014,,GM,1.0,"Bucs GM since 2014, still in the role.",True,2026-07-14
+rich-mckay,Rich McKay,ATL,2004,2007,GM,1.0,"Same person as the TAM 2002-2003 row above (gm_id dedup case) -- joined the Falcons as president/GM Dec 2003, first draft class 2004; ascended to team president when Dimitroff was hired in 2008.",True,2026-07-14
+thomas-dimitroff,Thomas Dimitroff,ATL,2008,2020,GM,1.0,"Hired Jan 2008, fired after an 0-5 start in 2020 -- Falcons GM 2002-2003 predecessor not confidently sourced and left as a documented gap.",False,2026-07-14
+terry-fontenot,Terry Fontenot,ATL,2021,2025,GM,1.0,"Named GM Jan 19 2021, relieved of duties Jan 4 2026 -- last draft class 2025.",True,2026-07-14
+marty-hurney,Marty Hurney,CAR,2002,2012,GM,1.0,"Promoted to Panthers GM 2002, fired midway through the 2012 season.",True,2026-07-14
+dave-gettleman-car,Dave Gettleman,CAR,2013,2016,GM,1.0,"Panthers GM 2013-2016, fired July 2017 (after the 2017 draft had not yet happened -- Hurney's second stint below picks up the 2017 class). Different gm_id from his later Giants tenure since these are treated as separate stints.",True,2026-07-14
+marty-hurney,Marty Hurney,CAR,2017,2020,GM,1.0,"Same person as the 2002-2012 row (gm_id dedup case) -- re-hired as interim GM after Gettleman's July 2017 firing, then full-time; through 2020.",True,2026-07-14
+scott-fitterer,Scott Fitterer,CAR,2021,2023,GM,1.0,"Panthers GM 2021-2023.",True,2026-07-14
+dan-morgan,Dan Morgan,CAR,2024,,GM,1.0,"Named GM Jan 22 2024, still in the role.",True,2026-07-14
+mickey-loomis,Mickey Loomis,NOR,2002,,GM,1.0,"Promoted to Saints GM 2002, still in the role -- the only pilot-scope GM with one single continuous tenure.",True,2026-07-14
+rod-graves,Rod Graves,ARI,2002,2012,GM,1.0,"Relieved of GM duties Dec 31 2012; precise start year not independently confirmed beyond being well before 2012, documented as an estimate.",False,2026-07-14
+steve-keim,Steve Keim,ARI,2013,2022,GM,1.0,"Named GM Jan 8 2013, stepped down Jan 9 2023 -- last draft class 2022.",True,2026-07-14
+monti-ossenfort,Monti Ossenfort,ARI,2023,,GM,1.0,"Hired Jan 16 2023, still in the role.",True,2026-07-14
+terry-donahue,Terry Donahue,SFO,2002,2004,GM,1.0,"49ers GM 2001-2004, fired after the 2004 season.",True,2026-07-14
+scot-mccloughan,Scot McCloughan,SFO,2005,2010,GM,1.0,"Same person as the WAS 2015-2016 rows (gm_id dedup case) -- 49ers GM 2005-2010.",True,2026-07-14
+trent-baalke,Trent Baalke,SFO,2011,2016,GM,1.0,"Same person as the JAX 2021-2024 rows above (gm_id dedup case) -- promoted to permanent GM Jan 4 2011, relieved of duties Jan 1 2017.",True,2026-07-14
+john-lynch,John Lynch,SFO,2017,,GM,1.0,"Hired Jan 2017, still in the role.",True,2026-07-14
+mike-holmgren,Mike Holmgren,SEA,2002,2002,HC_GM,1.0,"Head coach/GM 1999-2002 -- pilot window covers only his final year before stepping down from the GM half of the role.",True,2026-07-14
+bob-ferguson,Bob Ferguson,SEA,2003,2004,GM,1.0,"Acted as Seahawks GM after Holmgren stepped down from that role, through 2004.",False,2026-07-14
+tim-ruskell,Tim Ruskell,SEA,2005,2009,GM,1.0,"Hired Feb 23 2005 as president of football ops/GM, resigned Dec 2 2009.",True,2026-07-14
+john-schneider,John Schneider,SEA,2010,,GM,1.0,"Hired Jan 18 2010, still in the role.",True,2026-07-14

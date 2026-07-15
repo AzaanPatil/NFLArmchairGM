@@ -6,19 +6,22 @@ from gm.models import GeneralManager, GMDraftIndex, GMFreeAgencyIndex, GMPositio
 
 class ImportGmTenuresTests(TestCase):
     """
-    Runs the real import command against the real curated pilot dataset
-    (GM_IQ/data/raw/gm_tenures.csv), same "reimport real data into the
-    isolated test DB" rigor as content/rosters' tests, rather than a
-    synthetic fixture — the CSV is small enough that this stays fast.
+    Runs the real import command against the real curated dataset
+    (GM_IQ/data/raw/gm_tenures.csv, all 32 franchises as of Phase 9.6),
+    same "reimport real data into the isolated test DB" rigor as
+    content/rosters' tests, rather than a synthetic fixture — the CSV
+    is small enough that this stays fast.
     """
 
     @classmethod
     def setUpTestData(cls):
         call_command("import_gm_tenures")
 
-    def test_pilot_teams_all_imported(self):
+    def test_all_32_franchises_have_at_least_one_tenure(self):
+        from Core.franchise import canonical_franchise_id
         teams = set(GMTenure.objects.values_list("team", flat=True))
-        self.assertEqual(teams, {"BAL", "CIN", "CLE", "PIT", "STL", "LAR", "WAS"})
+        franchises = {canonical_franchise_id(t) for t in teams}
+        self.assertEqual(len(franchises), 32)
 
     def test_same_person_two_stints_dedups_to_one_general_manager(self):
         # Bruce Allen: WAS GM 2009-2015, then again 2017-2019 after
