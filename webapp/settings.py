@@ -74,6 +74,7 @@ INSTALLED_APPS = [
     'forum',
     'sitecontrol',
     'gm',
+    'coach',
 ]
 
 MIDDLEWARE = [
