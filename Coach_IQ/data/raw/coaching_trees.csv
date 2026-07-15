@@ -1,0 +1,38 @@
+protege_name,mentor_name,team,start_season,end_season,role,source_notes,verified,last_updated
+Bill Belichick,Bill Parcells,NYG,1985,1990,COORDINATOR,"Parcells' Giants DC 1985-1990, won two Super Bowls together before Belichick left for the Browns HC job in 1991.",True,2026-07-15
+Tom Coughlin,Bill Parcells,NYG,1988,1990,POSITION_COACH,"Giants WR coach 1988-1990 under HC Parcells.",True,2026-07-15
+Sean Payton,Bill Parcells,DAL,2003,2005,ASSOCIATE_HC,"Parcells hired Payton away from the Giants as Cowboys assistant HC when he took the Dallas job in 2003; Payton stayed until becoming Saints HC in 2006.",True,2026-07-15
+Romeo Crennel,Bill Parcells,NYG,1985,1990,COORDINATOR,"Giants special teams/DL coach under Parcells overlapping Belichick's DC tenure; later Parcells Jets/Patriots staffs too.",False,2026-07-15
+Eric Mangini,Bill Belichick,NWE,2000,2005,COORDINATOR,"Patriots assistant/DC under Belichick, hired as Jets HC in 2006.",True,2026-07-15
+Romeo Crennel,Bill Belichick,NWE,2001,2004,COORDINATOR,"Patriots DC 2001-2004 under Belichick; later HC of Browns/Chiefs/Texans.",True,2026-07-15
+Josh McDaniels,Bill Belichick,NWE,2005,2008,COORDINATOR,"Patriots play-caller from 2005, OC by 2006, hired as Broncos HC in 2009.",True,2026-07-15
+Bill O'Brien,Bill Belichick,NWE,2007,2011,COORDINATOR,"Patriots offensive assistant from 2007, hired as Texans HC in 2014 after two seasons at Penn State.",True,2026-07-15
+Matt Patricia,Bill Belichick,NWE,2004,2017,COORDINATOR,"Long-tenured Patriots assistant/DC under Belichick before becoming Lions HC in 2018.",True,2026-07-15
+Brian Daboll,Bill Belichick,NWE,2000,2006,POSITION_COACH,"Patriots assistant under Belichick (multiple stints across his career); hired as Giants HC in 2022.",False,2026-07-15
+Brian Flores,Bill Belichick,NWE,2004,2018,COORDINATOR,"Long-tenured Patriots staffer under Belichick, de facto DC by 2018; hired as Dolphins HC in 2019.",True,2026-07-15
+Jerod Mayo,Bill Belichick,NWE,2019,2023,COORDINATOR,"Former Patriots player turned assistant/DC under Belichick; succeeded him as Patriots HC in 2024.",True,2026-07-15
+Kyle Shanahan,Mike Shanahan,WAS,2010,2013,COORDINATOR,"Washington OC 2010-2013 under HC (and father) Mike Shanahan.",True,2026-07-15
+Sean McVay,Kyle Shanahan,WAS,2010,2013,POSITION_COACH,"Washington assistant/TE coach 2010-2013; Kyle Shanahan (OC) was his direct mentor figure on that staff, one generation below root Mike Shanahan (HC).",True,2026-07-15
+Mike McDaniel,Kyle Shanahan,SFO,2017,2021,COORDINATOR,"49ers run-game coordinator under HC Kyle Shanahan from 2017, OC by 2021, hired as Dolphins HC in 2022. Also worked under Mike Shanahan directly as a Broncos intern (2005) and with Kyle at Houston (2006-2008).",True,2026-07-15
+DeMeco Ryans,Kyle Shanahan,SFO,2017,2022,COORDINATOR,"49ers defensive assistant under Kyle Shanahan from 2017, DC by 2021, hired as Texans HC in 2023.",True,2026-07-15
+Robert Saleh,Kyle Shanahan,SFO,2017,2020,COORDINATOR,"49ers DC for Kyle Shanahan's first four seasons, hired as Jets HC in 2021.",True,2026-07-15
+Zac Taylor,Sean McVay,LAR,2017,2018,POSITION_COACH,"Rams QB coach under HC McVay, hired as Bengals HC in 2019.",True,2026-07-15
+Matt LaFleur,Sean McVay,LAR,2017,2017,COORDINATOR,"Rams OC for McVay's first season (2017), hired as Packers HC in 2019 after a year at Tennessee.",True,2026-07-15
+Kevin O'Connell,Sean McVay,LAR,2020,2021,COORDINATOR,"Rams OC during McVay's Super Bowl LVI run, hired as Vikings HC in 2022.",True,2026-07-15
+Brandon Staley,Sean McVay,LAR,2020,2020,COORDINATOR,"Rams DC for one season (2020) under McVay, hired as Chargers HC in 2021.",True,2026-07-15
+Liam Coen,Sean McVay,LAR,2018,2020,POSITION_COACH,"Rams offensive assistant under McVay before later becoming Jaguars HC in 2025.",False,2026-07-15
+Mike Tomlin,Tony Dungy,TAM,2001,2005,POSITION_COACH,"Buccaneers DB coach under HC Dungy 2001-2005, hired as Steelers HC in 2007.",True,2026-07-15
+Leslie Frazier,Tony Dungy,IND,2005,2006,POSITION_COACH,"Colts defensive assistant/DBs coach under Dungy 2005-2006, won Super Bowl XLI with Indianapolis before later becoming Vikings HC.",True,2026-07-15
+Lovie Smith,Tony Dungy,TAM,1996,2000,COORDINATOR,"Buccaneers assistant under Dungy in the late 1990s, later Bears/Buccaneers/Texans HC.",False,2026-07-15
+Herm Edwards,Tony Dungy,TAM,1996,2000,COORDINATOR,"Buccaneers assistant under Dungy, later Jets/Chiefs HC. Name spelled 'Herm' (not 'Herman') in games.csv/nflverse -- verified against real data during curation.",False,2026-07-15
+Rod Marinelli,Tony Dungy,TAM,1996,2001,COORDINATOR,"Buccaneers DL coach under Dungy, later Lions HC.",False,2026-07-15
+Jim Caldwell,Tony Dungy,IND,2002,2008,COORDINATOR,"Colts assistant/QB coach under Dungy, succeeded him directly as Colts HC in 2009.",True,2026-07-15
+Doug Pederson,Andy Reid,PHI,1999,2008,POSITION_COACH,"Eagles assistant (including QB coach) under HC Reid; hired as Eagles HC himself in 2016.",True,2026-07-15
+Matt Nagy,Andy Reid,KAN,2013,2017,POSITION_COACH,"Joined Reid's Eagles staff as an intern in 2008, followed him to Kansas City as QB coach, hired as Bears HC in 2018.",True,2026-07-15
+John Harbaugh,Andy Reid,PHI,1998,2007,POSITION_COACH,"Eagles longtime special-teams coach under Reid, moved to DBs coach at Reid's encouragement, hired as Ravens HC in 2008.",True,2026-07-15
+Ron Rivera,Andy Reid,PHI,1999,2001,POSITION_COACH,"Eagles assistant under Reid in the early 2000s, later Panthers/Commanders HC.",False,2026-07-15
+Leslie Frazier,Andy Reid,PHI,1999,2002,POSITION_COACH,"Eagles DBs coach hired by first-year HC Reid in 1999, before later joining Tony Dungy's Colts staff and eventually becoming Vikings HC.",True,2026-07-15
+Brad Childress,Andy Reid,PHI,1999,2005,COORDINATOR,"Eagles OC under Reid, hired as Vikings HC in 2006.",True,2026-07-15
+Pat Shurmur,Andy Reid,PHI,1999,2008,COORDINATOR,"Long-tenured Eagles assistant/OC under Reid, later Browns/Giants HC.",False,2026-07-15
+Steve Spagnuolo,Andy Reid,PHI,1999,2006,COORDINATOR,"Eagles assistant/DC under Reid, hired as Rams HC in 2009.",False,2026-07-15
+Sean McDermott,Andy Reid,PHI,1999,2010,COORDINATOR,"Long-tenured Eagles assistant/DC under Reid, later Bills HC.",False,2026-07-15
