@@ -221,3 +221,22 @@ export function getCoachDetail(coachId) {
 export function getCoachTreeDetail(coachId) {
   return apiGet(`/api/coach/${coachId}/tree/`);
 }
+
+// --- Phase 11: Fantasy rankings/projections (Guest tier) ------------------
+
+export function getFantasyScoringFormats() {
+  return apiGet("/api/fantasy/scoring-formats/");
+}
+
+export function getFantasyRankings({ season, scoring = "ppr", position } = {}) {
+  const q = new URLSearchParams({ scoring });
+  if (season) q.set("season", season);
+  if (position) q.set("position", position);
+  return apiGet(`/api/fantasy/rankings/?${q}`);
+}
+
+export function getFantasyProjections({ scoring = "ppr", position } = {}) {
+  const q = new URLSearchParams({ scoring });
+  if (position) q.set("position", position);
+  return apiGet(`/api/fantasy/projections/?${q}`);
+}

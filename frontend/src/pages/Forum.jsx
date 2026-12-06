@@ -48,82 +48,96 @@ export default function Forum({ isAuthenticated, tier }) {
 
   return (
     <div>
-      <h2>Build Forum</h2>
+      <h2 className="text-xl font-bold text-slate-900 mb-4">Build Forum</h2>
 
       {!selected ? (
         <>
-          <label>
-            Sort:{" "}
+          <label className="flex items-center gap-2 text-sm text-slate-600 mb-4">
+            Sort:
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               <option value="recent">Most recent</option>
               <option value="score">Top voted</option>
             </select>
           </label>
-          <ul>
+          <ul className="divide-y divide-slate-200">
             {posts.map((p) => (
-              <li key={p.id} style={{ marginBottom: "0.5rem" }}>
-                <a href="#" onClick={(e) => { e.preventDefault(); openPost(p.id); }}>
+              <li key={p.id} className="py-3">
+                <a
+                  href="#"
+                  onClick={(e) => { e.preventDefault(); openPost(p.id); }}
+                  className="font-medium text-blue-600 hover:underline"
+                >
                   {p.title}
-                </a>{" "}
-                — {p.team_abbreviation} ({p.league_year}) by {p.author_email} — score {p.score},{" "}
-                {p.comment_count} comment(s)
+                </a>
+                <div className="text-sm text-slate-500 mt-0.5">
+                  {p.team_abbreviation} ({p.league_year}) by {p.author_email} — score {p.score},{" "}
+                  {p.comment_count} comment(s)
+                </div>
               </li>
             ))}
           </ul>
         </>
       ) : (
         <div>
-          <button onClick={() => setSelected(null)}>&larr; Back to feed</button>
-          <h3>{selected.title} — {selected.team_abbreviation} ({selected.league_year})</h3>
-          <p>by {selected.author_email}</p>
+          <button onClick={() => setSelected(null)} className="bg-slate-600 hover:bg-slate-700 mb-3">
+            &larr; Back to feed
+          </button>
+          <h3 className="text-lg font-semibold text-slate-900">
+            {selected.title} — {selected.team_abbreviation} ({selected.league_year})
+          </h3>
+          <p className="text-sm text-slate-500 mb-3">by {selected.author_email}</p>
 
           {tier === "admin" && (
-            <p>
-              <button onClick={handleToggleHide}>
+            <p className="mb-3">
+              <button onClick={handleToggleHide} className="bg-amber-600 hover:bg-amber-700">
                 {selected.is_hidden ? "Unhide post" : "Hide post"}
               </button>{" "}
-              {selected.is_hidden && <em>(currently hidden from Guests/Users)</em>}
+              {selected.is_hidden && (
+                <em className="text-sm text-amber-700">(currently hidden from Guests/Users)</em>
+              )}
             </p>
           )}
 
           {isAuthenticated && (
-            <p>
-              <button onClick={() => handleVote(1)} disabled={selected.my_vote === 1}>Upvote</button>{" "}
-              <button onClick={() => handleVote(-1)} disabled={selected.my_vote === -1}>Downvote</button>{" "}
-              Score: {selected.score}
+            <p className="flex items-center gap-2 text-sm text-slate-600 mb-4">
+              <button onClick={() => handleVote(1)} disabled={selected.my_vote === 1}>Upvote</button>
+              <button onClick={() => handleVote(-1)} disabled={selected.my_vote === -1}>Downvote</button>
+              Score: <strong className="text-slate-900">{selected.score}</strong>
             </p>
           )}
 
-          <h4>Roster Weaknesses (at publish time)</h4>
-          <ul>
-            {selected.snapshot.weaknesses.map((w) => (
-              <li key={w.position}>
-                <strong>{w.position}</strong> — {w.depth_status} ({w.count} rostered)
-              </li>
-            ))}
-          </ul>
+          <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 mb-4">
+            <h4 className="font-semibold text-slate-800 mb-1.5">Roster Weaknesses (at publish time)</h4>
+            <ul className="text-sm text-slate-700 space-y-1">
+              {selected.snapshot.weaknesses.map((w) => (
+                <li key={w.position}>
+                  <strong>{w.position}</strong> — {w.depth_status} ({w.count} rostered)
+                </li>
+              ))}
+            </ul>
 
-          <h4>Cap Sheet</h4>
-          <p>
-            Cap space (top-51): ${selected.snapshot.cap_sheet.cap_space_offseason}M | Dead money: $
-            {selected.snapshot.cap_sheet.dead_money_total}M
-          </p>
+            <h4 className="font-semibold text-slate-800 mt-3 mb-1.5">Cap Sheet</h4>
+            <p className="text-sm text-slate-700">
+              Cap space (top-51): ${selected.snapshot.cap_sheet.cap_space_offseason}M · Dead money: $
+              {selected.snapshot.cap_sheet.dead_money_total}M
+            </p>
+          </div>
 
-          <h4>Comments ({selected.comments.length})</h4>
-          <ul>
+          <h4 className="font-semibold text-slate-800 mb-1.5">Comments ({selected.comments.length})</h4>
+          <ul className="divide-y divide-slate-200 mb-3">
             {selected.comments.map((c) => (
-              <li key={c.id}>
-                <strong>{c.author_email}:</strong> {c.body}
+              <li key={c.id} className="py-1.5 text-sm text-slate-700">
+                <strong className="text-slate-900">{c.author_email}:</strong> {c.body}
               </li>
             ))}
           </ul>
           {isAuthenticated && (
-            <form onSubmit={handleComment}>
+            <form onSubmit={handleComment} className="flex items-center gap-2">
               <input
                 value={commentBody}
                 onChange={(e) => setCommentBody(e.target.value)}
                 placeholder="Add a comment..."
-                style={{ width: 300 }}
+                className="w-72"
               />
               <button type="submit">Post</button>
             </form>

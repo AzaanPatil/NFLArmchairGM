@@ -6,6 +6,9 @@ from content.views import (
     ClassQualityListView,
     ContractViewSet,
     DraftPickViewSet,
+    FantasyProjectionsView,
+    FantasyRankingsView,
+    FantasyScoringFormatsView,
     MarketBenchmarkView,
     MarketPositionView,
     PickValueView,
@@ -34,4 +37,8 @@ urlpatterns = [
     path("trade/evaluate/", TradeEvaluateView.as_view(), name="trade-evaluate"),
 
     path("players/value-report/", PlayerValueReportView.as_view(), name="player-value-report"),
+
+    path("fantasy/scoring-formats/", FantasyScoringFormatsView.as_view(), name="fantasy-scoring-formats"),
+    path("fantasy/rankings/", FantasyRankingsView.as_view(), name="fantasy-rankings"),
+    path("fantasy/projections/", FantasyProjectionsView.as_view(), name="fantasy-projections"),
 ]

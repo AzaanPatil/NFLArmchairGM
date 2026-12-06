@@ -36,53 +36,61 @@ export default function AdminDashboard({ tier }) {
 
   return (
     <div>
-      <h2>Site Announcements</h2>
-      <ul>
+      <h2 className="text-xl font-bold text-slate-900 mb-3">Site Announcements</h2>
+      <ul className="divide-y divide-slate-200 mb-6">
         {announcements.map((a) => (
-          <li key={a.id}><strong>{a.title}</strong> — {a.body}</li>
+          <li key={a.id} className="py-2 text-sm text-slate-700">
+            <strong className="text-slate-900">{a.title}</strong> — {a.body}
+          </li>
         ))}
       </ul>
 
       {!isAdmin ? (
-        <p>The rest of this page is Admin-only.</p>
+        <p className="text-sm text-slate-500">The rest of this page is Admin-only.</p>
       ) : (
         <>
-          <form onSubmit={handlePostAnnouncement} style={{ marginBottom: "1.5rem" }}>
-            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />{" "}
-            <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Body" style={{ width: 300 }} />{" "}
+          <form onSubmit={handlePostAnnouncement} className="flex items-center gap-2 mb-8">
+            <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title" />
+            <input value={body} onChange={(e) => setBody(e.target.value)} placeholder="Body" className="w-72" />
             <button type="submit">Post Announcement</button>
           </form>
 
-          <h2>Activity Dashboard</h2>
+          <h2 className="text-xl font-bold text-slate-900 mb-3">Activity Dashboard</h2>
           {!dashboard ? (
-            <p>Loading...</p>
+            <p className="text-sm text-slate-400">Loading...</p>
           ) : (
             <>
-              <ul>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                 {Object.entries(dashboard.totals).map(([k, v]) => (
-                  <li key={k}>{k}: <strong>{v}</strong></li>
+                  <div key={k} className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                    <div className="text-2xl font-bold text-slate-900">{v}</div>
+                    <div className="text-xs text-slate-500 uppercase tracking-wide">{k}</div>
+                  </div>
                 ))}
-              </ul>
-              <h3>Recent Builds</h3>
-              <ul>
+              </div>
+              <h3 className="font-semibold text-slate-800 mt-4 mb-1.5">Recent Builds</h3>
+              <ul className="divide-y divide-slate-200 text-sm text-slate-700">
                 {dashboard.recent.builds.map((b) => (
-                  <li key={b.id}>{b.label} — {b.team__abbreviation} by {b.user__email}</li>
+                  <li key={b.id} className="py-1.5">{b.label} — {b.team__abbreviation} by {b.user__email}</li>
                 ))}
               </ul>
-              <h3>Recent Posts</h3>
-              <ul>
+              <h3 className="font-semibold text-slate-800 mt-4 mb-1.5">Recent Posts</h3>
+              <ul className="divide-y divide-slate-200 text-sm text-slate-700">
                 {dashboard.recent.posts.map((p) => (
-                  <li key={p.id}>{p.title} by {p.author__email} {p.is_hidden ? "(hidden)" : ""}</li>
+                  <li key={p.id} className="py-1.5">
+                    {p.title} by {p.author__email} {p.is_hidden && <span className="text-amber-600">(hidden)</span>}
+                  </li>
                 ))}
               </ul>
             </>
           )}
 
-          <h2>Moderation Audit Log</h2>
-          <ul>
+          <h2 className="text-xl font-bold text-slate-900 mt-8 mb-3">Moderation Audit Log</h2>
+          <ul className="divide-y divide-slate-200 text-sm text-slate-700">
             {(auditLog ?? []).map((entry) => (
-              <li key={entry.id}>
-                {entry.created_at} — {entry.admin_email} — {entry.action_type} — {entry.target_description}
+              <li key={entry.id} className="py-1.5">
+                <span className="text-slate-400">{entry.created_at}</span> — {entry.admin_email} —{" "}
+                <span className="font-medium">{entry.action_type}</span> — {entry.target_description}
               </li>
             ))}
           </ul>

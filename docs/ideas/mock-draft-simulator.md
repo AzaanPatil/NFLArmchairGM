@@ -1,0 +1,162 @@
+# Mock Draft Simulator (Phase 12)
+
+**Status:** 📐 planning (plan written 2026-12-06)
+
+## The idea
+The user drafts for one team, or for several teams. AI teams make their
+own picks based on their real roster needs. The user can trade picks
+during the draft and gets a draft grade at the end, which they can share
+or publish to the forum. Draft season (Jan–Apr) is the target launch
+window.
+
+## Decisions made
+- **Prospect rankings come from ESPN's draft board**, credited visibly on
+  the page ("Prospect rankings: ESPN") with a link back to each player's
+  ESPN card. (Decided 2026-12-06.)
+- **Plan lives in this file** (in the repo) rather than only in a chat
+  session, so it can't be lost the way the Phase 11 plan was.
+
+## Research findings (2026-12-06)
+
+### ESPN has a structured JSON draft API (no HTML scraping, no Playwright)
+- `sports.core.api.espn.com/v2/sports/football/leagues/nfl/seasons/{year}/draft`
+  — draft metadata, 7 rounds, ESPN's position list.
+- `.../draft/athletes?limit=N` — the prospect board. Each athlete record has:
+  name, height, weight, college (a link to another record), position,
+  `attributes` → `overall` (overall rank), `rank` (position rank), and
+  sometimes `grade`. There is also `analysis`: scouting text written by
+  ESPN analysts.
+- `.../draft/rounds` — the real draft order with `traded` flags. It's
+  **empty for 2027 until ESPN publishes the order**; for past drafts it
+  holds every actual pick.
+- **Board size:** the 2027 board has only **50 prospects right now**
+  (December). The 2026 board finished with **689**, so it fills in as the
+  draft approaches.
+- **Past boards keep their pre-draft rankings** alongside the actual
+  picks. Checked on 2026: Arvell Reese, overall rank 1, grade 92, with his
+  actual pick attached. This makes a real backtest possible (see 12.4).
+
+### Existing code to reuse
+| Need | Existing code |
+|---|---|
+| Trade values | `Draft_IQ.systems.draft_value` — JJ chart, `get_pick_value()`, `trade_summary()` |
+| Where positions usually go | `Draft_IQ.systems.positional_value.positional_avg_pick()` (2010–2024 history) |
+| Position groups | `class_quality.canonical_position_group()` / depth_chart's 11 groups |
+| Team needs | `rosters/depth_chart.py` — but **it only works on a user's build**, so it needs refactoring (12.3) |
+| Draft order inputs | `Coach_IQ...load_games()` (nflverse games, refreshes every 7 days) for standings |
+| Traded future picks | `Market_IQ` trades.csv: `pick_season`/`pick_round`/`gave`/`received` (46 rows for 2027+ as of July) |
+| Scoring the AI against reality | `Draft_IQ.systems.time_capsule` — `compare_mock_to_actual()`, `mock_accuracy_summary()` |
+| Sharing | Forum snapshot-at-publish (`forum.services.publish_build` pattern) |
+
+## Build plan — six sub-phases, each committed separately
+
+### 12.1 — ESPN prospect board
+- **Scraper:** `Draft_IQ/data_scraping/scrape_espn_board.py` uses the
+  JSON API with plain `requests`, caches to
+  `Draft_IQ/data/raw/prospects/{year}.csv`, and refreshes weekly, since
+  the board grows over time.
+- **Data kept:** factual fields only: name, position, college, height,
+  weight, overall rank, position rank, grade, and the ESPN player-card URL.
+  **ESPN's written scouting analysis is not copied**, because it's ESPN's
+  copyrighted writing; link to ESPN instead.
+- **Position mapping:** map ESPN position codes to our 11 groups (e.g.
+  OT/G/C→OL, DE/OLB-rusher→EDGE).
+- **Database:** `mockdraft.Prospect` model plus `manage.py
+  import_prospects --year 2027`.
+- **Tests:** run against a saved JSON fixture, not live ESPN.
+
+### 12.2 — Draft order
+- **Source:** when ESPN's `rounds` endpoint is populated, use it, since it
+  already reflects traded picks.
+- **Until then, compute a projected order** from nflverse standings:
+  - Non-playoff teams by win% ascending, with strength of schedule as
+    the tiebreaker.
+  - Playoff teams by the round they were eliminated in.
+  - Mid-season, use "if the season ended today", labeled **projected**.
+    The first version uses record + SOS only; it doesn't compute playoff
+    seeding.
+- **Pick ownership:** apply traded future picks from trades.csv,
+  following each pick's chain of trades in date order. Conditional picks
+  are marked as conditional.
+- **No compensatory picks** in the first version; they aren't announced
+  until March.
+- **Database:** `mockdraft.DraftOrderSlot` (year, overall, round,
+  original_team, current_team, source = espn|projected) plus a management
+  command.
+
+### 12.3 — Team needs for all 32 real teams
+- **Refactor:** split `build_depth_chart(build)` so the grading logic
+  runs on a plain player list. The existing build version wraps it, with
+  no change in behavior; `rosters` tests must still pass unchanged.
+- **New function:** `real_team_needs(team)` takes the player list from
+  `content.Contract` rows.
+- **Cache:** results go in a `mockdraft.TeamNeed` table, filled by
+  `manage.py compute_team_needs`. This is the same approach as the GM
+  indices, and it takes about 2s per team, about a minute for the league.
+
+### 12.4 — Simulation engine (pure Python, no Django)
+`Draft_IQ/systems/mock_draft.py`:
+- **AI pick score** for each available prospect:
+  `board_value(rank) × need_boost(team weakness at that position) ×
+  positional_adjust(historical avg pick for the position) × random noise`
+  - Board value uses the JJ chart, treating rank N like pick N.
+  - Need boost ranges from 1.0 to about 1.35, scaled by weakness_score.
+- **Guard against unrealistic picks:** don't take a prospect ranked far
+  below the current pick (e.g. rank > 1.5×pick + 10) unless the board is
+  thin.
+- **"Chaos" setting:** 0 = chalk (AI follows the board closely),
+  1 = wild. It controls how much randomness the AI applies. A seed makes
+  every run reproducible for tests.
+- **Trade acceptance:** an AI team accepts if the JJ value it receives is
+  at least what it gives × 1.05. Future picks are valued the standard way,
+  as the middle of the next round down.
+- **Grading:** each user pick is graded on value vs. slot (steal or
+  reach), plus how well it fills the team's top needs, plus the JJ net of
+  any trades. The total becomes a letter grade (A+…F) with a one-line
+  reason per pick.
+- **Backtest against real history:** run the engine on the **2026**
+  ESPN pre-draft board with the real 2026 order, then score it against the
+  actual 2026 draft using the Time Capsule accuracy metrics. Compare
+  against plain board order (no AI) to show the need and position
+  adjustments actually help. A gotcha to note: team needs come from
+  current rosters, not pre-draft 2026 rosters, a small leak to document.
+
+### 12.5 — `mockdraft` Django app + API
+- **Saving a draft:** `MockDraftSession` (owner, year, user-controlled
+  teams, number of rounds, chaos, seed, status) and `MockPick` (session,
+  overall, team, prospect, by_user, via_trade).
+- **Endpoints** under `/api/mockdraft/`:
+
+  | Endpoint | What it does |
+  |---|---|
+  | `board/` | the prospect board |
+  | `order/` | the draft order |
+  | `sessions/` | create a mock draft |
+  | `sessions/<id>/` | current state |
+  | `.../advance/` | AI picks until it's the user's turn |
+  | `.../pick/` | the user makes a pick |
+  | `.../trade/` | the user proposes a trade |
+  | `.../grade/` | the final grade |
+  | `.../publish/` | post the result to the forum |
+
+- **Rounds:** the number of rounds offered is capped by board size
+  (`len(board) // 32`). That's 1 round today; more become available as
+  ESPN's board grows.
+- **Access:** an **admin-only beta to start** (standing project rule for
+  new features), with a planned switch to Guest access before draft
+  season. Guests could play with anonymous session ownership; signing in
+  would be needed only to save or publish.
+
+### 12.6 — Frontend `MockDraft.jsx`
+- **Setup:** pick team(s), rounds and chaos level.
+- **Draft room:** an "on the clock" banner, a searchable/filterable board
+  (by position), the team's needs panel, a live pick ticker, a trade
+  modal showing JJ values for both sides, and a final grade card with a
+  Publish to Forum button.
+- **Credits:** "Prospect rankings: ESPN" and "Draft order data: nflverse".
+
+## Open questions (later, not blocking)
+- AI teams proposing trades to the user ("Team X wants to trade up").
+  Fun, but planned for v2.
+- Full playoff-seeding logic for mid-season projected order (v2).
+- Compensatory picks once they're announced in March.

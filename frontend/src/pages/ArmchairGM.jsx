@@ -71,14 +71,18 @@ export default function ArmchairGM({ isAuthenticated }) {
   }
 
   if (!isAuthenticated) {
-    return <p>Sign in to unlock Armchair GM — pick a real team and build your roster.</p>;
+    return (
+      <p className="text-sm text-slate-600">
+        Sign in to unlock Armchair GM — pick a real team and build your roster.
+      </p>
+    );
   }
 
   return (
     <div>
-      <h2>Armchair GM</h2>
+      <h2 className="text-xl font-bold text-slate-900 mb-4">Armchair GM</h2>
 
-      <section style={{ marginBottom: "1.5rem" }}>
+      <section className="mb-6 flex flex-wrap items-center gap-2">
         <select value={selectedTeam} onChange={(e) => setSelectedTeam(e.target.value)}>
           <option value="">Pick a team...</option>
           {teams.map((t) => (
@@ -86,16 +90,16 @@ export default function ArmchairGM({ isAuthenticated }) {
               {t.city} {t.name} ({t.abbreviation})
             </option>
           ))}
-        </select>{" "}
+        </select>
         <button onClick={handleCreateBuild} disabled={!selectedTeam || loading}>
           New Build
         </button>
 
         {builds.length > 0 && (
-          <div style={{ marginTop: "0.5rem" }}>
-            My builds:{" "}
+          <div className="w-full mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            My builds:
             {builds.map((b) => (
-              <button key={b.id} onClick={() => openBuild(b.id)} style={{ marginRight: 4 }}>
+              <button key={b.id} onClick={() => openBuild(b.id)} className="bg-slate-600 hover:bg-slate-700">
                 {b.label}
               </button>
             ))}
@@ -103,31 +107,35 @@ export default function ArmchairGM({ isAuthenticated }) {
         )}
       </section>
 
-      {loading && <p>Loading...</p>}
+      {loading && <p className="text-sm text-slate-400">Loading...</p>}
 
       {build && (
         <>
-          <section style={{ marginBottom: "1.5rem" }}>
-            <h3>{build.label} — {build.team_abbreviation} ({build.league_year})</h3>
-            <p>
-              Cap space (top-51): <strong>${build.cap_sheet.cap_space_offseason}M</strong> | Dead
-              money: ${build.cap_sheet.dead_money_total}M | League cap: ${build.cap_sheet.league_cap}M
-            </p>
+          <section className="mb-6 flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-lg p-4">
+            <div>
+              <h3 className="font-semibold text-slate-800">
+                {build.label} — {build.team_abbreviation} ({build.league_year})
+              </h3>
+              <p className="text-sm text-slate-600 mt-1">
+                Cap space (top-51): <strong className="text-slate-900">${build.cap_sheet.cap_space_offseason}M</strong>{" "}
+                · Dead money: ${build.cap_sheet.dead_money_total}M · League cap: ${build.cap_sheet.league_cap}M
+              </p>
+            </div>
             <button onClick={handlePublish}>Publish to Forum</button>
           </section>
 
           {/* Phase 5 centerpiece */}
-          <section style={{ marginBottom: "1.5rem", border: "1px solid #888", padding: "0.75rem" }}>
-            <h3>Roster Weaknesses</h3>
+          <section className="mb-6 border border-amber-200 bg-amber-50 rounded-lg p-4">
+            <h3 className="font-semibold text-slate-800 mb-2">Roster Weaknesses</h3>
             {!weaknesses ? (
-              <p>Loading...</p>
+              <p className="text-sm text-slate-400">Loading...</p>
             ) : (
-              <ol>
+              <ol className="space-y-3">
                 {weaknesses.map((w) => (
-                  <li key={w.position} style={{ marginBottom: "0.5rem" }}>
-                    <strong>{w.position}</strong> — {w.depth_status} ({w.count} rostered,
+                  <li key={w.position} className="text-sm text-slate-700">
+                    <strong className="text-slate-900">{w.position}</strong> — {w.depth_status} ({w.count} rostered,
                     avg ${w.avg_value_aav}M vs. league median ${w.league_median_aav}M)
-                    <ul>
+                    <ul className="mt-1 ml-4 list-disc text-slate-600 space-y-0.5">
                       {w.notes.map((n, i) => <li key={i}>{n}</li>)}
                     </ul>
                   </li>
@@ -137,23 +145,29 @@ export default function ArmchairGM({ isAuthenticated }) {
           </section>
 
           <section>
-            <h3>Roster</h3>
-            <table>
-              <thead>
-                <tr><th>Player</th><th>Pos</th><th>Age</th><th>Cap Hit</th><th></th></tr>
-              </thead>
-              <tbody>
-                {build.roster.map((e) => (
-                  <tr key={e.id}>
-                    <td>{e.player.name}</td>
-                    <td>{e.player.position}</td>
-                    <td>{e.player.age ?? "-"}</td>
-                    <td>${e.cap_hit_this_year}M</td>
-                    <td><button onClick={() => handleRelease(e.player.name)}>Release</button></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <h3 className="font-semibold text-slate-800 mb-2">Roster</h3>
+            <div className="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr><th>Player</th><th>Pos</th><th>Age</th><th>Cap Hit</th><th></th></tr>
+                </thead>
+                <tbody>
+                  {build.roster.map((e) => (
+                    <tr key={e.id}>
+                      <td className="font-medium text-slate-700">{e.player.name}</td>
+                      <td>{e.player.position}</td>
+                      <td>{e.player.age ?? "-"}</td>
+                      <td>${e.cap_hit_this_year}M</td>
+                      <td>
+                        <button onClick={() => handleRelease(e.player.name)} className="bg-red-600 hover:bg-red-700">
+                          Release
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         </>
       )}

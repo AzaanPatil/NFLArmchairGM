@@ -279,3 +279,55 @@ class PlayerValueReportView(APIView):
             )
 
         return Response(report)
+
+
+# ---------------------------------------------------------------------------
+# Fantasy: season rankings + next-season projections (Fantasy_IQ.systems.*)
+# ---------------------------------------------------------------------------
+# Same shape as the Player Value endpoints above: on-request compute over
+# the already-loaded, already-trusted all_stats.csv, no curation/QA
+# workflow involved, so this stays in `content` (Guest tier) rather than
+# getting its own Django app+models the way gm/coach did.
+
+class FantasyScoringFormatsView(APIView):
+    """GET /api/fantasy/scoring-formats/ — preset names + their point weights."""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from Fantasy_IQ.systems.scoring import SCORING_FORMATS
+        return Response(SCORING_FORMATS)
+
+
+class FantasyRankingsView(APIView):
+    """
+    GET /api/fantasy/rankings/?season=2023&scoring=ppr&position=WR
+    (query param is "scoring", not "format" -- "format" is DRF's own
+    reserved content-negotiation param, e.g. ?format=json)
+    """
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from Fantasy_IQ.systems.rankings import season_rankings
+        from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
+
+        p = request.query_params
+        stats_df = load_stats_cache()
+        season = int(p["season"]) if p.get("season") else int(stats_df["season"].max())
+        ranked = season_rankings(
+            stats_df, season, p.get("scoring", "ppr"), position=p.get("position"),
+        )
+        return Response({"season": season, "rankings": _records(ranked)})
+
+
+class FantasyProjectionsView(APIView):
+    """GET /api/fantasy/projections/?scoring=ppr&position=RB"""
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        from Fantasy_IQ.systems.rankings import next_season_projection
+        from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
+
+        p = request.query_params
+        stats_df = load_stats_cache()
+        proj = next_season_projection(stats_df, p.get("scoring", "ppr"), position=p.get("position"))
+        return Response(_records(proj))

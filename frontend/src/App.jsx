@@ -8,11 +8,13 @@ import Forum from "./pages/Forum.jsx";
 import AdminDashboard from "./pages/AdminDashboard.jsx";
 import GMTracker from "./pages/GMTracker.jsx";
 import CoachTracker from "./pages/CoachTracker.jsx";
+import FantasyTool from "./pages/FantasyTool.jsx";
 
 const TABS = {
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
+  fantasy: { label: "Fantasy Football", Component: FantasyTool },
   gm: { label: "Armchair GM", Component: ArmchairGM },
   forum: { label: "Forum", Component: Forum },
   admin: { label: "Admin", Component: AdminDashboard },
@@ -49,48 +51,73 @@ export default function App() {
     setMe({ is_authenticated: false, user: null });
   }
 
-  if (loading) return <p>Loading...</p>;
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen text-slate-400 text-sm">
+        Loading...
+      </div>
+    );
+  }
 
   const visibleTabs = me.user?.tier === "admin" ? { ...TABS, ...ADMIN_ONLY_TABS } : TABS;
   const { Component } = visibleTabs[tab] ?? TABS.draft;
 
   return (
-    <main style={{ fontFamily: "sans-serif", maxWidth: 800, margin: "3rem auto" }}>
-      <h1>NFLArmchairGM</h1>
+    <div className="min-h-screen">
+      <header className="bg-slate-900 text-white">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
+          <h1 className="text-lg font-bold tracking-tight">
+            🏈 NFL<span className="text-blue-400">ArmchairGM</span>
+          </h1>
 
-      {!me.is_authenticated ? (
-        <section>
-          <p>Browsing as Guest.</p>
-          <a href={loginUrl("google")}>
-            <button>Sign in with Google</button>
-          </a>{" "}
-          <a href={loginUrl("apple")}>
-            <button>Sign in with Apple</button>
-          </a>
-        </section>
-      ) : (
-        <section>
-          <p>
-            Signed in as <strong>{me.user.email}</strong> — tier:{" "}
-            <strong>{me.user.tier}</strong>
-          </p>
-          <button onClick={handleLogout}>Log out</button>
-        </section>
-      )}
+          {!me.is_authenticated ? (
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-slate-400 hidden sm:inline">Browsing as Guest</span>
+              <a href={loginUrl("google")}>
+                <button className="bg-white text-slate-900 hover:bg-slate-200">Sign in with Google</button>
+              </a>
+              <a href={loginUrl("apple")}>
+                <button className="bg-white text-slate-900 hover:bg-slate-200">Sign in with Apple</button>
+              </a>
+            </div>
+          ) : (
+            <div className="flex items-center gap-3 text-sm">
+              <span className="text-slate-300">
+                {me.user.email}{" "}
+                <span className="ml-1 rounded-full bg-blue-500/20 text-blue-300 px-2 py-0.5 text-xs uppercase tracking-wide">
+                  {me.user.tier}
+                </span>
+              </span>
+              <button onClick={handleLogout} className="bg-slate-700 hover:bg-slate-600">
+                Log out
+              </button>
+            </div>
+          )}
+        </div>
 
-      <nav style={{ margin: "1.5rem 0", display: "flex", gap: "0.5rem" }}>
-        {Object.entries(visibleTabs).map(([key, { label }]) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            style={{ fontWeight: tab === key ? "bold" : "normal" }}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
+        <nav className="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto">
+          {Object.entries(visibleTabs).map(([key, { label }]) => (
+            <button
+              key={key}
+              onClick={() => setTab(key)}
+              className={
+                "!rounded-none !shadow-none px-3 py-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap " +
+                (tab === key
+                  ? "!bg-transparent border-blue-400 text-white"
+                  : "!bg-transparent border-transparent text-slate-400 hover:text-white")
+              }
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
-      <Component isAuthenticated={me.is_authenticated} tier={me.user?.tier} />
-    </main>
+      <main className="max-w-5xl mx-auto px-4 py-6">
+        <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
+          <Component isAuthenticated={me.is_authenticated} tier={me.user?.tier} />
+        </div>
+      </main>
+    </div>
   );
 }
