@@ -49,6 +49,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 
 import numpy as np
@@ -191,7 +192,9 @@ class MockDraft:
         self._available = list(self.board.index)
 
         teams = {s["team"] for s in self.slots}
-        self.future_picks = {t: set(range(1, 8)) for t in teams}   # next year's rounds each team owns
+        # Next year's picks each team owns, counted per round: a Counter, not a
+        # set, so a team that trades for a 1st while keeping its own holds two.
+        self.future_picks = {t: Counter(range(1, 8)) for t in teams}
         self.picks: list[Pick] = []
         self.trades: list[Trade] = []
         # Every pick and accepted trade, in order: what a saved draft stores.
@@ -293,8 +296,8 @@ class MockDraft:
                 s = self._slot(o)
                 if s is None or s["team"] != team or o in made:
                     return f"{team} doesn't hold an unused pick #{o}"
-            missing = set(future) - self.future_picks.get(team, set())
-            return f"{team} doesn't own next year's round {sorted(missing)} pick" if missing else ""
+            missing = Counter(future) - self.future_picks.get(team, Counter())
+            return f"{team} doesn't own next year's round {sorted(missing.elements())} pick" if missing else ""
 
         problem = (("Pick at least one asset each way" if not (give or give_future) or not (receive or receive_future) else "")
                    or (f"{user_team} isn't a user team" if user_team not in self.user_teams else "")
@@ -313,8 +316,8 @@ class MockDraft:
                 self._slot(o)["team"] = partner
             for o in receive:
                 self._slot(o)["team"] = user_team
-            self.future_picks[user_team] = (self.future_picks[user_team] - set(give_future)) | set(receive_future)
-            self.future_picks[partner] = (self.future_picks[partner] - set(receive_future)) | set(give_future)
+            self.future_picks[user_team] = self.future_picks[user_team] - Counter(give_future) + Counter(receive_future)
+            self.future_picks[partner] = self.future_picks[partner] - Counter(receive_future) + Counter(give_future)
             self.events.append({"type": "trade", "user_team": user_team, "partner": partner,
                                 "give": trade.give, "receive": trade.receive,
                                 "give_future": trade.give_future, "receive_future": trade.receive_future})

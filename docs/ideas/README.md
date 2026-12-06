@@ -8,7 +8,7 @@ Status key: 💡 idea · 📐 planning · 🚧 in progress · ✅ shipped
 
 | # | Idea | Status | Notes |
 |---|------|--------|-------|
-| 1 | [Mock Draft Simulator](mock-draft-simulator.md) | 📐 planned (Phase 12) | Chosen first because draft season (Jan–Apr) is the biggest traffic window. Full plan in the file. |
+| 1 | [Mock Draft Simulator](mock-draft-simulator.md) | 🚧 built (Phase 12), 2027 in beta | Chosen first because draft season (Jan–Apr) is the biggest traffic window. Flip 2027 public from the setup screen when ready. |
 | 2 | [Reactive Armchair GM](reactive-armchair-gm.md) | 💡 | AI teams push back on trades and FA offers; ends with a projected win total |
 | 3 | [Daily Guessing Game](daily-guessing-game.md) | 💡 | Wordle-style daily puzzle with streaks |
 | 4 | [Hindsight Redraft](hindsight-redraft.md) | 💡 | Re-run any past draft with hindsight |
@@ -16,6 +16,7 @@ Status key: 💡 idea · 📐 planning · 🚧 in progress · ✅ shipped
 | 6 | [Overpaid / Underpaid Meter](overpaid-underpaid-meter.md) | 💡 | Player value model applied to every contract |
 | 7 | [Weekly Forum Challenges](weekly-forum-challenges.md) | 💡 | Themed roster challenges with a voted leaderboard |
 | 8 | [Themes (Light / Dark / Team)](themes.md) | 💡 | Team theme for signed-in users who pick a favorite team |
+| 9 | [Weekly Pick'em](pick-em.md) | 💡 | Pick every game's winner, with bonus points for nailing the final score; just for fun |
 
 ## Standing rules for every idea
 

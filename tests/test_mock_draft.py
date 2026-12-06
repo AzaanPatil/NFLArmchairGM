@@ -134,7 +134,20 @@ def test_future_picks_count_at_next_round_middle():
     t = d.propose_trade("ME", "A", give=[2], give_future=[1, 2], receive=[1])
     # + future 2nd (pick 80 = 190) -> 3210 >= 3150.
     assert t.accepted
-    assert d.future_picks["ME"] == {3, 4, 5, 6, 7} and {1, 2} <= d.future_picks["A"]
+    assert sorted(d.future_picks["ME"].elements()) == [3, 4, 5, 6, 7]
+    # A keeps its own 1st and 2nd and adds ME's: two of each.
+    assert sorted(d.future_picks["A"].elements()) == [1, 1, 2, 2, 3, 4, 5, 6, 7]
+
+
+def test_a_team_can_hold_and_trade_two_future_firsts():
+    d = _draft(_board(["QB"] * 40), _order(["A", "B", "ME"]), user_teams={"ME"})
+    # ME's pick 3 (2200) for A's future 1st (420): A happily accepts.
+    assert d.propose_trade("ME", "A", give=[3], receive_future=[1]).accepted
+    assert d.future_picks["ME"][1] == 2 and d.future_picks["A"][1] == 0
+    # Both 1sts can go back out in one deal; a third can't.
+    assert "doesn't own" in d.propose_trade("ME", "B", give_future=[1, 1, 1], receive=[2]).reason
+    t = d.propose_trade("ME", "B", give_future=[1, 1, 2, 3], receive_future=[1])
+    assert t.accepted and d.future_picks["ME"][1] == 1 and d.future_picks["B"][1] == 2
 
 
 def test_trade_validation():

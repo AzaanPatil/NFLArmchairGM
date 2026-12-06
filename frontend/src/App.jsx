@@ -9,8 +9,13 @@ import AdminDashboard from "./pages/AdminDashboard.jsx";
 import GMTracker from "./pages/GMTracker.jsx";
 import CoachTracker from "./pages/CoachTracker.jsx";
 import FantasyTool from "./pages/FantasyTool.jsx";
+import MockDraft from "./pages/MockDraft.jsx";
 
+// Mock Draft (Phase 12) is open to everyone; each draft year has its own
+// beta switch server-side, so a Guest just sees "opens closer to the draft"
+// until an admin makes a year public.
 const TABS = {
+  mockdraft: { label: "Mock Draft", Component: MockDraft },
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },
@@ -38,7 +43,15 @@ const ADMIN_ONLY_TABS = {
 export default function App() {
   const [me, setMe] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState("draft");
+  // ?tab=... picks the starting tab, so links like a shared mock draft
+  // (/?tab=mockdraft&shared=<id>) open in the right place.
+  const [tab, setTabState] = useState(() => new URLSearchParams(window.location.search).get("tab") || "draft");
+
+  function setTab(key) {
+    setTabState(key);
+    // Drop extras like ?shared= so going back to a tab doesn't reopen a shared draft.
+    window.history.replaceState(null, "", `?tab=${key}`);
+  }
 
   useEffect(() => {
     fetchMe()
@@ -115,9 +128,19 @@ export default function App() {
 
       <main className="max-w-5xl mx-auto px-4 py-6">
         <div className="bg-white rounded-lg shadow-sm border border-slate-200 p-5">
-          <Component isAuthenticated={me.is_authenticated} tier={me.user?.tier} />
+          <Component key={tab} isAuthenticated={me.is_authenticated} tier={me.user?.tier} />
         </div>
       </main>
+
+      <footer className="max-w-5xl mx-auto px-4 pb-8 text-xs text-slate-400">
+        Data credits: contracts from{" "}
+        <a href="https://overthecap.com" target="_blank" rel="noreferrer" className="underline hover:text-slate-600">OverTheCap</a>;
+        games, drafts and trades from{" "}
+        <a href="https://github.com/nflverse" target="_blank" rel="noreferrer" className="underline hover:text-slate-600">nflverse</a>{" "}
+        (Lee Sharpe); draft prospect rankings and draft order from{" "}
+        <a href="https://www.espn.com/nfl/draft" target="_blank" rel="noreferrer" className="underline hover:text-slate-600">ESPN</a>.
+        NFLArmchairGM is a fan project, not affiliated with the NFL or any team.
+      </footer>
     </div>
   );
 }

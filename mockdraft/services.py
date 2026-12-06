@@ -13,7 +13,8 @@ from dataclasses import asdict
 import pandas as pd
 from django.db import transaction
 
-from Draft_IQ.systems.mock_draft import DEFAULT_CHAOS, MockDraft
+from Draft_IQ.systems.draft_value import get_pick_value
+from Draft_IQ.systems.mock_draft import DEFAULT_CHAOS, TRADE_PREMIUM, MockDraft, future_pick_value
 from mockdraft.models import DraftOrderSlot, MockDraftSession, MockDraftYear, Prospect, TeamNeed
 
 MAX_ROUNDS = 7
@@ -248,9 +249,14 @@ def state(draft: MockDraftSession, md: MockDraft) -> dict:
         "updated_at": draft.updated_at.isoformat(),
         "current": None if current is None else {**current, "is_user_turn": md.is_user_turn},
         "picks": [asdict(p) for p in md.picks],
-        "slots": [{**s, "made": s["overall"] in made} for s in md.slots],
+        "slots": [{**s, "made": s["overall"] in made, "value": get_pick_value(s["overall"])} for s in md.slots],
         "trades": [asdict(t) for t in md.trades if t.accepted],
-        "future_picks": {t: sorted(md.future_picks.get(t, [])) for t in draft.user_teams},
+        # Every team's, so the trade screen only offers picks a partner still owns.
+        # A list of rounds: [1, 1, 2, ...] means two 1sts.
+        "future_picks": {t: sorted(c.elements()) for t, c in md.future_picks.items()},
+        # Lets the trade screen show both sides' JJ values live, before proposing.
+        "future_pick_values": {r: future_pick_value(r) for r in range(1, 8)},
+        "trade_premium": TRADE_PREMIUM,
         "needs": {t: md.initial_needs.get(t, {}) for t in draft.user_teams},
     }
 

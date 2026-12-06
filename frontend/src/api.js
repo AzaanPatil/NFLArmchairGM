@@ -27,6 +27,25 @@ export async function apiPost(path, body) {
   return res.json();
 }
 
+/**
+ * Like apiGet/apiPost, but for any method and without hiding failures:
+ * resolves to { ok, status, data } so callers can show the server's
+ * "detail" message (Phase 12.6 mock draft: 400 rule errors, 403 beta, 404).
+ */
+export async function apiRequest(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRFToken": getCookie("csrftoken") || "",
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, data };
+}
+
 export function fetchMe() {
   return apiGet("/api/accounts/me/");
 }
@@ -240,3 +259,22 @@ export function getFantasyProjections({ scoring = "ppr", position } = {}) {
   if (position) q.set("position", position);
   return apiGet(`/api/fantasy/projections/?${q}`);
 }
+
+// --- Phase 12: Mock Draft Simulator (Guest tier; years gated by the beta switch) ---
+
+const MD = "/api/mockdraft";
+export const mockDraft = {
+  years: () => apiRequest("GET", `${MD}/years/`),
+  setYearPublic: (year, isPublic) => apiRequest("PATCH", `${MD}/years/${year}/`, { is_public: isPublic }),
+  needs: (team) => apiRequest("GET", `${MD}/needs/${team ? `?team=${team}` : ""}`),
+  list: () => apiRequest("GET", `${MD}/drafts/`),
+  create: (body) => apiRequest("POST", `${MD}/drafts/`, body),
+  get: (id) => apiRequest("GET", `${MD}/drafts/${id}/`),
+  remove: (id) => apiRequest("DELETE", `${MD}/drafts/${id}/`),
+  board: (id) => apiRequest("GET", `${MD}/drafts/${id}/board/`),
+  pick: (id, espnId) => apiRequest("POST", `${MD}/drafts/${id}/pick/`, { espn_id: espnId }),
+  advance: (id, opts) => apiRequest("POST", `${MD}/drafts/${id}/advance/`, opts || {}),
+  trade: (id, body) => apiRequest("POST", `${MD}/drafts/${id}/trade/`, body),
+  grade: (id) => apiRequest("GET", `${MD}/drafts/${id}/grade/`),
+  shared: (id) => apiRequest("GET", `${MD}/shared/${id}/`),
+};

@@ -1,6 +1,6 @@
 # Mock Draft Simulator (Phase 12)
 
-**Status:** 📐 planning (plan written 2026-12-06)
+**Status:** 🚧 built, 2027 in beta (plan written 2026-12-06; 12.1–12.6 done the same day)
 
 ## The idea
 The user drafts for one team, or for several teams. AI teams make their
@@ -146,6 +146,41 @@ window.
   - **Idea:** "Redo the 2026 draft" works as soon as someone runs
     `compute_draft_order --year 2026` (ESPN's real order). Admin-only
     until the year is made public.
+- ✅ **12.6 done (2026-12-06).** `frontend/src/pages/MockDraft.jsx`, a
+  "Mock Draft" tab that everyone can see:
+  - **Setup:** pick a year, then one or more teams from a 32-team grid.
+    Choose rounds (capped by the size of the board) and a Chalk ↔ Wild
+    chaos slider. Below that is a "Your drafts" list (resume/view,
+    delete). Admins get the beta/public toggle on each year card. With no
+    public year, Guests see "opens closer to the draft".
+  - **Draft room:**
+    - On-the-clock banner with Trade picks, Auto-pick and Sim to end.
+    - Searchable board with position filters, NEED badges and ESPN links.
+    - Needs panel with bars and notes (contracts ending, past-peak starters).
+    - Upcoming picks and a pick ticker.
+  - **Trades:** both sides' current picks and next year's picks, with
+    live Jimmy Johnson totals and an "about N more pts" hint against the
+    5% premium. The server's reason appears after each proposal.
+  - **Results:** a letter grade per team, with Steal/Reach labels and a
+    reason for each pick. There's a full-draft list and a "Copy share
+    link" button (`/?tab=mockdraft&shared=<id>`, a read-only view with a
+    "Run your own" button).
+  - **Site-wide credits footer:** OverTheCap, nflverse/Lee Sharpe and
+    ESPN, plus a "not affiliated with the NFL" note. A `?tab=` URL picks
+    the starting tab.
+  - **Bug found and fixed in the engine:** next year's picks were stored
+    as a *set* of rounds, so trading for a round you already owned lost
+    a pick. They're now counted per round (`Counter`), and the API sends
+    every team's future picks, so the trade screen only offers picks a
+    partner really owns. A new test covers holding and trading two 1sts.
+  - **Verified** on a *copy* of the dev DB with 2027 made public in the
+    copy only, using headless Chromium screenshots of setup, room, trade,
+    results and share link. The run made two accepted trades, ending with
+    CAR holding two future 2nds, with no console errors. Tests: 192
+    pytest and 26 Django tests pass.
+  - **Before launch:** re-import OTC contracts (the current data is from
+    July) so needs reflect the latest rosters, then flip 2027 public from
+    the setup screen.
 
 ## Research findings (2026-12-06)
 
