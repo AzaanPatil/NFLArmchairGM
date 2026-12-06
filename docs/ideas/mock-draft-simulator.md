@@ -178,9 +178,15 @@ window.
     results and share link. The run made two accepted trades, ending with
     CAR holding two future 2nds, with no console errors. Tests: 192
     pytest and 26 Django tests pass.
-  - **Before launch:** re-import OTC contracts (the current data is from
-    July) so needs reflect the latest rosters, then flip 2027 public from
-    the setup screen.
+  - **Contracts refreshed (2026-12-06):** OTC was re-scraped and
+    `import_contracts` + `compute_team_needs` were run. The count is now
+    2,452 contracts, down from 2,827 in July. That's expected in season:
+    81% of the dropped deals were near-minimum (mostly cut undrafted
+    rookies), and the added deals are practice-squad contracts. Teams now
+    carry 71–84 contracts each. Extensions and late rookie signings
+    since July are now in. Mock drafts already in progress keep the needs
+    frozen into them at creation.
+  - **To launch:** flip 2027 public from the setup screen.
 
 ## Research findings (2026-12-06)
 
