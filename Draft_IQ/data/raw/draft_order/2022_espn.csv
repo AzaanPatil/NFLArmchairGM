@@ -1,0 +1,263 @@
+overall,round,pick_in_round,original_team,current_team,is_traded,is_conditional,note,espn_id
+1,1,1,JAX,JAX,False,False,,105673
+2,1,2,DET,DET,False,False,,105537
+3,1,3,HOU,HOU,False,False,,105534
+4,1,4,NYJ,NYJ,False,False,,105558
+5,1,5,NYG,NYG,False,False,,105533
+6,1,6,CAR,CAR,False,False,,105589
+7,1,7,CHI,NYG,True,False,From CHI,105535
+8,1,8,ATL,ATL,False,False,,105554
+9,1,9,DEN,SEA,True,False,From DEN,105539
+10,1,10,SEA,NYJ,True,False,From SEA,105540
+11,1,11,WAS,NO,True,False,From WSH,105544
+12,1,12,MIN,DET,True,False,From MIN,105553
+13,1,13,CLE,PHI,True,False,From CLE through HOU,105548
+14,1,14,BAL,BAL,False,False,,105536
+15,1,15,MIA,HOU,True,False,From MIA through PHI,105577
+16,1,16,IND,WAS,True,False,From IND through PHI and NO,105545
+17,1,17,LAC,LAC,False,False,,105562
+18,1,18,NO,TEN,True,False,From NO through PHI,105550
+19,1,19,PHI,NO,True,False,From PHI,105572
+20,1,20,PIT,PIT,False,False,,105557
+21,1,21,NE,KC,True,False,From NE,105627
+22,1,22,LV,GB,True,False,From LV,105890
+23,1,23,ARI,BUF,True,False,From ARI through BAL,105542
+24,1,24,DAL,DAL,False,False,,106067
+25,1,25,BUF,BAL,True,False,From BUF,105551
+26,1,26,TEN,NYJ,True,False,From TEN,105660
+27,1,27,TB,JAX,True,False,From TB,105546
+28,1,28,GB,GB,False,False,,105708
+29,1,29,SF,NE,True,False,From SF through MIA and KC,105912
+30,1,30,KC,KC,False,False,,105549
+31,1,31,CIN,CIN,False,False,,105587
+32,1,32,LA,MIN,True,False,From LAR through DET,105604
+33,2,1,JAX,TB,True,False,From JAX,105607
+34,2,2,DET,GB,True,False,From DET through MIN,105939
+35,2,3,NYJ,TEN,True,False,From NYJ,105559
+36,2,4,NYG,NYJ,True,False,From NYG,105568
+37,2,5,HOU,HOU,False,False,,105659
+38,2,6,CAR,ATL,True,False,From CAR through NYJ and NYG,105570
+39,2,7,CHI,CHI,False,False,,106012
+40,2,8,DEN,SEA,True,False,From DEN,105598
+41,2,9,SEA,SEA,False,False,,105686
+42,2,10,WAS,MIN,True,False,From WSH through IND,105556
+43,2,11,ATL,NYG,True,False,From ATL,106066
+44,2,12,CLE,HOU,True,False,From CLE,105560
+45,2,13,BAL,BAL,False,False,,105878
+46,2,14,MIN,DET,True,False,From MIN,105703
+47,2,15,IND,WAS,True,False,From IND,105588
+48,2,16,LAC,CHI,True,False,From LAC,105585
+49,2,17,NO,NO,False,False,,105894
+50,2,18,MIA,NE,True,False,From MIA through KC,106107
+51,2,19,PHI,PHI,False,False,,105982
+52,2,20,PIT,PIT,False,False,,105609
+53,2,21,LV,IND,True,False,From LV through GB and MIN,105892
+54,2,22,NE,KC,True,False,From NE,106025
+55,2,23,ARI,ARI,False,False,,105563
+56,2,24,DAL,DAL,False,False,,105715
+57,2,25,BUF,TB,True,False,From BUF,105904
+58,2,26,TEN,ATL,True,False,From TEN,105934
+59,2,27,GB,MIN,True,False,From GB,105695
+60,2,28,TB,CIN,True,False,From TB through BUF,105748
+61,2,29,SF,SF,False,False,,105603
+62,2,30,KC,KC,False,False,,105705
+63,2,31,CIN,BUF,True,False,From CIN,105713
+64,2,32,LA,DEN,True,False,From LAR,105576
+65,3,1,JAX,JAX,False,False,,106034
+66,3,2,DET,MIN,True,False,From DET,105925
+67,3,3,NYG,NYG,False,False,,105623
+68,3,4,HOU,CLE,True,False,From HOU,105606
+69,3,5,NYJ,TEN,True,False,From NYJ,105547
+70,3,6,CAR,JAX,True,False,From CAR,105914
+71,3,7,CHI,CHI,False,False,,106028
+72,3,8,SEA,SEA,False,False,,105601
+73,3,9,WAS,IND,True,False,From WSH,105994
+74,3,10,ATL,ATL,False,False,,105564
+75,3,11,DEN,HOU,True,False,From DEN,105578
+76,3,12,BAL,BAL,False,False,,105728
+77,3,13,MIN,IND,True,False,From MIN,105566
+78,3,14,CLE,CLE,False,False,,106127
+79,3,15,LAC,LAC,False,False,,106054
+80,3,16,NO,DEN,True,False,From NO through HOU,105970
+81,3,17,MIA,NYG,True,False,From MIA,106088
+82,3,18,IND,ATL,True,False,From IND,105883
+83,3,19,PHI,PHI,False,False,,105543
+84,3,20,PIT,PIT,False,False,,105541
+85,3,21,NE,NE,False,False,,105882
+86,3,22,LV,TEN,True,False,From LV,105538
+87,3,23,ARI,ARI,False,False,,105584
+88,3,24,DAL,DAL,False,False,,105614
+89,3,25,BUF,BUF,False,False,,106038
+90,3,26,TEN,LV,True,False,From TEN,105770
+91,3,27,TB,TB,False,False,,105717
+92,3,28,GB,GB,False,False,,105595
+93,3,29,SF,SF,False,False,,106118
+94,3,30,KC,CAR,True,False,From KC through NE,105552
+95,3,31,CIN,CIN,False,False,,105644
+96,3,32,LA,IND,True,False,From LAR through DEN,106137
+97,3,33,DET,DET,False,False,Compensatory selection,105981
+98,3,34,WAS,WAS,True,False,Compensatory selection from NO,105694
+99,3,35,CLE,CLE,False,False,Compensatory selection,105594
+100,3,36,ARI,ARI,True,False,Compensatory selection from BAL,105649
+101,3,37,NYJ,NYJ,True,False,Compensatory selection from NO through PHI and TEN,105610
+102,3,38,MIA,MIA,True,False,Compensatory selection from SF,105662
+103,3,39,KC,KC,False,False,Compensatory selection,105751
+104,3,40,LA,LA,False,False,Compensatory selection,105691
+105,3,41,SF,SF,False,False,Compensatory selection,105931
+106,4,1,JAX,TB,True,False,From JAX,105590
+107,4,2,DET,HOU,True,False,From DET through CLE,105918
+108,4,3,HOU,CLE,True,False,From HOU,105580
+109,4,4,NYJ,SEA,True,False,From NYJ,105622
+110,4,5,NYG,BAL,True,False,From NYG,105573
+111,4,6,CAR,NYJ,True,False,From CAR,105885
+112,4,7,CHI,NYG,True,False,From CHI,105950
+113,4,8,WAS,WAS,False,False,,105947
+114,4,9,ATL,NYG,True,False,From ATL,106078
+115,4,10,DEN,DEN,False,False,,105933
+116,4,11,SEA,DEN,True,False,From SEA,105643
+117,4,12,MIN,NYJ,True,False,From MIN,105675
+118,4,13,CLE,MIN,True,False,From CLE,105760
+119,4,14,BAL,BAL,False,False,,105889
+120,4,15,NO,CAR,True,False,From NO through WAS,105565
+121,4,16,MIA,NE,True,False,From MIA through KC,105709
+122,4,17,IND,LV,True,False,From IND through MIN,105666
+123,4,18,LAC,LAC,False,False,,105581
+124,4,19,PHI,CLE,True,False,From PHI through HOU,106094
+125,4,20,PIT,MIA,True,False,From PIT,106074
+126,4,21,LV,LV,True,False,From LV through MIN,106027
+127,4,22,NE,NE,False,False,,105636
+128,4,23,ARI,BAL,True,False,From ARI,105632
+129,4,24,DAL,DAL,False,False,,105926
+130,4,25,BUF,BAL,True,False,From BUF,106042
+131,4,26,TEN,TEN,False,False,,105910
+132,4,27,GB,GB,False,False,,105684
+133,4,28,TB,TB,False,False,,106043
+134,4,29,SF,SF,False,False,,105909
+135,4,30,KC,KC,False,False,,105919
+136,4,31,CIN,CIN,False,False,,105917
+137,4,32,LA,NE,True,False,From LAR through HOU and CAR,105893
+138,4,33,PIT,PIT,False,False,Compensatory selection,105948
+139,4,34,BAL,BAL,False,False,Compensatory selection,105718
+140,4,35,GB,GB,False,False,Compensatory selection,105712
+141,4,36,BAL,BAL,False,False,Compensatory selection,105937
+142,4,37,LA,LA,False,False,Compensatory selection,105935
+143,4,38,TEN,TEN,False,False,Compensatory selection,105938
+144,5,1,JAX,WAS,True,False,From JAX through CAR,105574
+145,5,2,DET,KC,True,False,From DET through DEN and SEA,105625
+146,5,3,NYJ,NYG,True,False,From NYJ,105924
+147,5,4,NYG,NYG,False,False,,105757
+148,5,5,HOU,BUF,True,False,From HOU through CHI,105886
+149,5,6,CAR,WAS,True,False,From CAR,105652
+150,5,7,CHI,HOU,True,False,From CHI,105733
+151,5,8,ATL,ATL,False,False,,106082
+152,5,9,DEN,DEN,False,False,,106075
+153,5,10,SEA,SEA,False,False,,106024
+154,5,11,WAS,JAX,True,False,From WSH through PHI,106128
+155,5,12,CLE,DAL,True,False,From CLE,105929
+156,5,13,BAL,CLE,True,False,From BAL through MIN,105896
+157,5,14,MIN,TB,True,False,From MIN through JAX,105944
+158,5,15,MIA,SEA,True,False,From MIA through NE and KC,105688
+159,5,16,IND,IND,False,False,,106048
+160,5,17,LAC,LAC,False,False,,105991
+161,5,18,NO,NO,False,False,,106039
+162,5,19,PHI,DEN,True,False,From PHI through HOU,106246
+163,5,20,PIT,TEN,True,False,From PIT through NYJ,106131
+164,5,21,NE,LA,True,False,From NE through LV,105597
+165,5,22,LV,MIN,True,False,From LV,105908
+166,5,23,ARI,CIN,True,False,"From ARI through PHI, HOU, and CHI",105927
+167,5,24,DAL,DAL,False,False,,106230
+168,5,25,BUF,CHI,True,False,From BUF,105884
+169,5,26,TEN,MIN,True,False,From TEN through LV,106068
+170,5,27,TB,HOU,True,False,From TB through NE,105727
+171,5,28,GB,DEN,True,False,From GB,106084
+172,5,29,SF,SF,False,False,,106247
+173,5,30,KC,NYG,True,False,From KC through BAL,105756
+174,5,31,CIN,CHI,True,False,From CIN,106026
+175,5,32,LA,LV,True,False,From LAR,106098
+176,5,33,DAL,DAL,False,False,Compensatory selection,105618
+177,5,34,DET,DET,False,False,Compensatory selection,105983
+178,5,35,DAL,DAL,False,False,Compensatory selection,105651
+179,5,36,GB,GB,True,False,Compensatory selection from IND through DEN,105567
+180,6,1,JAX,BUF,True,False,From JAX through TB,106145
+181,6,2,DET,PHI,True,False,From DET,106051
+182,6,3,NYG,NYG,False,False,,105767
+183,6,4,HOU,NE,True,False,From HOU,106147
+184,6,5,NYJ,MIN,True,False,From NYJ,105921
+185,6,6,CAR,BUF,True,False,From CAR,106232
+186,6,7,CHI,CHI,False,False,,106116
+187,6,8,DEN,SF,True,False,From DEN,105906
+188,6,9,SEA,DET,True,False,From SEA through JAX and PHI,106070
+189,6,10,WAS,CAR,True,False,From WAS,105881
+190,6,11,ATL,ATL,False,False,,105683
+191,6,12,BAL,MIN,True,False,From BAL through KC,106093
+192,6,13,MIN,IND,True,False,From MIN,106248
+193,6,14,CLE,DAL,True,False,From CLE,106236
+194,6,15,IND,NO,True,False,From IND through PHI,106126
+195,6,16,LAC,LAC,False,False,,105583
+196,6,18,MIA,BAL,True,False,From MIA,106050
+197,6,19,PHI,JAX,True,False,From PHI,105945
+198,6,20,PIT,PHI,True,False,From PIT through JAX,105920
+199,6,21,LV,CAR,True,False,From LV,105637
+200,6,22,NE,NE,False,False,,106249
+201,6,23,ARI,ARI,False,False,,105999
+202,6,24,DAL,CLE,True,False,From DAL,106250
+203,6,25,BUF,CHI,True,False,From BUF,106239
+204,6,26,TEN,TEN,False,False,,106251
+205,6,27,GB,HOU,True,False,From GB,105461
+206,6,28,TB,DEN,True,False,From TB through NYJ and PHI,105900
+207,6,29,SF,CHI,True,False,From SF through NYJ and HOU,105744
+208,6,30,KC,PIT,True,False,From KC,106053
+209,6,31,CIN,BUF,True,False,From CIN,106081
+210,6,32,LA,NE,True,False,From LAR,105943
+211,6,33,LA,LA,False,False,Compensatory selection,105654
+212,6,34,LA,LA,False,False,Compensatory selection,105616
+213,6,35,ATL,ATL,False,False,Compensatory selection,105911
+214,6,36,LAC,LAC,False,False,Compensatory selection,106252
+215,6,37,ARI,ARI,False,False,Compensatory selection,105898
+216,6,38,IND,IND,False,False,Compensatory selection,106237
+217,6,39,DET,DET,False,False,Compensatory selection,106087
+218,6,40,TB,TB,True,False,Compensatory selection through LAR,106253
+219,6,41,TEN,TEN,False,False,Compensatory selection,106099
+220,6,42,SF,SF,False,False,Compensatory selection,106103
+221,6,43,SF,SF,False,False,Compensatory selection,105735
+222,7,1,JAX,JAX,False,False,,106111
+223,7,2,DET,CLE,True,False,From DET,106033
+224,7,3,HOU,MIA,True,False,From HOU through NE and BAL,106254
+225,7,4,NYJ,PIT,True,False,From NYJ,106255
+226,7,5,NYG,CHI,True,False,From NYG through CIN,105765
+227,7,6,CAR,MIN,True,False,From CAR through LV,106256
+228,7,7,CHI,GB,True,False,From CHI through HOU,106049
+229,7,8,SEA,SEA,False,False,,105932
+230,7,9,WAS,WAS,False,False,,105891
+231,7,10,ATL,BUF,True,False,From ATL,106136
+232,7,11,DEN,DEN,False,False,,106257
+233,7,12,MIN,SEA,True,False,From MIN through KC,106240
+234,7,13,DET,GB,True,False,From DET through CLE and DEN,106115
+235,7,14,BAL,LA,True,False,From BAL through JAX and TB,106258
+236,7,15,LAC,LAC,False,False,,106259
+237,7,16,NO,DET,True,False,From NO through PHI,105612
+238,7,17,MIA,LV,True,False,From MIA through LAR,105602
+239,7,18,IND,IND,False,False,,106260
+240,7,19,PHI,WAS,True,False,From PHI through IND,106261
+241,7,20,PIT,PIT,False,False,,106262
+242,7,21,NE,CAR,True,False,From NE through MIA,105953
+243,7,22,LV,KC,True,False,From LV through NE,105923
+244,7,23,ARI,ARI,False,False,,106263
+245,7,24,DAL,NE,True,False,From DAL through HOU,105901
+246,7,25,BUF,CLE,True,False,From BUF,105650
+247,7,26,TEN,MIA,True,False,From TEN,105946
+248,7,27,TB,TB,False,False,,106265
+249,7,28,GB,GB,False,False,,106104
+250,7,29,SF,LV,True,False,From SF through DEN and MIN,106266
+251,7,30,KC,KC,False,False,,105996
+252,7,31,CIN,CIN,False,False,,106030
+253,7,32,LA,LA,False,False,,106267
+254,7,33,CHI,CHI,True,False,Compensatory selection from LAC,106268
+255,7,34,CHI,CHI,True,False,Compensatory selection from LAC,106269
+256,7,35,ARI,ARI,False,False,Compensatory selection,105682
+257,7,36,ARI,ARI,False,False,Compensatory selection,105942
+258,7,37,GB,GB,False,False,Compensatory selection,106270
+259,7,38,KC,KC,False,False,Compensatory selection,106271
+260,7,39,LAC,LAC,False,False,Compensatory selection,106272
+261,7,40,LA,LA,True,False,Compensatory selection from TB,106273
+262,7,41,SF,SF,False,False,Compensatory selection,105721

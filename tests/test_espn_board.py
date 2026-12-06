@@ -139,7 +139,7 @@ def test_fetch_board_resolves_refs_and_colleges_over_https():
         {"$ref": f"{_API}/sports/football/leagues/nfl/seasons/2027/draft/athletes/22?lang=en"},
     ]}
     session = _FakeSession({
-        "/draft/athletes?limit=1000": listing,
+        "/draft/athletes?limit=1000&page=1": listing,
         "/draft/athletes/11": _athlete(11, "Second Guy", "EDGE", 333, overall=2),
         "/draft/athletes/22": _athlete(22, "First Guy", "QB", 333, overall=1),
         "/colleges/333": {"id": "333", "name": "Texas"},
@@ -152,8 +152,20 @@ def test_fetch_board_resolves_refs_and_colleges_over_https():
     assert sum("/colleges/333" in url for url in session.calls) == 1   # one lookup per college
 
 
-def test_fetch_board_refuses_to_silently_truncate_a_multi_page_board():
-    session = _FakeSession({"/draft/athletes?limit=1000": {"count": 1500, "pageCount": 2, "items": []}})
+def test_fetch_board_walks_every_page():
+    ref = lambda i: {"$ref": f"{_API}/sports/football/leagues/nfl/seasons/2023/draft/athletes/{i}?lang=en"}
+    session = _FakeSession({
+        "/draft/athletes?limit=1000&page=1": {"count": 2, "pageCount": 2, "items": [ref(1)]},
+        "/draft/athletes?limit=1000&page=2": {"count": 2, "pageCount": 2, "items": [ref(2)]},
+        "/draft/athletes/1": _athlete(1, "Page One", "QB", 5, overall=1),
+        "/draft/athletes/2": _athlete(2, "Page Two", "RB", 5, overall=2),
+        "/colleges/5": {"name": "USC"},
+    })
+    assert eb.fetch_board(2023, session=session)["name"].tolist() == ["Page One", "Page Two"]
+
+
+def test_fetch_board_refuses_to_silently_truncate():
+    session = _FakeSession({"/draft/athletes?limit=1000&page=1": {"count": 1500, "pageCount": 1, "items": []}})
     with pytest.raises(RuntimeError):
         eb.fetch_board(2027, session=session)
 
@@ -189,10 +201,12 @@ def test_parse_order_converts_espn_codes_and_marks_traded_picks():
     team_ref = lambda tid: {"$ref": f"{_API}/sports/football/leagues/nfl/seasons/2026/teams/{tid}?lang=en"}
     rounds = {"items": [{"number": 1, "picks": [
         {"pick": 2, "overall": 2, "round": 1, "traded": True, "tradeNote": "From WSH", "team": team_ref("14")},
-        {"pick": 1, "overall": 1, "round": 1, "traded": False, "tradeNote": "", "team": team_ref("12")},
+        {"pick": 1, "overall": 1, "round": 1, "traded": False, "tradeNote": "", "team": team_ref("12"),
+         "athlete": {"$ref": f"{_API}/sports/football/leagues/nfl/seasons/2026/draft/athletes/110770?lang=en"}},
     ]}]}
     order = eb.parse_order(rounds, {"14": "LA", "12": "KC"})
     assert order["overall"].tolist() == [1, 2]
+    assert order["espn_id"].tolist() == ["110770", ""]      # pick 2 not made yet
     assert order.iloc[0][["current_team", "original_team", "is_traded"]].tolist() == ["KC", "KC", False]
     assert order.iloc[1][["current_team", "original_team", "is_traded"]].tolist() == ["LA", "WAS", True]
 

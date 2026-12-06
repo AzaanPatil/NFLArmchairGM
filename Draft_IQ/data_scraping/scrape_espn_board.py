@@ -154,12 +154,16 @@ def _get_json(session, url: str) -> dict:
 def fetch_board(year: int, session=None) -> pd.DataFrame:
     """Fetch the full ESPN board for a draft year straight from the API (no cache)."""
     session = session or _session()
-    listing = _get_json(session, _ATHLETES_URL.format(year=year) + "?limit=1000")
-    refs = [item["$ref"].replace("http://", "https://", 1) for item in listing.get("items", [])]
-    if listing.get("pageCount", 1) > 1:
-        # Never seen in practice (689 max so far vs. limit=1000) — fail loudly
-        # rather than silently truncating the board.
-        raise RuntimeError(f"ESPN {year} board has {listing.get('count')} prospects, more than one page")
+    # Boards can exceed one 1000-item page (the 2023 board has 1,230
+    # prospects), so walk every page.
+    refs, page, page_count = [], 1, 1
+    while page <= page_count:
+        listing = _get_json(session, _ATHLETES_URL.format(year=year) + f"?limit=1000&page={page}")
+        refs += [item["$ref"].replace("http://", "https://", 1) for item in listing.get("items", [])]
+        page_count = listing.get("pageCount", 1)
+        page += 1
+    if len(refs) != listing.get("count", len(refs)):
+        raise RuntimeError(f"ESPN {year} board: got {len(refs)} of {listing.get('count')} prospects")
 
     with ThreadPoolExecutor(max_workers=_MAX_WORKERS) as pool:
         athletes = list(pool.map(lambda url: _get_json(session, url), refs))
@@ -231,6 +235,7 @@ _ORDER_CACHE_DIR = Path(__file__).parent.parent / "data" / "raw" / "draft_order"
 ORDER_COLUMNS = [
     "overall", "round", "pick_in_round", "original_team", "current_team",
     "is_traded", "is_conditional", "note",
+    "espn_id",   # the player taken at this pick; blank until the pick is made (Phase 12.4 backtest)
 ]
 
 
@@ -253,6 +258,7 @@ def parse_order(rounds_json: dict, team_codes: dict[str, str]) -> pd.DataFrame:
                 raise ValueError(f"ESPN pick {p.get('overall')} has no team")
             original_espn = parse_trade_note(p.get("tradeNote", ""))
             original = current_team_code(original_espn) if original_espn else current
+            athlete = re.search(r"/athletes/(\d+)", (p.get("athlete") or {}).get("$ref", ""))
             rows.append({
                 "overall": int(p["overall"]),
                 "round": int(p["round"]),
@@ -262,6 +268,7 @@ def parse_order(rounds_json: dict, team_codes: dict[str, str]) -> pd.DataFrame:
                 "is_traded": bool(p.get("traded")) or original != current,
                 "is_conditional": False,
                 "note": p.get("tradeNote", "") or "",
+                "espn_id": athlete.group(1) if athlete else "",
             })
     return pd.DataFrame(rows, columns=ORDER_COLUMNS).sort_values("overall").reset_index(drop=True)
 
@@ -290,7 +297,7 @@ def load_espn_order(year: int, force: bool = False) -> pd.DataFrame:
     path = _ORDER_CACHE_DIR / f"{year}_espn.csv"
     if not force and path.exists() and \
             datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(days=_CACHE_MAX_AGE_DAYS):
-        return pd.read_csv(path, keep_default_na=False, dtype={"note": str})
+        return pd.read_csv(path, keep_default_na=False, dtype={"note": str, "espn_id": str})
 
     order = fetch_espn_order(year)
     if not order.empty:

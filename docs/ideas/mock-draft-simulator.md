@@ -62,6 +62,42 @@ window.
   - **Storage:** results go in `TeamNeed` via `manage.py
     compute_team_needs`. Needs are only as current as the last
     `import_contracts`.
+- ✅ **12.4 done (2026-12-06).** `Draft_IQ/systems/mock_draft.py`
+  (`MockDraft`).
+  - **AI pick score** (log-rank space):
+    `-ln(rank × position_factor) + 0.35 × (need − 50)/50 + noise(chaos)`,
+    with a reach limit (rank ≤ 1.5×pick + 10) and need decay after
+    drafting a position.
+  - **Reproducible:** each AI pick has its own seed, so a saved draft =
+    seed + `events` list, rebuilt with `apply_events`.
+  - **Trades:** JJ chart; a future pick counts as the middle of the next
+    round; the AI wants a 5% premium.
+  - **Grades:** JJ-weighted per-pick value vs. slot, plus need, plus a
+    trade bonus. Letters calibrated on 320 AI team drafts: the AI median
+    is B-, a best-player-available user gets B+, constant reaching gets F.
+  - **Position factors are measured, not guessed**, from ESPN's
+    2021–2025 boards against the actual picks:
+
+    | Position | Factor | Meaning |
+    |---|---|---|
+    | OL, QB | ≈1.0 | Drafted at their board rank |
+    | RB, CB, S | 1.14–1.16 | Drafted ~15% later than rank |
+    | LB, TE | 1.25–1.28 | Drafted ~25% later than rank |
+
+    New ESPN data: boards 2021–2025 (the 2023 board needed paging, at
+    1,230 prospects) and the actual picks for 2021–2026.
+  - **Honest backtest on the 2026 holdout** (`manage.py
+    backtest_mock_draft`): accuracy is about the same as ESPN's board
+    order. Round-1 exact picks went from 2 to 4, and mean error went from
+    37.5 to 36.8. "Same position as the real team" sits at 9–20% for
+    every version: 32 picks in one draft is too few to tell them apart,
+    and needs use today's rosters minus that draft's rookies. So the need
+    weight was **not** tuned on 2026. Needs mainly add team believability.
+  - **Spot check of a 2027 run:** NYJ take a QB at 4 (their #1 need),
+    CLE and MIN take QBs, DEN and CIN take TEs.
+  - **Small refactor:** `time_capsule.accuracy_stats()` split out so the
+    simulator scores itself the same way the Time Capsule scores expert
+    mocks.
 
 ## Research findings (2026-12-06)
 

@@ -210,9 +210,16 @@ def compare_mock_to_actual(snapshot: DraftSnapshot) -> pd.DataFrame:
 
 def mock_accuracy_summary(snapshot: DraftSnapshot) -> dict:
     """High-level accuracy stats for a mock draft."""
-    df = compare_mock_to_actual(snapshot)
+    return {"year": snapshot.year, **accuracy_stats(compare_mock_to_actual(snapshot))}
+
+def accuracy_stats(df: pd.DataFrame) -> dict:
+    """
+    Accuracy stats for any mock-vs-actual frame with pick_delta, abs_error,
+    fell and rose columns (compare_mock_to_actual's shape). Split out of
+    mock_accuracy_summary so Phase 12.4's simulator backtest scores itself
+    the same way the Time Capsule scores expert mocks.
+    """
     return {
-        "year": snapshot.year,
         "players_matched": len(df),
         "mean_abs_error": round(df["abs_error"].mean(), 1),
         "median_abs_error": round(df["abs_error"].median(), 1),

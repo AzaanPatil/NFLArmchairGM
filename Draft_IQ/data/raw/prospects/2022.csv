@@ -1,0 +1,393 @@
+year,espn_id,name,position,position_group,college,height_in,weight_lb,overall_rank,position_rank,grade,espn_url
+2022,105537,Aidan Hutchinson,DE,DL,Michigan,78.625,260.0,1,1,94.0,https://www.espn.com/nfl/player/_/id/4372099/aidan-hutchinson
+2022,105673,Travon Walker,DE,DL,Georgia,77.0,272.0,2,2,93.0,https://www.espn.com/nfl/player/_/id/4426349/travon-walker
+2022,105589,Ikem Ekwonu,OT,OL,NC State,76.0,310.0,3,1,93.0,https://www.espn.com/nfl/player/_/id/4427132/ikem-ekwonu
+2022,105535,Evan Neal,OT,OL,Alabama,79.5,337.0,4,2,93.0,https://www.espn.com/nfl/player/_/id/4567134/evan-neal
+2022,105558,Ahmad Gardner,CB,CB,Cincinnati,74.75,190.0,5,1,93.0,https://www.espn.com/nfl/player/_/id/4427250/ahmad-gardner
+2022,105540,Garrett Wilson,WR,WR,Ohio State,71.75,183.0,6,1,93.0,https://www.espn.com/nfl/player/_/id/4569618/garrett-wilson
+2022,105533,Kayvon Thibodeaux,DE,DL,Oregon,76.0,254.0,7,3,93.0,https://www.espn.com/nfl/player/_/id/4426326/kayvon-thibodeaux
+2022,105534,Derek Stingley Jr.,CB,CB,LSU,72.25,190.0,8,2,92.0,https://www.espn.com/nfl/player/_/id/4426434/derek-stingley-jr
+2022,105536,Kyle Hamilton,S,S,Notre Dame,76.125,220.0,9,1,92.0,https://www.espn.com/nfl/player/_/id/4575517/kyle-hamilton
+2022,105539,Charles Cross,OT,OL,Mississippi State,76.75,307.0,10,3,92.0,https://www.espn.com/nfl/player/_/id/4426376/charles-cross
+2022,105554,Drake London,WR,WR,USC,75.875,219.0,11,2,92.0,https://www.espn.com/nfl/player/_/id/4426502/drake-london
+2022,105548,Jordan Davis,DT,DL,Georgia,78.375,341.0,12,1,92.0,https://www.espn.com/nfl/player/_/id/4381558/jordan-davis
+2022,105553,Jameson Williams,WR,WR,Alabama,73.5,179.0,13,3,92.0,https://www.espn.com/nfl/player/_/id/4426388/jameson-williams
+2022,105660,Jermaine Johnson II,DE,DL,Florida State,76.625,254.0,14,4,92.0,https://www.espn.com/nfl/player/_/id/4567962/jermaine-johnson-ii
+2022,105544,Chris Olave,WR,WR,Ohio State,72.375,187.0,15,4,91.0,https://www.espn.com/nfl/player/_/id/4361370/chris-olave
+2022,105627,Trent McDuffie,CB,CB,Washington,70.75,193.0,16,3,91.0,https://www.espn.com/nfl/player/_/id/4426405/trent-mcduffie
+2022,105572,Trevor Penning,OT,OL,Northern Iowa,79.125,325.0,17,4,91.0,https://www.espn.com/nfl/player/_/id/4248627/trevor-penning
+2022,105587,Daxton Hill,S,S,Michigan,72.25,191.0,18,2,91.0,https://www.espn.com/nfl/player/_/id/4426422/daxton-hill
+2022,105543,Nakobe Dean,ILB,LB,Georgia,71.25,229.0,19,1,91.0,https://www.espn.com/nfl/player/_/id/4426340/nakobe-dean
+2022,105546,Devin Lloyd,ILB,LB,Utah,74.75,237.0,20,2,91.0,https://www.espn.com/nfl/player/_/id/4243256/devin-lloyd
+2022,105538,Malik Willis,QB,QB,Liberty,72.5,219.0,21,1,90.0,https://www.espn.com/nfl/player/_/id/4242512/malik-willis
+2022,105557,Kenny Pickett,QB,QB,Pittsburgh,75.25,217.0,22,2,90.0,https://www.espn.com/nfl/player/_/id/4240703/kenny-pickett
+2022,105708,Devonte Wyatt,DT,DL,Georgia,74.875,304.0,23,2,90.0,https://www.espn.com/nfl/player/_/id/4361791/devonte-wyatt
+2022,105550,Treylon Burks,WR,WR,Arkansas,74.0,225.0,24,5,89.0,https://www.espn.com/nfl/player/_/id/4567156/treylon-burks
+2022,105545,Jahan Dotson,WR,WR,Penn State,70.625,178.0,25,6,89.0,https://www.espn.com/nfl/player/_/id/4361409/jahan-dotson
+2022,105577,Kenyon Green,OG,OL,Texas A&M,75.875,323.0,26,1,89.0,https://www.espn.com/nfl/player/_/id/4426327/kenyon-green
+2022,105556,Andrew Booth Jr.,CB,CB,Clemson,72.25,194.0,27,4,89.0,https://www.espn.com/nfl/player/_/id/4426344/andrew-booth-jr
+2022,105562,Zion Johnson,OG,OL,Boston College,74.625,312.0,28,2,88.0,https://www.espn.com/nfl/player/_/id/4247347/zion-johnson
+2022,105551,Tyler Linderbaum,C,OL,Iowa,74.125,296.0,29,1,88.0,https://www.espn.com/nfl/player/_/id/4360499/tyler-linderbaum
+2022,105568,Breece Hall,RB,RB,Iowa State,71.25,217.0,30,1,88.0,https://www.espn.com/nfl/player/_/id/4427366/breece-hall
+2022,105890,Quay Walker,ILB,LB,Georgia,75.75,241.0,31,3,88.0,https://www.espn.com/nfl/player/_/id/4379416/quay-walker
+2022,105542,Kaiir Elam,CB,CB,Florida,73.5,191.0,32,5,88.0,https://www.espn.com/nfl/player/_/id/4567399/kaiir-elam
+2022,106067,Tyler Smith,OT,OL,Tulsa,76.625,324.0,33,5,88.0,https://www.espn.com/nfl/player/_/id/4568652/tyler-smith
+2022,105570,Arnold Ebiketie,DE,DL,Penn State,74.375,250.0,34,5,87.0,https://www.espn.com/nfl/player/_/id/4257591/arnold-ebiketie
+2022,105878,David Ojabo,OLB,EDGE,Michigan,76.0,250.0,35,1,87.0,https://www.espn.com/nfl/player/_/id/4426507/david-ojabo
+2022,106012,Kyler Gordon,CB,CB,Washington,71.5,194.0,36,6,87.0,https://www.espn.com/nfl/player/_/id/4361093/kyler-gordon
+2022,105549,George Karlaftis,DE,DL,Purdue,75.75,266.0,37,6,87.0,https://www.espn.com/nfl/player/_/id/4426659/george-karlaftis
+2022,105598,Boye Mafe,OLB,EDGE,Minnesota,75.75,261.0,38,2,87.0,https://www.espn.com/nfl/player/_/id/4240754/boye-mafe
+2022,105939,Christian Watson,WR,WR,North Dakota State,76.125,208.0,39,7,87.0,https://www.espn.com/nfl/player/_/id/4248528/christian-watson
+2022,106025,Skyy Moore,WR,WR,Western Michigan,69.625,195.0,40,8,87.0,https://www.espn.com/nfl/player/_/id/4430191/skyy-moore
+2022,105604,Lewis Cine,S,S,Georgia,74.25,199.0,41,3,86.0,https://www.espn.com/nfl/player/_/id/4426536/lewis-cine
+2022,105728,Travis Jones,DT,DL,UConn,76.375,325.0,42,3,86.0,https://www.espn.com/nfl/player/_/id/4362139/travis-jones
+2022,105564,Desmond Ridder,QB,QB,Cincinnati,75.375,211.0,43,3,86.0,https://www.espn.com/nfl/player/_/id/4239086/desmond-ridder
+2022,105686,Ken Walker III,RB,RB,Michigan State,69.25,211.0,44,2,86.0,https://www.espn.com/nfl/player/_/id/4567048/ken-walker-iii
+2022,105607,Logan Hall,DE,DL,Houston,78.125,283.0,45,7,86.0,https://www.espn.com/nfl/player/_/id/4360189/logan-hall
+2022,105563,Trey McBride,TE,TE,Colorado State,75.625,246.0,46,1,86.0,https://www.espn.com/nfl/player/_/id/4361307/trey-mcbride
+2022,105552,Matt Corral,QB,QB,Ole Miss,73.625,212.0,47,4,86.0,https://www.espn.com/nfl/player/_/id/4362874/matt-corral
+2022,105559,Roger McCreary,CB,CB,Auburn,71.375,190.0,48,7,85.0,https://www.espn.com/nfl/player/_/id/4371973/roger-mccreary
+2022,105659,Jalen Pitre,S,S,Baylor,71.0,198.0,49,4,85.0,https://www.espn.com/nfl/player/_/id/4241223/jalen-pitre
+2022,105574,Sam Howell,QB,QB,North Carolina,72.625,218.0,50,5,85.0,https://www.espn.com/nfl/player/_/id/4426875/sam-howell
+2022,105566,Bernhard Raimann,OT,OL,Central Michigan,78.125,303.0,51,6,85.0,https://www.espn.com/nfl/player/_/id/4362580/bernhard-raimann
+2022,105703,Josh Paschal,DE,DL,Kentucky,74.625,268.0,52,8,85.0,https://www.espn.com/nfl/player/_/id/4259994/josh-paschal
+2022,105603,Drake Jackson,OLB,EDGE,USC,74.625,254.0,53,3,84.0,https://www.espn.com/nfl/player/_/id/4569511/drake-jackson
+2022,105580,Perrion Winfrey,DT,DL,Oklahoma,75.625,290.0,54,4,84.0,https://www.espn.com/nfl/player/_/id/4686470/perrion-winfrey
+2022,105560,John Metchie III,WR,WR,Alabama,71.25,187.0,55,9,84.0,https://www.espn.com/nfl/player/_/id/4567096/john-metchie-iii
+2022,105578,Christian Harris,ILB,LB,Alabama,72.5,226.0,56,4,83.0,https://www.espn.com/nfl/player/_/id/4567099/christian-harris
+2022,105588,Phidarian Mathis,DT,DL,Alabama,76.25,310.0,57,5,83.0,https://www.espn.com/nfl/player/_/id/4241468/phidarian-mathis
+2022,105609,George Pickens,WR,WR,Georgia,75.25,195.0,58,10,83.0,https://www.espn.com/nfl/player/_/id/4426354/george-pickens
+2022,105541,DeMarvin Leal,DE,DL,Texas A&M,75.875,283.0,59,9,83.0,https://www.espn.com/nfl/player/_/id/4426359/demarvin-leal
+2022,105601,Abraham Lucas,OT,OL,Washington State,78.375,315.0,60,7,82.0,https://www.espn.com/nfl/player/_/id/4245171/abraham-lucas
+2022,105892,Alec Pierce,WR,WR,Cincinnati,75.125,211.0,61,11,82.0,https://www.espn.com/nfl/player/_/id/4360078/alec-pierce
+2022,105982,Cameron Jurgens,C,OL,Nebraska,74.875,303.0,62,2,81.0,https://www.espn.com/nfl/player/_/id/4361178/cameron-jurgens
+2022,105547,Nicholas Petit-Frere,OT,OL,Ohio State,77.125,316.0,63,8,81.0,https://www.espn.com/nfl/player/_/id/4361368/nicholas-petit-frere
+2022,105576,Nik Bonitto,OLB,EDGE,Oklahoma,75.0,248.0,64,4,80.0,https://www.espn.com/nfl/player/_/id/4360259/nik-bonitto
+2022,105585,Jaquan Brisker,S,S,Penn State,73.375,199.0,65,5,80.0,https://www.espn.com/nfl/player/_/id/4570044/jaquan-brisker
+2022,105584,Cameron Thomas,DE,DL,San Diego State,76.125,267.0,66,10,79.0,https://www.espn.com/nfl/player/_/id/4361510/cameron-thomas
+2022,105751,Leo Chenal,ILB,LB,Wisconsin,74.625,250.0,67,5,79.0,https://www.espn.com/nfl/player/_/id/4426901/leo-chenal
+2022,105914,Chad Muma,ILB,LB,Wyoming,74.75,239.0,68,6,79.0,https://www.espn.com/nfl/player/_/id/4361707/chad-muma
+2022,105970,Greg Dulcich,TE,TE,UCLA,76.0,243.0,69,2,79.0,https://www.espn.com/nfl/player/_/id/4367209/greg-dulcich
+2022,105883,DeAngelo Malone,OLB,EDGE,Western Kentucky,75.25,243.0,70,5,79.0,https://www.espn.com/nfl/player/_/id/4243457/deangelo-malone
+2022,105748,Cam Taylor-Britt,S,S,Nebraska,70.625,196.0,71,8,79.0,https://www.espn.com/nfl/player/_/id/4361196/cam-taylor-britt
+2022,105904,Luke Goedeke,OT,OL,Central Michigan,77.0,312.0,72,9,79.0,https://www.espn.com/nfl/player/_/id/4380507/luke-goedeke
+2022,105981,Kerby Joseph,S,S,Illinois,73.0,203.0,73,6,79.0,https://www.espn.com/nfl/player/_/id/4360383/kerby-joseph
+2022,105614,Jalen Tolbert,WR,WR,South Alabama,73.125,194.0,74,12,79.0,https://www.espn.com/nfl/player/_/id/4249417/jalen-tolbert
+2022,106137,Nick Cross,S,S,Maryland,72.125,212.0,75,7,78.0,https://www.espn.com/nfl/player/_/id/4426403/nick-cross
+2022,105948,Calvin Austin III,WR,WR,Memphis,67.75,170.0,76,13,78.0,https://www.espn.com/nfl/player/_/id/4243389/calvin-austin-iii
+2022,105912,Cole Strange,OG,OL,Chattanooga,76.875,307.0,77,3,77.0,https://www.espn.com/nfl/player/_/id/4051001/cole-strange
+2022,105610,Jeremy Ruckert,TE,TE,Ohio State,77.5,252.0,78,3,77.0,https://www.espn.com/nfl/player/_/id/4361372/jeremy-ruckert
+2022,105662,Channing Tindall,ILB,LB,Georgia,73.875,230.0,79,7,77.0,https://www.espn.com/nfl/player/_/id/4379414/channing-tindall
+2022,106066,Wan'Dale Robinson,WR,WR,Kentucky,68.0,178.0,80,14,77.0,https://www.espn.com/nfl/player/_/id/4569587/wandale-robinson
+2022,106024,Tariq Woolen,CB,CB,UTSA,76.125,205.0,81,9,77.0,https://www.espn.com/nfl/player/_/id/4245185/tariq-woolen
+2022,106054,JT Woods,S,S,Baylor,74.125,195.0,82,8,77.0,https://www.espn.com/nfl/player/_/id/4362917/jt-woods
+2022,105595,Sean Rhyan,OG,OL,UCLA,76.625,321.0,83,4,76.0,https://www.espn.com/nfl/player/_/id/4426411/sean-rhyan
+2022,105573,Daniel Faalele,OT,OL,Minnesota,80.0,384.0,84,10,76.0,https://www.espn.com/nfl/player/_/id/4360964/daniel-faalele
+2022,106088,Cordale Flott,CB,CB,LSU,72.5,175.0,85,10,76.0,https://www.espn.com/nfl/player/_/id/4429607/cordale-flott
+2022,105713,James Cook,RB,RB,Georgia,71.0,199.0,86,3,75.0,https://www.espn.com/nfl/player/_/id/4379399/james-cook
+2022,105994,Jelani Woods,TE,TE,Virginia,79.125,253.0,87,4,75.0,https://www.espn.com/nfl/player/_/id/4241410/jelani-woods
+2022,105944,Zyon McCollum,CB,CB,Sam Houston,74.125,199.0,88,11,74.0,https://www.espn.com/nfl/player/_/id/4250392/zyon-mccollum
+2022,105581,Isaiah Spiller,RB,RB,Texas A&M,72.375,217.0,89,4,74.0,https://www.espn.com/nfl/player/_/id/4426891/isaiah-spiller
+2022,105643,Eyioma Uwazurike,DE,DL,Iowa State,78.125,316.0,90,11,74.0,https://www.espn.com/nfl/player/_/id/4066109/eyioma-uwazurike
+2022,105882,Marcus Jones,CB,CB,Houston,68.0,174.0,91,12,73.0,https://www.espn.com/nfl/player/_/id/4241720/marcus-jones
+2022,105934,Troy Andersen,ILB,LB,Montana State,75.5,243.0,92,8,73.0,https://www.espn.com/nfl/player/_/id/4247807/troy-andersen
+2022,105694,Brian Robinson Jr.,RB,RB,Alabama,73.625,225.0,93,5,73.0,https://www.espn.com/nfl/player/_/id/4241474/brian-robinson-jr
+2022,105594,David Bell,WR,WR,Purdue,72.875,212.0,94,15,73.0,https://www.espn.com/nfl/player/_/id/4570409/david-bell
+2022,105770,Dylan Parham,OG,OL,Memphis,74.625,311.0,95,5,72.0,https://www.espn.com/nfl/player/_/id/4243375/dylan-parham
+2022,105918,Dameon Pierce,RB,RB,Florida,69.625,218.0,96,6,72.0,https://www.espn.com/nfl/player/_/id/4360238/dameon-pierce
+2022,105666,Zamir White,RB,RB,Georgia,71.75,214.0,97,7,71.0,https://www.espn.com/nfl/player/_/id/4361777/zamir-white
+2022,105950,Daniel Bellinger,TE,TE,San Diego State,76.875,253.0,98,5,71.0,https://www.espn.com/nfl/player/_/id/4361516/daniel-bellinger
+2022,105715,Sam Williams,OLB,EDGE,Ole Miss,75.625,261.0,99,6,71.0,https://www.espn.com/nfl/player/_/id/4567242/sam-williams
+2022,106127,Alex Wright,DE,DL,UAB,77.125,271.0,100,7,71.0,https://www.espn.com/nfl/player/_/id/4570119/alex-wright
+2022,105889,Jalyn Armour-Davis,CB,CB,Alabama,72.625,197.0,101,13,71.0,https://www.espn.com/nfl/player/_/id/4372017/jalyn-armour-davis
+2022,105886,Khalil Shakir,WR,WR,Boise State,71.875,196.0,102,16,71.0,https://www.espn.com/nfl/player/_/id/4373678/khalil-shakir
+2022,105880,JoJo Domann,OLB,EDGE,Nebraska,73.25,228.0,103,9,71.0,https://www.espn.com/nfl/player/_/id/4034841/jojo-domann
+2022,105718,Isaiah Likely,TE,TE,Coastal Carolina,76.5,245.0,104,6,71.0,https://www.espn.com/nfl/player/_/id/4361050/isaiah-likely
+2022,105705,Bryan Cook,S,S,Cincinnati,72.75,206.0,105,10,70.0,https://www.espn.com/nfl/player/_/id/4247726/bryan-cook
+2022,106028,Velus Jones Jr.,WR,WR,Tennessee,71.75,204.0,106,17,70.0,https://www.espn.com/nfl/player/_/id/4035693/velus-jones-jr
+2022,105925,Brian Asamoah,ILB,LB,Oklahoma,72.25,226.0,107,9,70.0,https://www.espn.com/nfl/player/_/id/4360255/brian-asamoah
+2022,105622,Coby Bryant,CB,CB,Cincinnati,73.375,193.0,108,14,70.0,https://www.espn.com/nfl/player/_/id/4239094/coby-bryant
+2022,105894,Alontae Taylor,CB,CB,Tennessee,72.125,199.0,109,15,70.0,https://www.espn.com/nfl/player/_/id/4369835/alontae-taylor
+2022,105567,Kingsley Enagbare,OLB,EDGE,South Carolina,75.75,258.0,110,8,70.0,https://www.espn.com/nfl/player/_/id/4362840/kingsley-enagbare
+2022,105625,Darian Kinnard,OG,OL,Kentucky,77.375,322.0,111,6,70.0,https://www.espn.com/nfl/player/_/id/4362611/darian-kinnard
+2022,105606,Martin Emerson,CB,CB,Mississippi State,73.625,201.0,112,16,70.0,https://www.espn.com/nfl/player/_/id/4429568/martin-emerson
+2022,105632,Charlie Kolar,TE,TE,Iowa State,78.5,252.0,113,7,70.0,https://www.espn.com/nfl/player/_/id/4241263/charlie-kolar
+2022,105649,Myjai Sanders,DE,DL,Cincinnati,77.25,228.0,114,12,70.0,https://www.espn.com/nfl/player/_/id/4360080/myjai-sanders
+2022,105644,Zachary Carter,DT,DL,Florida,76.25,282.0,115,6,70.0,https://www.espn.com/nfl/player/_/id/4240619/zachary-carter
+2022,105591,Josh Jobe,CB,CB,Alabama,71.5,182.0,116,17,70.0,https://www.espn.com/nfl/player/_/id/4372020/josh-jobe
+2022,106107,Tyquan Thornton,WR,WR,Baylor,74.375,181.0,117,18,69.0,https://www.espn.com/nfl/player/_/id/4362921/tyquan-thornton
+2022,106027,Neil Farrell Jr.,DT,DL,LSU,76.125,330.0,118,7,69.0,https://www.espn.com/nfl/player/_/id/4242234/neil-farrell-jr
+2022,106104,Rasheed Walker,OT,OL,Penn State,77.625,313.0,119,11,69.0,https://www.espn.com/nfl/player/_/id/4361429/rasheed-walker
+2022,105685,Verone McKinley III,S,S,Oregon,70.0,198.0,120,11,68.0,https://www.espn.com/nfl/player/_/id/4360692/verone-mckinley-iii
+2022,105600,Dohnovan West,C,OL,Arizona State,75.25,296.0,121,3,68.0,https://www.espn.com/nfl/player/_/id/4428825/dohnovan-west
+2022,105583,Jamaree Salyer,OG,OL,Georgia,75.0,321.0,122,7,68.0,https://www.espn.com/nfl/player/_/id/4379412/jamaree-salyer
+2022,105881,Amare Barno,OLB,EDGE,Virginia Tech,76.625,246.0,123,9,68.0,https://www.espn.com/nfl/player/_/id/4568439/amare-barno
+2022,105565,Brandon Smith,ILB,LB,Penn State,75.5,250.0,124,10,67.0,https://www.espn.com/nfl/player/_/id/4575416/brandon-smith
+2022,105608,Kellen Diesch,OT,OL,Arizona State,79.125,301.0,125,12,67.0,https://www.espn.com/nfl/player/_/id/4035251/kellen-diesch
+2022,106131,Kyle Philips,WR,WR,UCLA,71.25,189.0,126,19,67.0,https://www.espn.com/nfl/player/_/id/4367175/kyle-philips
+2022,106034,Luke Fortner,C,OL,Kentucky,76.125,307.0,127,4,67.0,https://www.espn.com/nfl/player/_/id/4035048/luke-fortner
+2022,105712,Zach Tom,OG,OL,Wake Forest,76.25,304.0,128,8,67.0,https://www.espn.com/nfl/player/_/id/4240435/zach-tom
+2022,105884,Braxton Jones,OT,OL,Southern Utah,77.25,310.0,129,13,66.0,https://www.espn.com/nfl/player/_/id/4251007/braxton-jones
+2022,105767,Darrian Beavers,ILB,LB,Cincinnati,75.75,237.0,130,11,66.0,https://www.espn.com/nfl/player/_/id/4239121/darrian-beavers
+2022,105929,Matt Waletzko,OT,OL,North Dakota,79.625,312.0,131,14,66.0,https://www.espn.com/nfl/player/_/id/4370876/matt-waletzko
+2022,106068,Ty Chandler,RB,RB,North Carolina,71.25,204.0,132,8,66.0,https://www.espn.com/nfl/player/_/id/4242431/ty-chandler
+2022,105695,Ed Ingram,OG,OL,LSU,75.25,307.0,133,9,66.0,https://www.espn.com/nfl/player/_/id/4242227/ed-ingram
+2022,105896,Jerome Ford,RB,RB,Cincinnati,70.5,210.0,134,9,65.0,https://www.espn.com/nfl/player/_/id/4372019/jerome-ford
+2022,105717,Rachaad White,RB,RB,Arizona State,72.375,214.0,135,10,64.0,https://www.espn.com/nfl/player/_/id/4697815/rachaad-white
+2022,106039,D'Marco Jackson,ILB,LB,App State,72.75,233.0,136,12,64.0,https://www.espn.com/nfl/player/_/id/4241007/dmarco-jackson
+2022,105932,Bo Melton,WR,WR,Rutgers,71.0,189.0,137,20,64.0,https://www.espn.com/nfl/player/_/id/4259305/bo-melton
+2022,105651,John Ridgeway,DT,DL,Arkansas,77.125,321.0,138,8,64.0,https://www.espn.com/nfl/player/_/id/4248047/john-ridgeway
+2022,105942,Marquis Hayes,OG,OL,Oklahoma,76.875,318.0,139,10,64.0,https://www.espn.com/nfl/player/_/id/4241382/marquis-hayes
+2022,106094,Cade York,PK,K/P,LSU,73.25,206.0,140,1,64.0,https://www.espn.com/nfl/player/_/id/4428963/cade-york
+2022,105675,Micheal Clemons,DE,DL,Texas A&M,77.25,263.0,141,13,63.0,https://www.espn.com/nfl/player/_/id/4240896/micheal-clemons
+2022,105885,Max Mitchell,OT,OL,Louisiana,78.25,307.0,142,15,63.0,https://www.espn.com/nfl/player/_/id/4373656/max-mitchell
+2022,105636,Pierre Strong Jr.,RB,RB,South Dakota State,71.375,207.0,143,11,63.0,https://www.espn.com/nfl/player/_/id/4249836/pierre-strong-jr
+2022,106098,Matthew Butler,DT,DL,Tennessee,75.875,297.0,144,9,63.0,https://www.espn.com/nfl/player/_/id/4242457/matthew-butler
+2022,106038,Terrel Bernard,ILB,LB,Baylor,72.875,224.0,145,13,62.0,https://www.espn.com/nfl/player/_/id/4259166/terrel-bernard
+2022,105590,Cade Otton,TE,TE,Washington,77.0,247.0,146,8,62.0,https://www.espn.com/nfl/player/_/id/4243331/cade-otton
+2022,106048,Eric Johnson,DT,DL,Missouri State,0.0,0.0,147,10,62.0,https://www.espn.com/nfl/player/_/id/4050971/eric-johnson
+2022,105575,Carson Strong,QB,QB,Nevada,75.375,226.0,148,6,62.0,https://www.espn.com/nfl/player/_/id/4361435/carson-strong
+2022,105933,Damarri Mathis,CB,CB,Pittsburgh,71.0,196.0,149,18,61.0,https://www.espn.com/nfl/player/_/id/4240707/damarri-mathis
+2022,105626,Justyn Ross,WR,WR,Clemson,75.625,205.0,150,21,61.0,https://www.espn.com/nfl/player/_/id/4360306/justyn-ross
+2022,105623,Joshua Ezeudu,OG,OL,North Carolina,76.25,308.0,151,11,61.0,https://www.espn.com/nfl/player/_/id/4373280/joshua-ezeudu
+2022,105602,Thayer Munford,OT,OL,Ohio State,77.75,328.0,152,16,61.0,https://www.espn.com/nfl/player/_/id/4242001/thayer-munford
+2022,105735,Tariq Castro-Fields,CB,CB,Penn State,72.625,197.0,153,19,60.0,https://www.espn.com/nfl/player/_/id/4259590/tariq-castro-fields
+2022,105927,Tycen Anderson,S,S,Toledo,73.875,209.0,154,12,60.0,https://www.espn.com/nfl/player/_/id/4257240/tycen-anderson
+2022,106145,Matt Araiza,P,K/P,San Diego State,73.125,200.0,155,1,60.0,https://www.espn.com/nfl/player/_/id/4361496/matt-araiza
+2022,105910,Hassan Haskins,RB,RB,Michigan,73.75,228.0,156,12,60.0,https://www.espn.com/nfl/player/_/id/4372071/hassan-haskins
+2022,105684,Romeo Doubs,WR,WR,Nevada,73.875,201.0,157,22,60.0,https://www.espn.com/nfl/player/_/id/4361432/romeo-doubs
+2022,105991,Otito Ogbonnia,DT,DL,UCLA,75.75,324.0,158,11,60.0,https://www.espn.com/nfl/player/_/id/4367210/otito-ogbonnia
+2022,106032,Christopher Allen,OLB,EDGE,Alabama,75.5,241.0,159,10,60.0,https://www.espn.com/nfl/player/_/id/4241446/christopher-allen
+2022,105672,Leon O'Neal Jr.,S,S,Texas A&M,72.5,204.0,160,13,59.0,https://www.espn.com/nfl/player/_/id/4372521/leon-oneal-jr
+2022,105893,Bailey Zappe,QB,QB,Western Kentucky,72.5,215.0,161,7,59.0,https://www.espn.com/nfl/player/_/id/4250360/bailey-zappe
+2022,106070,Malcolm Rodriguez,ILB,LB,Oklahoma State,71.0,232.0,162,14,59.0,https://www.espn.com/nfl/player/_/id/4241411/malcolm-rodriguez
+2022,105597,Kyren Williams,RB,RB,Notre Dame,69.25,194.0,163,13,59.0,https://www.espn.com/nfl/player/_/id/4430737/kyren-williams
+2022,105938,Chigoziem Okonkwo,TE,TE,Maryland,74.5,238.0,164,9,59.0,https://www.espn.com/nfl/player/_/id/4360635/chigoziem-okonkwo
+2022,106074,Erik Ezukanma,WR,WR,Texas Tech,73.875,209.0,165,23,59.0,https://www.espn.com/nfl/player/_/id/4362186/erik-ezukanma
+2022,105688,Tyreke Smith,DE,DL,Ohio State,75.375,254.0,166,14,59.0,https://www.espn.com/nfl/player/_/id/4361340/tyreke-smith
+2022,105682,Jesse Luketa,OLB,EDGE,Penn State,74.875,253.0,167,11,59.0,https://www.espn.com/nfl/player/_/id/4361419/jesse-luketa
+2022,106091,Obinna Eze,OT,OL,TCU,78.5,321.0,168,17,59.0,https://www.espn.com/nfl/player/_/id/4243386/obinna-eze
+2022,106230,DaRon Bland,CB,CB,Fresno State,0.0,0.0,169,20,59.0,https://www.espn.com/nfl/player/_/id/4248911/daron-bland
+2022,105691,Logan Bruss,OG,OL,Wisconsin,77.0,309.0,170,12,59.0,https://www.espn.com/nfl/player/_/id/4242347/logan-bruss
+2022,105898,Lecitus Smith,OG,OL,Virginia Tech,75.25,314.0,171,13,58.0,https://www.espn.com/nfl/player/_/id/4260223/lecitus-smith
+2022,105953,Kalon Barnes,CB,CB,Baylor,71.5,183.0,172,21,58.0,https://www.espn.com/nfl/player/_/id/4373017/kalon-barnes
+2022,105618,Damone Clark,ILB,LB,LSU,74.5,239.0,173,15,58.0,https://www.espn.com/nfl/player/_/id/4362636/damone-clark
+2022,105919,Joshua Williams,CB,CB,Fayetteville State,74.875,195.0,174,22,58.0,https://www.espn.com/nfl/player/_/id/4917635/joshua-williams
+2022,106118,Tyrion Davis-Price,RB,RB,LSU,72.375,211.0,175,14,58.0,https://www.espn.com/nfl/player/_/id/4426475/tyrion-davis-price
+2022,105926,Jake Ferguson,TE,TE,Wisconsin,76.875,250.0,176,10,58.0,https://www.espn.com/nfl/player/_/id/4242355/jake-ferguson
+2022,105931,Danny Gray,WR,WR,SMU,71.875,186.0,177,24,58.0,https://www.espn.com/nfl/player/_/id/4689546/danny-gray
+2022,105908,Esezi Otomewo,DE,DL,Minnesota,77.25,282.0,178,15,58.0,https://www.espn.com/nfl/player/_/id/4240759/esezi-otomewo
+2022,106026,Dominique Robinson,OLB,EDGE,Miami (OH),76.875,253.0,179,12,58.0,https://www.espn.com/nfl/player/_/id/4244300/dominique-robinson
+2022,105921,Vederian Lowe,OT,OL,Illinois,76.625,314.0,180,18,58.0,https://www.espn.com/nfl/player/_/id/4240554/vederian-lowe
+2022,106078,Dane Belton,S,S,Iowa,72.625,205.0,181,14,58.0,https://www.espn.com/nfl/player/_/id/4426686/dane-belton
+2022,106042,Jordan Stout,P,K/P,Penn State,75.25,209.0,182,2,58.0,https://www.espn.com/nfl/player/_/id/4260224/jordan-stout
+2022,105683,Justin Shaffer,OG,OL,Georgia,75.875,314.0,183,14,57.0,https://www.espn.com/nfl/player/_/id/4259565/justin-shaffer
+2022,105569,Haskell Garrett,DT,DL,Ohio State,74.125,300.0,184,12,57.0,https://www.espn.com/nfl/player/_/id/4242005/haskell-garrett
+2022,106122,Kevin Austin Jr.,WR,WR,Notre Dame,74.375,200.0,185,25,57.0,https://www.espn.com/nfl/player/_/id/4372758/kevin-austin-jr
+2022,106051,Kyron Johnson,ILB,LB,Kansas,0.0,0.0,186,16,57.0,https://www.espn.com/nfl/player/_/id/4241302/kyron-johnson
+2022,106135,David Anenih,DE,DL,Houston,74.0,245.0,187,16,57.0,https://www.espn.com/nfl/player/_/id/4240263/david-anenih
+2022,105891,Chris Paul,OG,OL,Tulsa,75.875,323.0,188,15,56.0,https://www.espn.com/nfl/player/_/id/4244615/chris-paul
+2022,105670,Jayden Peevy,DT,DL,Texas A&M,77.375,308.0,189,13,56.0,https://www.espn.com/nfl/player/_/id/4240927/jayden-peevy
+2022,106040,Braylon Sanders,WR,WR,Ole Miss,72.125,194.0,190,26,56.0,https://www.espn.com/nfl/player/_/id/4259908/braylon-sanders
+2022,106033,Isaiah Thomas,DE,DL,Oklahoma,76.875,266.0,191,17,56.0,https://www.espn.com/nfl/player/_/id/4241404/isaiah-thomas
+2022,105709,Jack Jones,CB,CB,Arizona State,70.75,171.0,192,23,55.0,https://www.espn.com/nfl/player/_/id/4035686/jack-jones
+2022,106080,Markquese Bell,S,S,Florida A&M,74.125,212.0,193,15,55.0,https://www.espn.com/nfl/player/_/id/4241921/markquese-bell
+2022,105897,Marquan McCall,DT,DL,Kentucky,74.625,342.0,194,14,55.0,https://www.espn.com/nfl/player/_/id/4362615/marquan-mccall
+2022,105571,Mike Rose,ILB,LB,Iowa State,75.875,245.0,195,17,55.0,https://www.espn.com/nfl/player/_/id/4361747/mike-rose
+2022,105901,Andrew Stueber,OG,OL,Michigan,78.625,325.0,196,16,55.0,https://www.espn.com/nfl/player/_/id/4258207/andrew-stueber
+2022,105983,James Mitchell,TE,TE,Virginia Tech,76.0,249.0,197,11,55.0,https://www.espn.com/nfl/player/_/id/4361988/james-mitchell
+2022,106030,Jeffrey Gunter,DE,DL,Coastal Carolina,76.375,258.0,198,18,55.0,https://www.espn.com/nfl/player/_/id/4241089/jeffrey-gunter
+2022,105760,Akayleb Evans,CB,CB,Missouri,74.0,197.0,199,24,54.0,https://www.espn.com/nfl/player/_/id/4244607/akayleb-evans
+2022,105697,Aaron Hansford,ILB,LB,Texas A&M,74.25,239.0,200,18,54.0,https://www.espn.com/nfl/player/_/id/4035228/aaron-hansford
+2022,105667,Jeremiah Moon,OLB,EDGE,Florida,76.75,249.0,201,13,54.0,https://www.espn.com/nfl/player/_/id/4034959/jeremiah-moon
+2022,105652,Cole Turner,TE,TE,Nevada,78.5,249.0,202,12,54.0,https://www.espn.com/nfl/player/_/id/4361438/cole-turner
+2022,105676,Tyree Johnson,DE,DL,Texas A&M,74.5,248.0,203,19,54.0,https://www.espn.com/nfl/player/_/id/4240897/tyree-johnson
+2022,105895,Jeremiah Gemmel,ILB,LB,North Carolina,72.75,226.0,204,19,53.0,https://www.espn.com/nfl/player/_/id/4240668/jeremiah-gemmel
+2022,105631,D'Vonte Price,RB,RB,Florida International,73.375,210.0,205,15,53.0,https://www.espn.com/nfl/player/_/id/4244651/dvonte-price
+2022,105661,Myron Tagovailoa-Amosa,DE,DL,Notre Dame,74.25,270.0,206,20,53.0,https://www.espn.com/nfl/player/_/id/4258601/myron-tagovailoa-amosa
+2022,105906,Nick Zakelj,OT,OL,Fordham,78.125,316.0,207,19,53.0,https://www.espn.com/nfl/player/_/id/4247590/nick-zakelj
+2022,106231,Dallis Flowers,CB,CB,Pittsburg State,0.0,0.0,208,25,53.0,https://www.espn.com/nfl/player/_/id/4917592/dallis-flowers
+2022,105907,Qwynnterrio Cole,S,S,Louisville,72.125,206.0,209,16,52.0,https://www.espn.com/nfl/player/_/id/4250876/qwynnterrio-cole
+2022,105924,Micah McFadden,ILB,LB,Indiana,73.125,240.0,210,20,52.0,https://www.espn.com/nfl/player/_/id/4371961/micah-mcfadden
+2022,105637,Cade Mays,OG,OL,Tennessee,76.75,311.0,211,17,52.0,https://www.espn.com/nfl/player/_/id/4361788/cade-mays
+2022,105909,Spencer Burford,OT,OL,UTSA,76.125,304.0,212,20,52.0,https://www.espn.com/nfl/player/_/id/4362999/spencer-burford
+2022,105903,Abram Smith,RB,RB,Baylor,71.625,213.0,213,16,52.0,https://www.espn.com/nfl/player/_/id/4241224/abram-smith
+2022,106089,Makai Polk,WR,WR,Mississippi State,75.125,195.0,214,27,52.0,https://www.espn.com/nfl/player/_/id/4430325/makai-polk
+2022,105733,Thomas Booker,DT,DL,Stanford,75.375,301.0,215,15,52.0,https://www.espn.com/nfl/player/_/id/4360749/thomas-booker
+2022,105714,Jack Sanborn,ILB,LB,Wisconsin,73.625,234.0,216,21,51.0,https://www.espn.com/nfl/player/_/id/4372576/jack-sanborn
+2022,106069,William Dunkle,OG,OL,San Diego State,76.875,328.0,217,18,51.0,https://www.espn.com/nfl/player/_/id/4361512/william-dunkle
+2022,106050,Tyler Badie,RB,RB,Missouri,68.0,197.0,218,17,51.0,https://www.espn.com/nfl/player/_/id/4362748/tyler-badie
+2022,105641,Tre Williams,DE,DL,Arkansas,76.125,253.0,219,21,51.0,https://www.espn.com/college-football/player/_/id/4035117/tre-williams
+2022,106232,Christian Benford,CB,CB,Villanova,72.5,208.0,220,26,51.0,https://www.espn.com/nfl/player/_/id/4379778/christian-benford
+2022,105947,Percy Butler,S,S,Louisiana,72.125,194.0,221,17,51.0,https://www.espn.com/nfl/player/_/id/4363097/percy-butler
+2022,105916,Josh Thompson,CB,CB,Texas,71.5,194.0,222,27,50.0,https://www.espn.com/nfl/player/_/id/4259346/josh-thompson
+2022,106148,Zonovan Knight,RB,RB,NC State,70.875,209.0,223,18,50.0,https://www.espn.com/nfl/player/_/id/4427728/zonovan-knight
+2022,106116,Zachary Thomas,OT,OL,San Diego State,76.875,308.0,224,21,50.0,https://www.espn.com/nfl/player/_/id/4036834/zachary-thomas
+2022,105922,Mario Goodrich,CB,CB,Clemson,72.25,176.0,225,28,49.0,https://www.espn.com/nfl/player/_/id/4360318/mario-goodrich
+2022,106049,Tariq Carpenter,ILB,LB,Georgia Tech,0.0,0.0,226,22,49.0,https://www.espn.com/nfl/player/_/id/4240486/tariq-carpenter
+2022,105917,Cordell Volson,OT,OL,North Dakota State,78.125,315.0,227,22,49.0,https://www.espn.com/nfl/player/_/id/4040950/cordell-volson
+2022,106128,Snoop Conner,RB,RB,Ole Miss,70.125,222.0,228,19,49.0,https://www.espn.com/nfl/player/_/id/4567246/snoop-conner
+2022,105555,Jalen Wydermyer,TE,TE,Texas A&M,75.875,255.0,229,13,49.0,https://www.espn.com/nfl/player/_/id/4428952/jalen-wydermyer
+2022,105984,Charleston Rambo,WR,WR,Miami,72.625,177.0,230,28,49.0,https://www.espn.com/nfl/player/_/id/4241397/charleston-rambo
+2022,105923,Jaylen Watson,CB,CB,Washington State,74.0,197.0,231,29,48.0,https://www.espn.com/nfl/player/_/id/4697639/jaylen-watson
+2022,105899,Sterling Weatherford,S,S,Miami (OH),76.0,224.0,232,18,48.0,https://www.espn.com/nfl/player/_/id/4244299/sterling-weatherford
+2022,106072,Nephi Sewell,ILB,LB,Utah,71.5,226.0,233,23,48.0,https://www.espn.com/nfl/player/_/id/4241611/nephi-sewell
+2022,106073,Myron Cunningham,OG,OL,Arkansas,77.25,320.0,234,19,48.0,https://www.espn.com/nfl/player/_/id/4031151/myron-cunningham
+2022,105946,Skylar Thompson,QB,QB,Kansas State,73.875,217.0,235,8,48.0,https://www.espn.com/nfl/player/_/id/4036419/skylar-thompson
+2022,106147,Kevin Harris,RB,RB,South Carolina,69.875,221.0,236,20,48.0,https://www.espn.com/nfl/player/_/id/4570674/kevin-harris
+2022,106093,Jalen Nailor,WR,WR,Michigan State,71.25,186.0,237,29,48.0,https://www.espn.com/nfl/player/_/id/4382466/jalen-nailor
+2022,105759,Christopher Hinton,DT,DL,Michigan,75.625,305.0,238,16,48.0,https://www.espn.com/nfl/player/_/id/4426583/christopher-hinton
+2022,105612,Chase Lucas,CB,CB,Arizona State,71.25,180.0,239,30,47.0,https://www.espn.com/nfl/player/_/id/4047846/chase-lucas
+2022,105936,Yusuf Corker,S,S,Kentucky,72.0,203.0,240,19,47.0,https://www.espn.com/nfl/player/_/id/4259980/yusuf-corker
+2022,105768,Alec Lindstrom,C,OL,Boston College,75.375,296.0,241,5,47.0,https://www.espn.com/nfl/player/_/id/4239950/alec-lindstrom
+2022,105999,Keaontay Ingram,RB,RB,USC,71.75,221.0,242,21,47.0,https://www.espn.com/nfl/player/_/id/4362087/keaontay-ingram
+2022,105687,Tre Turner,WR,WR,Virginia Tech,73.375,184.0,243,30,47.0,https://www.espn.com/nfl/player/_/id/4361960/tre-turner
+2022,106103,Kalia Davis,DT,DL,UCF,73.0,302.0,244,17,47.0,https://www.espn.com/nfl/player/_/id/4243541/kalia-davis
+2022,105765,Ja'Tyre Carter,OG,OL,Southern,75.375,311.0,245,20,47.0,https://www.espn.com/nfl/player/_/id/4369950/jatyre-carter
+2022,105616,Derion Kendrick,CB,CB,Georgia,71.875,194.0,246,31,46.0,https://www.espn.com/nfl/player/_/id/4360307/derion-kendrick
+2022,106053,Connor Heyward,FB,RB,Michigan State,71.125,233.0,247,1,46.0,https://www.espn.com/nfl/player/_/id/4241961/connor-heyward
+2022,105650,Dawson Deaton,C,OL,Texas Tech,77.5,306.0,248,6,46.0,https://www.espn.com/nfl/player/_/id/4241848/dawson-deaton
+2022,106077,Dare Rosenthal,OT,OL,Kentucky,78.75,290.0,249,23,46.0,https://www.espn.com/college-football/player/_/id/4362641/dare-rosenthal
+2022,106041,Cameron Dicker,PK,K/P,Texas,72.875,220.0,250,2,46.0,https://www.espn.com/nfl/player/_/id/4362081/cameron-dicker
+2022,105935,Decobie Durant,CB,CB,South Carolina State,69.625,180.0,251,32,45.0,https://www.espn.com/nfl/player/_/id/4384549/decobie-durant
+2022,105989,Mike Tverdov,DE,DL,Rutgers,75.75,266.0,252,22,45.0,https://www.espn.com/college-football/player/_/id/4259328/mike-tverdov
+2022,106075,Delarrin Turner-Yell,S,S,Oklahoma,70.25,197.0,253,20,45.0,https://www.espn.com/nfl/player/_/id/4360287/delarrin-turner-yell
+2022,106079,Tyrese Robinson,OG,OL,Oklahoma,74.875,317.0,254,21,45.0,https://www.espn.com/nfl/player/_/id/4241398/tyrese-robinson
+2022,106097,Jack Coan,QB,QB,Notre Dame,75.25,218.0,255,9,45.0,
+2022,105446,Dai'Jean Dixon,WR,WR,Nicholls,74.625,205.0,256,31,45.0,https://www.espn.com/nfl/player/_/id/4250864/daijean-dixon
+2022,106086,Ben Brown,C,OL,Ole Miss,77.125,312.0,257,7,45.0,https://www.espn.com/nfl/player/_/id/4362890/ben-brown
+2022,105655,Mykael Wright,CB,CB,Oregon,70.5,173.0,258,33,44.0,https://www.espn.com/college-football/player/_/id/4426467/mykael-wright
+2022,105640,Tyler Johnson,DE,DL,Arizona State,75.5,281.0,259,23,44.0,https://www.espn.com/college-football/player/_/id/4242887/tyler-johnson
+2022,106146,Brad Hawkins,S,S,Michigan,0.0,0.0,260,21,44.0,https://www.espn.com/nfl/player/_/id/4258179/brad-hawkins
+2022,105736,Nick Ford,C,OL,Utah,77.0,310.0,261,8,44.0,https://www.espn.com/nfl/player/_/id/4243248/nick-ford
+2022,106090,Carson Wells,OLB,EDGE,Colorado,0.0,0.0,262,14,44.0,https://www.espn.com/nfl/player/_/id/4243177/carson-wells
+2022,106043,Jake Camarda,P,K/P,Georgia,73.125,193.0,263,3,44.0,https://www.espn.com/nfl/player/_/id/4379396/jake-camarda
+2022,106149,Cole Kelley,QB,QB,SE Louisiana,79.375,249.0,264,10,44.0,https://www.espn.com/nfl/player/_/id/4035584/cole-kelley
+2022,106052,Zaquandre White,RB,RB,South Carolina,72.125,206.0,265,22,44.0,https://www.espn.com/nfl/player/_/id/4240032/zaquandre-white
+2022,106233,Gerrit Prince,TE,TE,UAB,0.0,0.0,266,14,44.0,https://www.espn.com/nfl/player/_/id/4374361/gerrit-prince
+2022,105680,Isaac Taylor-Stuart,CB,CB,USC,73.5,201.0,267,34,43.0,https://www.espn.com/nfl/player/_/id/4374301/isaac-taylor-stuart
+2022,106076,Smoke Monday,S,S,Auburn,73.75,207.0,268,22,43.0,https://www.espn.com/nfl/player/_/id/4361334/smoke-monday
+2022,105900,Matt Henningsen,DT,DL,Wisconsin,75.375,289.0,269,18,43.0,https://www.espn.com/nfl/player/_/id/4242358/matt-henningsen
+2022,106000,ZeVeyon Furcron,OG,OL,Southern Illinois,0.0,0.0,270,22,43.0,https://www.espn.com/college-football/player/_/id/4043179/zeveyon-furcron
+2022,106138,Sincere McCormick,RB,RB,UTSA,68.5,205.0,271,23,43.0,https://www.espn.com/nfl/player/_/id/4430104/sincere-mccormick
+2022,106150,Peyton Hendershot,TE,TE,Indiana,76.125,250.0,272,15,43.0,https://www.espn.com/nfl/player/_/id/4258248/peyton-hendershot
+2022,106085,Josh Johnson,WR,WR,Tulsa,70.5,183.0,273,32,43.0,https://www.espn.com/nfl/player/_/id/4361739/josh-johnson
+2022,106035,LaBryan Ray,DT,DL,Alabama,76.25,283.0,274,24,43.0,https://www.espn.com/nfl/player/_/id/4241473/labryan-ray
+2022,105744,Doug Kramer,C,OL,Illinois,0.0,0.0,275,9,43.0,https://www.espn.com/nfl/player/_/id/4047178/doug-kramer
+2022,105937,Damarion Williams,CB,CB,Houston,70.25,182.0,276,35,42.0,https://www.espn.com/nfl/player/_/id/4567480/damarion-williams
+2022,105654,Quentin Lake,S,S,UCLA,73.375,201.0,277,23,42.0,https://www.espn.com/nfl/player/_/id/4249128/quentin-lake
+2022,105757,D.J. Davidson,DT,DL,Arizona State,75.375,327.0,278,19,42.0,https://www.espn.com/nfl/player/_/id/4242899/dj-davidson
+2022,106084,Luke Wattenberg,C,OL,Washington,76.0,299.0,279,10,42.0,https://www.espn.com/nfl/player/_/id/4039018/luke-wattenberg
+2022,105943,Chasen Hines,OG,OL,LSU,74.75,327.0,280,23,42.0,https://www.espn.com/nfl/player/_/id/4362642/chasen-hines
+2022,105723,Tyler Goodson,RB,RB,Iowa,69.0,197.0,281,24,42.0,https://www.espn.com/nfl/player/_/id/4429676/tyler-goodson
+2022,105920,Grant Calcaterra,TE,TE,SMU,75.875,241.0,282,16,42.0,https://www.espn.com/nfl/player/_/id/4241374/grant-calcaterra
+2022,105987,Jermaine Waller,CB,CB,Virginia Tech,72.125,180.0,283,36,41.0,https://www.espn.com/nfl/player/_/id/4361965/jermaine-waller
+2022,106087,James Houston,OLB,EDGE,Jackson State,72.25,244.0,284,15,41.0,https://www.espn.com/nfl/player/_/id/4240608/james-houston
+2022,106234,Jashaun Corbin,RB,RB,Florida State,71.125,202.0,285,25,41.0,https://www.espn.com/nfl/player/_/id/4372519/jashaun-corbin
+2022,105888,Derrick Deese Jr.,TE,TE,San José State,0.0,0.0,286,17,41.0,https://www.espn.com/nfl/player/_/id/4374147/derrick-deese-jr
+2022,105928,Reggie Roberson Jr.,WR,WR,SMU,71.0,192.0,287,33,41.0,https://www.espn.com/nfl/player/_/id/4241888/reggie-roberson-jr
+2022,106092,Vincent Gray,CB,CB,Michigan,74.25,192.0,288,37,40.0,https://www.espn.com/nfl/player/_/id/4372074/vincent-gray
+2022,105461,Austin Deculus,OT,OL,LSU,77.0,321.0,289,24,40.0,https://www.espn.com/nfl/player/_/id/4242229/austin-deculus
+2022,106082,Tyler Allgeier,RB,RB,BYU,70.75,224.0,290,26,40.0,https://www.espn.com/nfl/player/_/id/4373626/tyler-allgeier
+2022,105990,Austin Allen,TE,TE,Nebraska,79.625,253.0,291,18,40.0,https://www.espn.com/nfl/player/_/id/4240787/austin-allen
+2022,106207,Jaivon Heiligh,WR,WR,Coastal Carolina,72.5,202.0,292,34,40.0,https://www.espn.com/nfl/player/_/id/4361029/jaivon-heiligh
+2022,106096,Kyler McMichael,CB,CB,North Carolina,72.125,202.0,293,38,39.0,https://www.espn.com/nfl/player/_/id/4360313/kyler-mcmichael
+2022,105611,Tre Sterling,S,S,Oklahoma State,71.625,205.0,294,24,39.0,https://www.espn.com/nfl/player/_/id/4241412/tre-sterling
+2022,105958,Josh Ross,ILB,LB,Michigan,72.375,227.0,295,24,39.0,https://www.espn.com/nfl/player/_/id/4258198/josh-ross
+2022,105706,Michael Maietti,C,OL,Missouri,0.0,0.0,296,11,39.0,https://www.espn.com/college-football/player/_/id/4038725/michael-maietti
+2022,105745,Mike Miranda,OG,OL,Penn State,0.0,0.0,297,24,39.0,https://www.espn.com/college-football/player/_/id/4240381/mike-miranda
+2022,106112,Andrew Rupcich,OT,OL,Culver Stockton,78.0,318.0,298,25,39.0,https://www.espn.com/nfl/player/_/id/4916597/andrew-rupcich
+2022,105996,Isaih Pacheco,RB,RB,Rutgers,70.375,216.0,299,27,39.0,https://www.espn.com/nfl/player/_/id/4361529/isaih-pacheco
+2022,105972,Tay Martin,WR,WR,Oklahoma State,0.0,0.0,300,35,39.0,https://www.espn.com/nfl/player/_/id/4245144/tay-martin
+2022,106100,Chris Steele,CB,CB,USC,72.375,187.0,301,39,38.0,https://www.espn.com/nfl/player/_/id/4426377/chris-steele
+2022,106099,Chance Campbell,ILB,LB,Ole Miss,74.375,232.0,303,25,38.0,https://www.espn.com/nfl/player/_/id/4372051/chance-campbell
+2022,106209,Shermari Jones,RB,RB,Coastal Carolina,72.0,213.0,304,28,38.0,https://www.espn.com/nfl/player/_/id/4685939/shermari-jones
+2022,105911,John FitzPatrick,TE,TE,Georgia,79.125,262.0,305,19,38.0,https://www.espn.com/nfl/player/_/id/4379401/john-fitzpatrick
+2022,106235,Liam Shanahan,C,OL,LSU,76.625,305.0,306,12,38.0,https://www.espn.com/nfl/player/_/id/4031104/liam-shanahan
+2022,106081,Luke Tenuta,OT,OL,Virginia Tech,80.0,319.0,307,26,38.0,https://www.espn.com/nfl/player/_/id/4361979/luke-tenuta
+2022,106106,Ja'Quan McMillian,CB,CB,East Carolina,69.75,181.0,308,40,37.0,https://www.espn.com/nfl/player/_/id/4567462/jaquan-mcmillian
+2022,105902,Trenton Thompson,S,S,San Diego State,0.0,0.0,309,26,37.0,https://www.espn.com/nfl/player/_/id/4036817/trenton-thompson
+2022,106105,Isaiah Graham-Mobley,ILB,LB,Boston College,73.0,230.0,310,26,37.0,https://www.espn.com/nfl/player/_/id/4044134/isaiah-graham-mobley
+2022,106102,Ben Griffiths,P,K/P,USC,78.5,240.0,311,4,37.0,https://www.espn.com/college-football/player/_/id/4427339/ben-griffiths
+2022,105988,Max Borghi,RB,RB,Washington State,69.375,210.0,312,29,37.0,https://www.espn.com/nfl/player/_/id/4361142/max-borghi
+2022,105727,Teagan Quitoriano,TE,TE,Oregon State,77.75,256.0,313,20,37.0,https://www.espn.com/nfl/player/_/id/4374045/teagan-quitoriano
+2022,106036,Dontario Drummond,WR,WR,Ole Miss,72.875,215.0,314,36,37.0,https://www.espn.com/nfl/player/_/id/4567240/dontario-drummond
+2022,106111,Montaric Brown,CB,CB,Arkansas,72.375,196.0,315,41,36.0,https://www.espn.com/nfl/player/_/id/4242149/montaric-brown
+2022,106109,Noah Elliss,DT,DL,Idaho,76.25,346.0,317,20,36.0,https://www.espn.com/nfl/player/_/id/4571771/noah-elliss
+2022,105658,James Skalski,ILB,LB,Clemson,0.0,0.0,318,27,36.0,https://www.espn.com/nfl/player/_/id/4035472/james-skalski
+2022,106110,Blaise Andries,OG,OL,Minnesota,78.25,308.0,319,25,36.0,https://www.espn.com/nfl/player/_/id/4240733/blaise-andries
+2022,106108,Gabe Brkic,PK,K/P,Oklahoma,74.125,197.0,320,3,36.0,https://www.espn.com/nfl/player/_/id/4360260/gabe-brkic
+2022,105681,Kennedy Brooks,RB,RB,Oklahoma,70.625,209.0,321,30,36.0,https://www.espn.com/nfl/player/_/id/4241371/kennedy-brooks
+2022,106134,Chase Allen,TE,TE,Iowa State,78.0,251.0,322,21,36.0,https://www.espn.com/nfl/player/_/id/4035526/chase-allen
+2022,106083,Ty Fryfogle,WR,WR,Indiana,73.125,204.0,323,37,36.0,https://www.espn.com/nfl/player/_/id/4258238/ty-fryfogle
+2022,106114,Damarcus Fields,CB,CB,Texas Tech,71.625,193.0,324,42,35.0,https://www.espn.com/nfl/player/_/id/4043137/damarcus-fields
+2022,105624,Kolby Harvell-Peel,S,S,Oklahoma State,71.625,213.0,325,28,35.0,https://www.espn.com/nfl/player/_/id/4361838/kolby-harvell-peel
+2022,106236,Devin Harper,ILB,LB,Oklahoma State,0.0,0.0,326,28,35.0,https://www.espn.com/nfl/player/_/id/4038436/devin-harper
+2022,105756,Marcus McKethan,OG,OL,North Carolina,78.5,340.0,327,26,35.0,https://www.espn.com/nfl/player/_/id/4240673/marcus-mckethan
+2022,106237,Curtis Brooks,DT,DL,Cincinnati,0.0,0.0,328,21,35.0,https://www.espn.com/nfl/player/_/id/4037474/curtis-brooks
+2022,106071,Devon Williams,WR,WR,Oregon,77.0,210.0,329,38,35.0,https://www.espn.com/nfl/player/_/id/4374298/devon-williams
+2022,106115,Jonathan Ford,DT,DL,Miami,77.125,333.0,330,22,34.0,https://www.espn.com/nfl/player/_/id/4259762/jonathan-ford
+2022,106117,Jake Hansen,ILB,LB,Illinois,72.875,238.0,331,29,34.0,https://www.espn.com/nfl/player/_/id/4033812/jake-hansen
+2022,106238,Josh Rivas,OG,OL,Kansas State,77.625,330.0,332,27,34.0,https://www.espn.com/nfl/player/_/id/4241357/josh-rivas
+2022,106151,EJ Perry,QB,QB,Brown,73.625,211.0,333,11,34.0,https://www.espn.com/nfl/player/_/id/4239936/ej-perry
+2022,106239,Trestan Ebner,RB,RB,Baylor,70.75,206.0,334,31,34.0,https://www.espn.com/nfl/player/_/id/4259169/trestan-ebner
+2022,106240,Dareke Young,WR,WR,Lenoir Rhyne,0.0,0.0,335,39,34.0,https://www.espn.com/nfl/player/_/id/4401805/dareke-young
+2022,105444,Sam Webb,CB,CB,Missouri Western,72.5,202.0,336,43,33.0,https://www.espn.com/nfl/player/_/id/4700660/sam-webb
+2022,106121,Bubba Bolden,S,S,Miami,74.125,209.0,337,29,33.0,https://www.espn.com/nfl/player/_/id/4259631/bubba-bolden
+2022,106119,Nate Landman,ILB,LB,Colorado,74.5,238.0,338,30,33.0,https://www.espn.com/nfl/player/_/id/4243181/nate-landman
+2022,106152,Chase Garbers,QB,QB,California,73.875,215.0,339,12,33.0,https://www.espn.com/nfl/player/_/id/4242408/chase-garbers
+2022,106206,TJ Pledger,RB,RB,Utah,68.25,192.0,340,32,33.0,https://www.espn.com/nfl/player/_/id/4360275/tj-pledger
+2022,106095,Curtis Hodges,TE,TE,Arizona State,79.75,257.0,341,22,33.0,https://www.espn.com/nfl/player/_/id/4242896/curtis-hodges
+2022,106101,Tyler Snead,WR,WR,East Carolina,66.75,172.0,342,40,33.0,https://www.espn.com/nfl/player/_/id/4382578/tyler-snead
+2022,106241,Damion Daniels,DT,DL,Nebraska,73.75,302.0,343,23,33.0,https://www.espn.com/nfl/player/_/id/4240794/damion-daniels
+2022,106126,Jordan Jackson,DT,DL,Air Force,76.5,294.0,344,25,32.0,https://www.espn.com/nfl/player/_/id/4261090/jordan-jackson
+2022,106129,Juanyeh Thomas,S,S,Georgia Tech,72.75,212.0,345,30,32.0,https://www.espn.com/nfl/player/_/id/4360590/juanyeh-thomas
+2022,105657,Kobie Whiteside,DT,DL,Missouri,0.0,0.0,346,24,32.0,https://www.espn.com/college-football/player/_/id/4241216/kobie-whiteside
+2022,105755,Jalen McKenzie,OT,OL,USC,76.75,310.0,347,27,32.0,https://www.espn.com/nfl/player/_/id/4259644/jalen-mckenzie
+2022,106210,Aqeel Glass,QB,QB,Alabama A&M,0.0,0.0,348,13,32.0,https://www.espn.com/college-football/player/_/id/4250212/aqeel-glass
+2022,105701,Jerrion Ealy,RB,RB,Ole Miss,68.125,189.0,349,33,32.0,https://www.espn.com/nfl/player/_/id/4426330/jerrion-ealy
+2022,106031,Slade Bolden,WR,WR,Alabama,70.625,193.0,350,41,32.0,https://www.espn.com/nfl/player/_/id/4360115/slade-bolden
+2022,106154,Matt Hankins,CB,CB,Iowa,0.0,0.0,351,44,31.0,https://www.espn.com/nfl/player/_/id/4240574/matt-hankins
+2022,106211,Isaiah Pola-Mao,S,S,USC,75.5,212.0,352,31,31.0,https://www.espn.com/nfl/player/_/id/4259632/isaiah-pola-mao
+2022,105742,Trevon Mason,DT,DL,Arizona,0.0,0.0,353,25,31.0,https://www.espn.com/nfl/player/_/id/4569149/trevon-mason
+2022,105752,Jeremiah Hall,FB,RB,Oklahoma,73.5,239.0,354,2,31.0,https://www.espn.com/nfl/player/_/id/4241380/jeremiah-hall
+2022,106136,Baylon Spector,ILB,LB,Clemson,73.125,233.0,355,31,31.0,https://www.espn.com/nfl/player/_/id/4239997/baylon-spector
+2022,106132,Cal Adomitis,LS,K/P,Pittsburgh,73.625,235.0,356,1,31.0,https://www.espn.com/nfl/player/_/id/4240719/cal-adomitis
+2022,105960,Brock Hoffman,C,OL,Virginia Tech,75.5,302.0,357,13,31.0,https://www.espn.com/nfl/player/_/id/4241087/brock-hoffman
+2022,106006,DeJaun Cooper,OLB,EDGE,South Dakota,0.0,0.0,358,16,31.0,https://www.espn.com/college-football/player/_/id/4251351/dejaun-cooper
+2022,106242,Jason Poe,OG,OL,Mercer,0.0,0.0,359,28,31.0,https://www.espn.com/nfl/player/_/id/4877329/jason-poe
+2022,106044,Andrew Mevis,PK,K/P,Iowa State,0.0,0.0,360,4,31.0,
+2022,105721,Brock Purdy,QB,QB,Iowa State,72.625,212.0,361,14,31.0,https://www.espn.com/nfl/player/_/id/4361741/brock-purdy
+2022,106208,Ronnie Rivers,RB,RB,Fresno State,67.5,195.0,362,34,31.0,https://www.espn.com/nfl/player/_/id/4243003/ronnie-rivers
+2022,105992,Britain Covey,WR,WR,Utah,68.0,169.0,363,42,31.0,https://www.espn.com/nfl/player/_/id/3926231/britain-covey
+2022,105954,Tanner Conner,WR,WR,Idaho State,0.0,0.0,364,43,31.0,https://www.espn.com/nfl/player/_/id/4047422/tanner-conner
+2022,106243,Ryan Van Demark,OT,OL,UConn,0.0,0.0,365,29,31.0,https://www.espn.com/nfl/player/_/id/4239140/ryan-van-demark
+2022,105945,Gregory Junior,CB,CB,Ouachita Baptist,0.0,0.0,366,45,30.0,https://www.espn.com/nfl/player/_/id/4400960/gregory-junior
+2022,106273,AJ Arcuri,OT,OL,Michigan State,79.0,320.0,,,,https://www.espn.com/nfl/player/_/id/4046707/aj-arcuri
+2022,106265,Andre Anthony,DE,DL,LSU,76.0,251.0,,,,https://www.espn.com/nfl/player/_/id/4035453/andre-anthony
+2022,106248,Andrew Ogletree,TE,TE,Youngstown State,79.0,250.0,,,,https://www.espn.com/nfl/player/_/id/4722908/andrew-ogletree
+2022,106266,Brittain Brown,RB,RB,UCLA,73.0,205.0,,,,https://www.espn.com/nfl/player/_/id/4036032/brittain-brown
+2022,106254,Cameron Goode,OLB,EDGE,California,76.0,240.0,,,,https://www.espn.com/nfl/player/_/id/4035857/cameron-goode
+2022,106262,Chris Oladokun,QB,QB,South Dakota State,74.0,195.0,,,,https://www.espn.com/nfl/player/_/id/4044111/chris-oladokun
+2022,106261,Christian Holmes,CB,CB,Oklahoma State,73.0,205.0,,,,https://www.espn.com/nfl/player/_/id/4035105/christian-holmes
+2022,106263,Christian Matthew,CB,CB,Valdosta State,76.0,200.0,,,,https://www.espn.com/nfl/player/_/id/4911023/christian-matthew
+2022,106264,Christian Matthew,CB,CB,Valdosta State,76.0,200.0,,,,https://www.espn.com/nfl/player/_/id/4911023/christian-matthew
+2022,106258,Daniel Hardy,OLB,EDGE,Montana State,75.0,223.0,,,,https://www.espn.com/nfl/player/_/id/4365629/daniel-hardy
+2022,106259,Deane Leonard,CB,CB,Ole Miss,72.0,195.0,,,,https://www.espn.com/nfl/player/_/id/4690171/deane-leonard
+2022,106268,Elijah Hicks,S,S,California,71.0,200.0,,,,https://www.espn.com/nfl/player/_/id/4242402/elijah-hicks
+2022,106257,Faion Hicks,CB,CB,Wisconsin,70.0,192.0,,,,https://www.espn.com/nfl/player/_/id/4242333/faion-hicks
+2022,106252,Ja'Sir Taylor,CB,CB,Wake Forest,70.0,185.0,,,,https://www.espn.com/nfl/player/_/id/4240434/jasir-taylor
+2022,106253,Ko Kieft,TE,TE,Minnesota,77.0,265.0,,,,https://www.espn.com/nfl/player/_/id/4034779/ko-kieft
+2022,106255,Mark Robinson,OLB,EDGE,Ole Miss,71.0,235.0,,,,https://www.espn.com/nfl/player/_/id/4249342/mark-robinson
+2022,106250,Michael Woods II,WR,WR,Oklahoma,73.0,198.0,,,,https://www.espn.com/nfl/player/_/id/4360174/michael-woods-ii
+2022,106246,Montrell Washington,WR,WR,Samford,70.0,170.0,,,,https://www.espn.com/nfl/player/_/id/4248822/montrell-washington
+2022,106271,Nazeeh Johnson,S,S,Marshall,74.0,189.0,,,,https://www.espn.com/nfl/player/_/id/4043625/nazeeh-johnson
+2022,106256,Nick Muse,TE,TE,South Carolina,77.0,249.0,,,,https://www.espn.com/nfl/player/_/id/4249624/nick-muse
+2022,106260,Rodney Thomas II,S,S,Yale,74.0,200.0,,,,https://www.espn.com/college-football/player/_/id/4394516/rodney-thomas-ii
+2022,106267,Russ Yeast,S,S,Kansas State,70.0,195.0,,,,https://www.espn.com/nfl/player/_/id/4240071/russ-yeast
+2022,106249,Sam Roberts,DT,DL,Northwest Missouri State,77.0,292.0,,,,https://www.espn.com/nfl/player/_/id/4077786/sam-roberts
+2022,106270,Samori Toure,WR,WR,Nebraska,75.0,190.0,,,,https://www.espn.com/nfl/player/_/id/4027873/samori-toure
+2022,106247,Samuel Womack,CB,CB,Toledo,70.0,187.0,,,,https://www.espn.com/nfl/player/_/id/4280416/samuel-womack
+2022,106251,Theo Jackson,S,S,Tennessee,74.0,203.0,,,,https://www.espn.com/nfl/player/_/id/4242436/theo-jackson
+2022,106269,Trenton Gill,P,K/P,NC State,76.0,219.0,,,,https://www.espn.com/nfl/player/_/id/4240128/trenton-gill
+2022,106272,Zander Horvath,FB,RB,Purdue,75.0,230.0,,,,https://www.espn.com/nfl/player/_/id/4260406/zander-horvath
