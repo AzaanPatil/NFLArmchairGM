@@ -26,6 +26,24 @@ window.
   prospects (all ranked) and took 5s; the 2026 board has 689 prospects
   (400 ranked, enough for all 257 picks of a backtest) and took 9s. Every
   ESPN position code maps to a real position group.
+- ✅ **12.2 done (2026-12-06).** `Draft_IQ/systems/draft_order.py` +
+  `DraftOrderSlot` + `manage.py compute_draft_order`, plus a new helper in
+  `Core.franchise.current_team_code()` that converts every team-code
+  style (nflverse, ESPN, PFR, OTC nicknames) to one.
+  - **Backtest on the 2026 draft:** the projected round 1 order was
+    **32/32 exact**. Traded-pick tracking is reliable in rounds 1–2:
+    every pick it marked as traded really was. Rounds 3–7 are rough
+    because compensatory picks get traded too, and nflverse doesn't say
+    whose pick moved. Also, nflverse's trades data has no draft-day
+    trades.
+  - **The "which pick did they trade?" guess:** of the three rules
+    tested (own pick first, most recently acquired, earliest acquired),
+    own pick first was best.
+  - **First live run (2027, through week 13):** projected order with 33
+    traded picks, including all three real 2027 first-rounders already
+    traded (IND→NYJ, DAL→NYJ, GB→DAL).
+  - **Still to do:** scheduled weekly refreshes of the board and order.
+    The Celery Beat schedule exists, so add both tasks in 12.5.
 
 ## Research findings (2026-12-06)
 

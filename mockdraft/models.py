@@ -45,3 +45,47 @@ class Prospect(models.Model):
     def __str__(self) -> str:
         rank = f"#{self.overall_rank}" if self.overall_rank else "unranked"
         return f"{self.year} {rank} {self.name} ({self.position}, {self.college})"
+
+
+class DraftOrderSlot(models.Model):
+    """
+    One pick in one draft year's order (Phase 12.2), DERIVED by
+    Draft_IQ.systems.draft_order via manage.py compute_draft_order.
+
+    source=espn: ESPN's published order, which includes compensatory
+    picks and every trade.
+    source=projected: built from the prior season's standings plus
+    nflverse trade data. Backtested on the 2026 draft: round 1 order
+    32/32 exact; traded-pick tracking reliable in rounds 1-2, rough in
+    rounds 3-7 (compensatory picks get traded too, and nflverse doesn't
+    say whose pick moved).
+
+    Team codes: Core.franchise.CURRENT_TEAM_CODES (nflverse style: KC, LA, LV ...).
+    """
+
+    ESPN = "espn"
+    PROJECTED = "projected"
+    SOURCE_CHOICES = [(ESPN, "ESPN official order"), (PROJECTED, "Projected from standings")]
+
+    year = models.PositiveSmallIntegerField()
+    overall = models.PositiveSmallIntegerField()
+    round = models.PositiveSmallIntegerField()
+    pick_in_round = models.PositiveSmallIntegerField()
+    original_team = models.CharField(max_length=3)
+    current_team = models.CharField(max_length=3)
+    is_traded = models.BooleanField(default=False)
+    is_conditional = models.BooleanField(default=False)
+    note = models.CharField(max_length=255, blank=True)
+    source = models.CharField(max_length=16, choices=SOURCE_CHOICES)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["year", "overall"]
+        constraints = [
+            models.UniqueConstraint(fields=["year", "overall"], name="unique_slot_per_year"),
+        ]
+        indexes = [models.Index(fields=["year", "current_team"])]
+
+    def __str__(self) -> str:
+        via = f" (from {self.original_team})" if self.is_traded else ""
+        return f"{self.year} #{self.overall} R{self.round}.{self.pick_in_round} {self.current_team}{via}"

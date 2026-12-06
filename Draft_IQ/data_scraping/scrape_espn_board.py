@@ -216,6 +216,90 @@ def load_board(year: int) -> pd.DataFrame:
     return download_board(year, force=False)
 
 
+# ---------------------------------------------------------------------------
+# Official draft order (Phase 12.2)
+# ---------------------------------------------------------------------------
+# .../draft/rounds is EMPTY until ESPN publishes the order (it was empty
+# for 2027 on 2026-12-06). Once it's published it lists every pick,
+# compensatory picks included (the 2026 draft had 257), with the owning
+# team as an ESPN team id and traded picks marked like tradeNote="From CLE".
+
+_ROUNDS_URL = _API + "/sports/football/leagues/nfl/seasons/{year}/draft/rounds"
+_TEAMS_URL = "https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"
+_ORDER_CACHE_DIR = Path(__file__).parent.parent / "data" / "raw" / "draft_order"
+
+ORDER_COLUMNS = [
+    "overall", "round", "pick_in_round", "original_team", "current_team",
+    "is_traded", "is_conditional", "note",
+]
+
+
+def parse_trade_note(note: str) -> str | None:
+    """'From CLE' -> 'CLE' (the original owner, in ESPN's code), else None."""
+    m = re.search(r"\bFrom\s+([A-Z]{2,3})\b", note or "")
+    return m.group(1) if m else None
+
+
+def parse_order(rounds_json: dict, team_codes: dict[str, str]) -> pd.DataFrame:
+    """ESPN /draft/rounds payload -> one row per pick, in Core.franchise current codes."""
+    from Core.franchise import current_team_code
+
+    rows = []
+    for rnd in rounds_json.get("items", []):
+        for p in rnd.get("picks", []):
+            team_id = re.search(r"/teams/(\d+)", (p.get("team") or {}).get("$ref", ""))
+            current = team_codes[team_id.group(1)] if team_id else None
+            if current is None:
+                raise ValueError(f"ESPN pick {p.get('overall')} has no team")
+            original_espn = parse_trade_note(p.get("tradeNote", ""))
+            original = current_team_code(original_espn) if original_espn else current
+            rows.append({
+                "overall": int(p["overall"]),
+                "round": int(p["round"]),
+                "pick_in_round": int(p["pick"]),
+                "original_team": original,
+                "current_team": current,
+                "is_traded": bool(p.get("traded")) or original != current,
+                "is_conditional": False,
+                "note": p.get("tradeNote", "") or "",
+            })
+    return pd.DataFrame(rows, columns=ORDER_COLUMNS).sort_values("overall").reset_index(drop=True)
+
+
+def espn_team_codes(session=None) -> dict[str, str]:
+    """ESPN team id -> Core.franchise current code ('28' -> 'WAS', '14' -> 'LA')."""
+    from Core.franchise import current_team_code
+
+    session = session or _session()
+    data = _get_json(session, _TEAMS_URL)
+    teams = [t["team"] for t in data["sports"][0]["leagues"][0]["teams"]]
+    return {str(t["id"]): current_team_code(t["abbreviation"]) for t in teams}
+
+
+def fetch_espn_order(year: int, session=None) -> pd.DataFrame:
+    """ESPN's official order for `year`, or an empty frame if it isn't published yet."""
+    session = session or _session()
+    rounds_json = _get_json(session, _ROUNDS_URL.format(year=year))
+    if not rounds_json.get("items"):
+        return pd.DataFrame(columns=ORDER_COLUMNS)
+    return parse_order(rounds_json, espn_team_codes(session))
+
+
+def load_espn_order(year: int, force: bool = False) -> pd.DataFrame:
+    """Cached for 7 days. An unpublished (empty) order is never cached, so it's re-checked each run."""
+    path = _ORDER_CACHE_DIR / f"{year}_espn.csv"
+    if not force and path.exists() and \
+            datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(days=_CACHE_MAX_AGE_DAYS):
+        return pd.read_csv(path, keep_default_na=False, dtype={"note": str})
+
+    order = fetch_espn_order(year)
+    if not order.empty:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        order.to_csv(path, index=False)
+    print(f"[espn-order] {year}: " + (f"{len(order)} picks published." if len(order) else "not published yet."))
+    return order
+
+
 def upcoming_draft_year(today: datetime | None = None) -> int:
     """The next NFL Draft's year: drafts run in late April, so May onward looks ahead a year."""
     today = today or datetime.now()

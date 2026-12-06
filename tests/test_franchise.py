@@ -84,3 +84,33 @@ def test_abbr_from_nickname_returns_a_real_abbreviation_not_a_franchise_id():
 
     assert abbr_from_nickname("Bengals") == "CIN"
     assert abbr_from_nickname("GB/NYJ") is None
+
+
+# --- Phase 12: current team codes ---------------------------------------------
+
+import pytest
+
+from Core.franchise import CURRENT_TEAM_CODES, current_team_code, current_team_info
+
+
+@pytest.mark.parametrize("raw, code", [
+    ("KAN", "KC"), ("KC", "KC"), ("STL", "LA"), ("LAR", "LA"), ("RAM", "LA"),
+    ("OAK", "LV"), ("LVR", "LV"), ("SDG", "LAC"), ("HTX", "HOU"),
+    ("WSH", "WAS"), ("GNB", "GB"), ("TAM", "TB"),
+    ("Chiefs", "KC"), ("Commanders", "WAS"), ("49ers", "SF"),
+])
+def test_current_team_code_accepts_every_convention(raw, code):
+    assert current_team_code(raw) == code
+
+
+def test_current_team_code_rejects_unknown_teams():
+    with pytest.raises(KeyError):
+        current_team_code("XYZ")
+
+
+def test_current_codes_cover_eight_four_team_divisions():
+    from collections import Counter
+    divisions = Counter((current_team_info(c).conference, current_team_info(c).division)
+                        for c in CURRENT_TEAM_CODES)
+    assert len(CURRENT_TEAM_CODES) == 32 and len(divisions) == 8
+    assert set(divisions.values()) == {4}

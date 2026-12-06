@@ -1,6 +1,14 @@
 from django.contrib import admin
 
-from mockdraft.models import Prospect
+from mockdraft.models import DraftOrderSlot, Prospect
+
+
+@admin.register(DraftOrderSlot)
+class DraftOrderSlotAdmin(admin.ModelAdmin):
+    list_display = ["year", "overall", "round", "pick_in_round", "current_team", "original_team",
+                    "is_traded", "source", "note"]
+    list_filter = ["year", "source", "round", "is_traded"]
+    search_fields = ["current_team", "original_team"]
 
 
 @admin.register(Prospect)

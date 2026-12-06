@@ -34,7 +34,7 @@ _ALIASES: dict[str, str] = {
     "SDG": "CHARGERS", "LAC": "CHARGERS", "SD": "CHARGERS",
     "STL": "RAMS", "RAM": "RAMS", "LAR": "RAMS", "LA": "RAMS",
     "HTX": "TEXANS", "HOU": "TEXANS",
-    "WAS": "WASHINGTON",
+    "WAS": "WASHINGTON", "WSH": "WASHINGTON",   # WSH = ESPN's code (Phase 12)
     # nflverse-convention codes for non-relocated teams: map straight to
     # the existing PFR_TEAM_MAP code (already its own canonical id via
     # the base comprehension below) rather than inventing a new string —
@@ -99,3 +99,44 @@ def canonical_franchise_id_from_nickname(nickname: str) -> Optional[str]:
     """'Bengals' -> 'CIN' -> canonical id spanning relocations, or None if unrecognized."""
     abbr = abbr_from_nickname(nickname)
     return canonical_franchise_id(abbr) if abbr else None
+
+
+# ---------------------------------------------------------------------------
+# Phase 12: one storage convention for the 32 CURRENT franchises
+# ---------------------------------------------------------------------------
+# The mock draft joins nflverse games/trades (KC, LA, LV ...), ESPN
+# (KC, LAR, WSH ...), OTC nicknames ("Chiefs") and PFR codes (KAN, LAR ...).
+# It stores nflverse's codes, since two of the four sources already use
+# them, and converts everything else on the way in.
+
+CURRENT_TEAM_CODES: tuple[str, ...] = (
+    "ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE",
+    "DAL", "DEN", "DET", "GB", "HOU", "IND", "JAX", "KC",
+    "LA", "LAC", "LV", "MIA", "MIN", "NE", "NO", "NYG",
+    "NYJ", "PHI", "PIT", "SEA", "SF", "TB", "TEN", "WAS",
+)
+_CURRENT_BY_FRANCHISE: dict[str, str] = {canonical_franchise_id(c): c for c in CURRENT_TEAM_CODES}
+
+
+def current_team_code(abbr_or_nickname: str) -> str:
+    """
+    Any PFR / nflverse / ESPN abbreviation, or an OTC nickname, -> the
+    franchise's current nflverse code ('KAN' -> 'KC', 'STL' -> 'LA',
+    'WSH' -> 'WAS', 'Chiefs' -> 'KC'). Raises KeyError when it's not
+    recognized, rather than letting an unmatched team silently drop out.
+    """
+    value = abbr_or_nickname.strip()
+    abbr = abbr_from_nickname(value) or value
+    franchise = canonical_franchise_id(abbr)
+    if franchise not in _CURRENT_BY_FRANCHISE:
+        raise KeyError(f"Unrecognized team: {abbr_or_nickname!r}")
+    return _CURRENT_BY_FRANCHISE[franchise]
+
+
+def current_team_info(code: str):
+    """Conference/division/name for a current team code, via PFR_TEAM_MAP."""
+    franchise = canonical_franchise_id(current_team_code(code))
+    for abbr, team in PFR_TEAM_MAP.items():
+        if canonical_franchise_id(abbr) == franchise:
+            return team
+    raise KeyError(f"No PFR_TEAM_MAP entry for {code!r}")

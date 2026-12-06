@@ -176,6 +176,27 @@ def test_cache_round_trip_keeps_ids_as_strings_and_ranks_nullable(tmp_path, monk
     assert loaded["college"].tolist() == ["Georgia", "Georgia"]
 
 
+# --- official draft order (Phase 12.2) --------------------------------------
+
+@pytest.mark.parametrize("note, team", [
+    ("From CLE", "CLE"), ("From KC through HOU", "KC"), ("", None), ("Compensatory", None),
+])
+def test_parse_trade_note(note, team):
+    assert eb.parse_trade_note(note) == team
+
+
+def test_parse_order_converts_espn_codes_and_marks_traded_picks():
+    team_ref = lambda tid: {"$ref": f"{_API}/sports/football/leagues/nfl/seasons/2026/teams/{tid}?lang=en"}
+    rounds = {"items": [{"number": 1, "picks": [
+        {"pick": 2, "overall": 2, "round": 1, "traded": True, "tradeNote": "From WSH", "team": team_ref("14")},
+        {"pick": 1, "overall": 1, "round": 1, "traded": False, "tradeNote": "", "team": team_ref("12")},
+    ]}]}
+    order = eb.parse_order(rounds, {"14": "LA", "12": "KC"})
+    assert order["overall"].tolist() == [1, 2]
+    assert order.iloc[0][["current_team", "original_team", "is_traded"]].tolist() == ["KC", "KC", False]
+    assert order.iloc[1][["current_team", "original_team", "is_traded"]].tolist() == ["LA", "WAS", True]
+
+
 # --- upcoming_draft_year ----------------------------------------------------
 
 @pytest.mark.parametrize("today, year", [
