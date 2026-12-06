@@ -33,4 +33,5 @@ urlpatterns = [
     path('api/forum/', include('forum.urls')),
     path('api/gm/', include('gm.urls')),
     path('api/coach/', include('coach.urls')),
+    path('api/mockdraft/', include('mockdraft.urls')),
 ]

@@ -281,4 +281,15 @@ CELERY_BEAT_SCHEDULE = {
         "task": "content.refresh_player_model",
         "schedule": 60 * 60 * 24 * 7,
     },
+    # Phase 12 mock draft: ESPN's board grows weekly through draft season,
+    # standings change the projected order weekly, and needs follow roster
+    # moves. Weekly matches the board cache's own 7-day freshness window.
+    "refresh-draft-data": {
+        "task": "mockdraft.refresh_draft_data",
+        "schedule": 60 * 60 * 24 * 7,
+    },
+    "cleanup-guest-mock-drafts": {
+        "task": "mockdraft.cleanup_guest_drafts",
+        "schedule": 60 * 60 * 24,
+    },
 }

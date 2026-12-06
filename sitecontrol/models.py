@@ -38,6 +38,7 @@ class AdminActionLog(models.Model):
         ("ban_user", "Ban user"),
         ("unban_user", "Unban user"),
         ("announcement", "Post announcement"),
+        ("mockdraft_year", "Change mock draft year visibility"),   # Phase 12.5 beta switch
     ]
 
     admin_user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")

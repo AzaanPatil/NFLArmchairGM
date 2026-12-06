@@ -98,6 +98,54 @@ window.
   - **Small refactor:** `time_capsule.accuracy_stats()` split out so the
     simulator scores itself the same way the Time Capsule scores expert
     mocks.
+- ✅ **12.5 done (2026-12-06).** `mockdraft` API under `/api/mockdraft/`
+  (all rules live in `mockdraft/services.py`):
+  - **Beta switch:** `MockDraftYear`, set with `PATCH years/<year>/` or
+    Django admin. Admin-only, and every flip is written to
+    `AdminActionLog`. 2027 is beta, so Guests get a 403 everywhere,
+    share links included.
+  - **Ownership:** Guests own drafts through their browser session (the
+    draft ids are stored in session data). Django keeps that data on
+    login, so a Guest's drafts move to their account when they sign in.
+    Someone else's draft returns a 404. There's a cap of 25 unfinished
+    drafts per owner, and Guest drafts untouched for 14 days are deleted
+    (`cleanup_mock_drafts`).
+  - **Reproducibility:** each draft freezes its board, order and needs at
+    creation, so weekly refreshes can't break a draft in progress. State
+    is seed + events, replayed per request: about 30ms on real 2027 data.
+  - **Endpoints:**
+
+    | Endpoint | What it does |
+    |---|---|
+    | `years/` | playable years (both a board and an order) |
+    | `board/` | the prospect board |
+    | `order/` | the draft order |
+    | `needs/` | team needs |
+    | `drafts/` | list your drafts, or start one |
+    | `drafts/<id>/` | current state, or delete |
+    | `drafts/<id>/board/` | the board frozen into this draft |
+    | `drafts/<id>/pick/` | make your pick |
+    | `drafts/<id>/advance/` | let the AI pick (`auto_pick`, `to_end`) |
+    | `drafts/<id>/trade/` | propose a trade |
+    | `drafts/<id>/grade/` | grades |
+    | `shared/<id>/` | read-only share link for finished drafts |
+
+    Board responses carry ESPN credit.
+  - **Scheduled jobs:** Celery Beat runs `mockdraft.refresh_draft_data`
+    weekly (board + order + needs) and `cleanup_guest_drafts` daily.
+    Both task bodies were verified by calling them directly (the full
+    refresh took 21s); Beat dispatch itself is still unverified (no
+    broker).
+  - **Live check** on real 2027 data, inside a rolled-back transaction:
+    the Guest is blocked; the admin drafts as CAR at #19 (top need TE),
+    takes Jamari Johnson, and gets "Fair, fills a top need", a B overall.
+  - **Decision: forum publishing is deferred.** `forum.BuildPost`
+    requires a roster build and one team, so mock drafts need a forum
+    schema change. The share link covers sharing for now. Follow-up:
+    generalize BuildPost with a post kind.
+  - **Idea:** "Redo the 2026 draft" works as soon as someone runs
+    `compute_draft_order --year 2026` (ESPN's real order). Admin-only
+    until the year is made public.
 
 ## Research findings (2026-12-06)
 
