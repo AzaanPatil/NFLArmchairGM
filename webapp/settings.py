@@ -75,6 +75,7 @@ INSTALLED_APPS = [
     'sitecontrol',
     'gm',
     'coach',
+    'mockdraft',
 ]
 
 MIDDLEWARE = [

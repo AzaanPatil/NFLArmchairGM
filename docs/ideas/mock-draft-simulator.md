@@ -15,6 +15,17 @@ window.
   ESPN card. (Decided 2026-12-06.)
 - **Plan lives in this file** (in the repo) rather than only in a chat
   session, so it can't be lost the way the Phase 11 plan was.
+- **Anyone can play, Guests included** (no login needed to draft). The
+  **2027 draft stays in beta until the playoffs/offseason**, when more
+  draft information comes in. Implemented as an admin-controlled
+  public/beta switch (12.5), so launching takes no code change.
+  (Decided 2026-12-06.)
+
+## Progress
+- ✅ **12.1 done (2026-12-06).** Live imports: the 2027 board has 50
+  prospects (all ranked) and took 5s; the 2026 board has 689 prospects
+  (400 ranked, enough for all 257 picks of a backtest) and took 9s. Every
+  ESPN position code maps to a real position group.
 
 ## Research findings (2026-12-06)
 
@@ -142,10 +153,11 @@ window.
 - **Rounds:** the number of rounds offered is capped by board size
   (`len(board) // 32`). That's 1 round today; more become available as
   ESPN's board grows.
-- **Access:** an **admin-only beta to start** (standing project rule for
-  new features), with a planned switch to Guest access before draft
-  season. Guests could play with anonymous session ownership; signing in
-  would be needed only to save or publish.
+- **Access:** built for **Guests**: anonymous drafts are owned through
+  the browser session; signing in is needed only to save or publish. A
+  per-draft-year **beta switch** (admin-controlled, e.g. in
+  `sitecontrol`) limits a year to admins until the user flips it public.
+  2027 stays in beta until the playoffs/offseason.
 
 ### 12.6 — Frontend `MockDraft.jsx`
 - **Setup:** pick team(s), rounds and chaos level.

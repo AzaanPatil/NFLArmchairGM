@@ -1,0 +1,62 @@
+from unittest.mock import patch
+
+import pandas as pd
+from django.core.management import call_command
+from django.test import TestCase
+
+from Draft_IQ.data_scraping.scrape_espn_board import BOARD_COLUMNS
+from mockdraft.models import Prospect
+
+
+def _board(year, rows):
+    df = pd.DataFrame(rows, columns=BOARD_COLUMNS)
+    df["year"] = year
+    df["overall_rank"] = df["overall_rank"].astype("Int64")
+    df["position_rank"] = df["position_rank"].astype("Int64")
+    return df
+
+
+_ROW = dict(espn_id="1", name="First Guy", position="QB", position_group="QB", college="Texas",
+            height_in=75.0, weight_lb=220.0, overall_rank=1, position_rank=1, grade=94.0,
+            espn_url="https://www.espn.com/college-football/player/_/id/1/x")
+
+
+class ImportProspectsTests(TestCase):
+    """
+    The command is tested against a stubbed board so the suite doesn't
+    depend on ESPN being up. The live end-to-end run is done by hand
+    (see the Phase 12.1 commit message).
+    """
+
+    def _run(self, year, rows):
+        with patch("mockdraft.management.commands.import_prospects.download_board",
+                   return_value=_board(year, rows)):
+            call_command("import_prospects", year=year)
+
+    def test_imports_board_with_nullable_ranks(self):
+        self._run(2027, [
+            _ROW,
+            {**_ROW, "espn_id": "2", "name": "Unranked Guy", "position": "PK", "position_group": "K/P",
+             "overall_rank": pd.NA, "position_rank": pd.NA, "grade": float("nan"), "college": ""},
+        ])
+        self.assertEqual(Prospect.objects.filter(year=2027).count(), 2)
+        unranked = Prospect.objects.get(espn_id="2")
+        self.assertIsNone(unranked.overall_rank)
+        self.assertIsNone(unranked.grade)
+        self.assertEqual(unranked.position_group, "K/P")
+
+    def test_ordering_puts_unranked_prospects_last(self):
+        self._run(2027, [
+            {**_ROW, "espn_id": "9", "name": "Aaron Unranked", "overall_rank": pd.NA},
+            {**_ROW, "espn_id": "2", "name": "Zed Second", "overall_rank": 2},
+            _ROW,
+        ])
+        names = list(Prospect.objects.filter(year=2027).values_list("name", flat=True))
+        self.assertEqual(names, ["First Guy", "Zed Second", "Aaron Unranked"])
+
+    def test_reimport_replaces_only_that_year(self):
+        self._run(2026, [_ROW])
+        self._run(2027, [_ROW, {**_ROW, "espn_id": "2", "name": "Second", "overall_rank": 2}])
+        self._run(2027, [_ROW])   # board changed between weekly refreshes
+        self.assertEqual(Prospect.objects.filter(year=2027).count(), 1)
+        self.assertEqual(Prospect.objects.filter(year=2026).count(), 1)

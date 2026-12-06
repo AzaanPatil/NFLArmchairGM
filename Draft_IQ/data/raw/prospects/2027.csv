@@ -1,0 +1,51 @@
+year,espn_id,name,position,position_group,college,height_in,weight_lb,overall_rank,position_rank,grade,espn_url
+2027,4582818,Jeremiah Smith,WR,WR,Ohio State,76.0,222.0,1,1,,https://www.espn.com/college-football/player/_/id/5079720/jeremiah-smith
+2027,4582819,Leonard Moore,CB,CB,Notre Dame,74.0,197.0,2,1,,https://www.espn.com/college-football/player/_/id/5079629/leonard-moore
+2027,4582822,Dylan Stewart,EDGE,EDGE,South Carolina,77.0,250.0,3,1,,https://www.espn.com/college-football/player/_/id/5079709/dylan-stewart
+2027,4582820,Colin Simmons,EDGE,EDGE,Texas,75.0,246.0,4,2,,https://www.espn.com/college-football/player/_/id/5079689/colin-simmons
+2027,4582828,Drew Mestemaker,QB,QB,Oklahoma State,75.0,215.0,5,1,,https://www.espn.com/college-football/player/_/id/5219834/drew-mestemaker
+2027,4582835,Chris Cole,LB,LB,Georgia,75.0,235.0,6,1,,https://www.espn.com/college-football/player/_/id/5145410/chris-cole
+2027,4582825,Charlie Becker,WR,WR,Indiana,76.0,208.0,7,2,,https://www.espn.com/college-football/player/_/id/5146735/charlie-becker
+2027,4582830,Ashton Hampton,CB,CB,Clemson,74.0,205.0,8,2,,https://www.espn.com/college-football/player/_/id/5127738/ashton-hampton
+2027,4582836,Ellis Robinson IV,CB,CB,Georgia,72.0,180.0,9,3,,https://www.espn.com/college-football/player/_/id/5079698/ellis-robinson-iv
+2027,4582821,Will Echoles,DT,DL,Ole Miss,75.0,315.0,10,1,,https://www.espn.com/college-football/player/_/id/5218778/will-echoles
+2027,4582823,Jordan Seaton,OT,OL,LSU,77.0,307.0,11,1,,https://www.espn.com/college-football/player/_/id/5079682/jordan-seaton
+2027,4582832,Greg Johnson,OG,OL,Minnesota,78.0,325.0,12,1,,https://www.espn.com/college-football/player/_/id/5090565/greg-johnson
+2027,4582839,CJ Carr,QB,QB,Notre Dame,74.0,215.0,13,2,,https://www.espn.com/college-football/player/_/id/5079369/cj-carr
+2027,4582868,Xavier Gilliam,DT,DL,Tennessee,74.0,305.0,14,2,,https://www.espn.com/college-football/player/_/id/5146422/xavier-gilliam
+2027,4582869,Zereoue Williams,OT,OL,Utah,80.0,305.0,15,2,,https://www.espn.com/college-football/player/_/id/4701308/zereoue-williams
+2027,4582871,Austin Simmons,QB,QB,Missouri,76.0,220.0,16,3,,https://www.espn.com/college-football/player/_/id/5141684/austin-simmons
+2027,4582874,Jackson Harris,WR,WR,LSU,74.0,202.0,17,3,,https://www.espn.com/college-football/player/_/id/5114311/jackson-harris
+2027,4582831,Darian Mensah,QB,QB,Miami,75.0,205.0,18,4,,https://www.espn.com/college-football/player/_/id/5121169/darian-mensah
+2027,4582844,Nick Marsh,WR,WR,Indiana,75.0,210.0,19,4,,https://www.espn.com/college-football/player/_/id/5079600/nick-marsh
+2027,4582838,Jamari Johnson,TE,TE,Oregon,77.0,255.0,20,1,,https://www.espn.com/college-football/player/_/id/4922988/jamari-johnson
+2027,4582842,Trevor Lauck,OT,OL,Iowa,77.0,314.0,21,3,,https://www.espn.com/college-football/player/_/id/4920139/trevor-lauck
+2027,4582870,Lance Heard,OT,OL,Kentucky,78.0,325.0,22,4,,https://www.espn.com/college-football/player/_/id/5150410/lance-heard
+2027,4582864,Boubacar Traore,EDGE,EDGE,Notre Dame,77.0,253.0,23,3,,https://www.espn.com/college-football/player/_/id/4871079/boubacar-traore
+2027,4582853,Devan Thompkins,EDGE,EDGE,Alabama,77.0,300.0,24,4,,https://www.espn.com/college-football/player/_/id/4905925/devan-thompkins
+2027,4582875,LaNorris Sellers,QB,QB,South Carolina,75.0,238.0,25,5,,https://www.espn.com/college-football/player/_/id/4875127/lanorris-sellers
+2027,4582840,Trey'Dez Green,TE,TE,LSU,79.0,237.0,26,2,,https://www.espn.com/college-football/player/_/id/5079420/treydez-green
+2027,4582824,Yhonzae Pierre,EDGE,EDGE,Alabama,75.0,251.0,27,5,,https://www.espn.com/college-football/player/_/id/4870970/yhonzae-pierre
+2027,4582827,Jadan Baugh,RB,RB,Florida,73.0,225.0,28,1,,https://www.espn.com/college-football/player/_/id/5079322/jadan-baugh
+2027,4582850,Kelley Jones,CB,CB,Mississippi State,76.0,205.0,29,4,,https://www.espn.com/college-football/player/_/id/5076950/kelley-jones
+2027,4582876,A.J. Holmes Jr.,DT,DL,Texas Tech,75.0,300.0,30,3,,https://www.espn.com/college-football/player/_/id/4702828/aj-holmes-jr
+2027,4582841,KJ Bolden,S,S,Georgia,72.0,195.0,31,1,,https://www.espn.com/college-football/player/_/id/5079334/kj-bolden
+2027,4582855,KJ Duff,WR,WR,Rutgers,78.0,225.0,32,5,,https://www.espn.com/college-football/player/_/id/5084771/kj-duff
+2027,4582829,Cam Coleman,WR,WR,Texas,75.0,204.0,33,6,,https://www.espn.com/college-football/player/_/id/5079376/cam-coleman
+2027,4582860,Jaylen McClain,S,S,Ohio State,72.0,203.0,34,2,,https://www.espn.com/college-football/player/_/id/5079518/jaylen-mcclain
+2027,4582826,Trevor Goosby,OT,OL,Texas,79.0,325.0,35,5,,https://www.espn.com/college-football/player/_/id/4918430/trevor-goosby
+2027,4582847,Kingston Lopa,S,S,California,77.0,210.0,36,3,,https://www.espn.com/college-football/player/_/id/5087950/kingston-lopa
+2027,4582877,Arch Manning,QB,QB,Texas,76.0,222.0,37,6,,https://www.espn.com/college-football/player/_/id/4870906/arch-manning
+2027,4582848,Kade Pieper,C,OL,Iowa,75.0,298.0,38,2,,https://www.espn.com/college-football/player/_/id/5112633/kade-pieper
+2027,4582856,David Stone,DT,DL,Oklahoma,75.0,312.0,39,4,,https://www.espn.com/college-football/player/_/id/5079711/david-stone
+2027,4582837,Dante Moore,QB,QB,Oregon,75.0,220.0,40,7,,https://www.espn.com/college-football/player/_/id/4870921/dante-moore
+2027,4582863,Reed Harris,WR,WR,Arizona State,77.0,220.0,41,7,,https://www.espn.com/college-football/player/_/id/5031157/reed-harris
+2027,4582878,Dylan Riley,RB,RB,Boise State,70.0,192.0,42,2,,https://www.espn.com/college-football/player/_/id/5146712/dylan-riley
+2027,4582866,Anthonie Knapp,OG,OL,Notre Dame,77.0,305.0,43,1,,https://www.espn.com/college-football/player/_/id/5139001/anthonie-knapp
+2027,4582833,Trinidad Chambliss,QB,QB,Ole Miss,72.0,205.0,44,8,,https://www.espn.com/college-football/player/_/id/4911529/trinidad-chambliss
+2027,4582872,Jelani McDonald,S,S,Texas,74.0,201.0,45,4,,https://www.espn.com/college-football/player/_/id/4922989/jelani-mcdonald
+2027,4582851,Ryan Coleman-Williams,WR,WR,Alabama,72.0,184.0,46,8,,https://www.espn.com/college-football/player/_/id/5141711/ryan-coleman-williams
+2027,4582879,Carter Smith,OG,OL,Indiana,77.0,310.0,47,2,,https://www.espn.com/college-football/player/_/id/4819239/carter-smith
+2027,4582873,Luke Reynolds,TE,TE,Virginia Tech,76.0,250.0,48,3,,https://www.espn.com/college-football/player/_/id/5138451/luke-reynolds
+2027,4582865,Kyngstonn Viliamu-Asa,LB,LB,Notre Dame,75.0,234.0,49,2,,https://www.espn.com/college-football/player/_/id/5079748/kyngstonn-viliamu-asa
+2027,4582880,Sammy Omosigho,LB,LB,UCLA,74.0,239.0,50,3,,https://www.espn.com/college-football/player/_/id/4899483/sammy-omosigho
