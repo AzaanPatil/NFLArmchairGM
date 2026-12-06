@@ -1,6 +1,12 @@
 from django.contrib import admin
 
-from mockdraft.models import DraftOrderSlot, Prospect
+from mockdraft.models import DraftOrderSlot, Prospect, TeamNeed
+
+
+@admin.register(TeamNeed)
+class TeamNeedAdmin(admin.ModelAdmin):
+    list_display = ["team", "need_rank", "position_group", "need_score", "league_rank", "starter_value"]
+    list_filter = ["team", "position_group"]
 
 
 @admin.register(DraftOrderSlot)

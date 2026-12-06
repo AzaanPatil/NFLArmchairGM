@@ -7,7 +7,7 @@ from django.test import TestCase
 from Core.franchise import CURRENT_TEAM_CODES
 from Draft_IQ.data_scraping.scrape_espn_board import BOARD_COLUMNS, ORDER_COLUMNS
 from Draft_IQ.systems.draft_order import build_slots
-from mockdraft.models import DraftOrderSlot, Prospect
+from mockdraft.models import DraftOrderSlot, Prospect, TeamNeed
 
 
 def _board(year, rows):
@@ -102,3 +102,30 @@ class ComputeDraftOrderTests(TestCase):
             call_command("compute_draft_order", year=2027)
             call_command("compute_draft_order", year=2027)
         self.assertEqual(DraftOrderSlot.objects.filter(year=2027).count(), 224)
+
+
+class ComputeTeamNeedsTests(TestCase):
+    """Real data end to end: imports the cached contracts (as rosters.tests does), then scores all 32 teams."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("import_teams")
+        call_command("import_contracts")
+        call_command("compute_team_needs")
+
+    def test_every_team_gets_a_ranked_need_for_every_position_group(self):
+        from Draft_IQ.systems.team_needs import STARTERS
+        self.assertEqual(TeamNeed.objects.values("team").distinct().count(), 32)
+        self.assertEqual(TeamNeed.objects.count(), 32 * len(STARTERS))
+        ranks = sorted(TeamNeed.objects.filter(team="CAR").values_list("need_rank", flat=True))
+        self.assertEqual(ranks, list(range(1, len(STARTERS) + 1)))
+
+    def test_league_ranks_cover_1_to_32_per_position(self):
+        qb_ranks = TeamNeed.objects.filter(position_group="QB").values_list("league_rank", flat=True)
+        self.assertEqual(min(qb_ranks), 1)
+        self.assertEqual(max(qb_ranks), 32)
+
+    def test_scores_actually_separate_teams(self):
+        # The old depth-chart weakness score only ever produced 4 distinct values
+        # on real rosters (the reason this score exists).
+        self.assertGreater(TeamNeed.objects.values("need_score").distinct().count(), 50)

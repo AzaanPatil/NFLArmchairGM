@@ -79,8 +79,21 @@ def _value_for_player(name, position, age, model, stats_df, stats_index, memo, b
     return heuristic_value_report(name, position, float(age or 27), benchmarks)
 
 
-def build_depth_chart(build) -> list[PositionGrade]:
-    """One PositionGrade per canonical position group represented on the build's active roster."""
+@dataclass
+class ValueContext:
+    """
+    Everything player valuation needs, loaded once. Phase 12.3 grades all
+    32 real teams in one pass, so it shares one context (and one memo)
+    instead of reloading the model and stats for every team.
+    """
+    benchmarks: dict
+    model: object = None
+    stats_df: object = None
+    stats_index: object = None
+    memo: dict = field(default_factory=dict)
+
+
+def load_value_context() -> ValueContext:
     from Market_IQ.systems.market_value import build_benchmarks
     from Player_IQ.systems.features import prepare_stats_for_inference
     from Player_IQ.systems.value_model import PlayerValueModel
@@ -91,26 +104,57 @@ def build_depth_chart(build) -> list[PositionGrade]:
         "player_name", "team", "position", "age", "years", "years_remaining",
         "total_value", "guaranteed", "aav", "signed_year", "contract_type",
     ))
-    benchmarks = build_benchmarks(df)
-
-    model = None
-    stats_df = stats_index = None
+    ctx = ValueContext(benchmarks=build_benchmarks(df))
     try:
-        model = PlayerValueModel.load()
+        ctx.model = PlayerValueModel.load()
         from Player_IQ.data_scraping.scrape_player_stats import load_stats_cache
-        stats_df, stats_index = prepare_stats_for_inference(load_stats_cache())
+        ctx.stats_df, ctx.stats_index = prepare_stats_for_inference(load_stats_cache())
     except FileNotFoundError:
         pass   # heuristic-only depth chart is still useful, just less precise
-    memo: dict = {}
+    return ctx
+
+
+def build_depth_chart(build) -> list[PositionGrade]:
+    """One PositionGrade per canonical position group represented on the build's active roster."""
+    players = [
+        {"name": e.player.name, "position": e.player.position, "age": e.player.age}
+        for e in build.roster_entries.filter(is_active=True).select_related("player")
+    ]
+    return grade_roster(players)
+
+
+def real_team_depth_chart(team_code: str, ctx: ValueContext | None = None) -> list[PositionGrade]:
+    """
+    Phase 12.3: the same grading for a REAL team's current roster (its
+    content.Contract rows, the same list a fresh Armchair GM build is
+    seeded from). team_code is any convention Core.franchise accepts.
+    """
+    from Core.franchise import current_team_code
+    from content.models import Contract as ContentContract
+
+    code = current_team_code(team_code)
+    nicknames = {n for n in ContentContract.objects.values_list("team", flat=True).distinct()
+                 if current_team_code(n) == code}
+    players = [
+        {"name": c.player_name, "position": c.position, "age": c.age, "years_remaining": c.years_remaining}
+        for c in ContentContract.objects.filter(team__in=nicknames)
+    ]
+    return grade_roster(players, ctx)
+
+
+def grade_roster(players: list[dict], ctx: ValueContext | None = None) -> list[PositionGrade]:
+    """Grade a plain player list ({name, position, age}): one PositionGrade per position group."""
+    ctx = ctx or load_value_context()
+    benchmarks = ctx.benchmarks
 
     by_position: dict[str, list[dict]] = {}
-    for entry in build.roster_entries.filter(is_active=True).select_related("player"):
-        player = entry.player
-        pos = _normalise_pos(player.position)
-        report = _value_for_player(player.name, player.position, player.age, model, stats_df, stats_index, memo, benchmarks)
+    for player in players:
+        pos = _normalise_pos(player["position"])
+        report = _value_for_player(player["name"], player["position"], player["age"], ctx.model,
+                                   ctx.stats_df, ctx.stats_index, ctx.memo, benchmarks)
         by_position.setdefault(pos, []).append({
-            "name": player.name,
-            "age": player.age,
+            # Extra caller fields (e.g. years_remaining for Phase 12.3) pass through untouched.
+            **{k: v for k, v in player.items() if k != "position"},
             "current_aav": report["current_aav"],
             "peak_aav": report["peak_aav"],
         })

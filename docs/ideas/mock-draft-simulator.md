@@ -44,6 +44,24 @@ window.
     traded (IND→NYJ, DAL→NYJ, GB→DAL).
   - **Still to do:** scheduled weekly refreshes of the board and order.
     The Celery Beat schedule exists, so add both tasks in 12.5.
+- ✅ **12.3 done (2026-12-06).**
+  - **Refactor:** `rosters/depth_chart.py` now has `grade_roster(players)`
+    plus `real_team_depth_chart(team)`, with a shared `ValueContext` so the
+    value model loads once for all 32 teams. Armchair GM behavior is
+    unchanged; all 17 roster tests pass.
+  - **Why the old score couldn't be reused:** measured on real ~90-man
+    rosters, it only ever produced the values 0/12/15/30. Depth never
+    triggered, and in practice only the aging flag moved it.
+  - **New draft-needs score:** `Draft_IQ/systems/team_needs.py` scores
+    70% starter quality ranked against the league, 15% aging starters,
+    and 15% expiring starter contracts. Positional importance is left to
+    the AI (12.4).
+  - **Live run:** 21s, scores spread 0–98 with 162 distinct values.
+    Sanity checks: the weakest QB situations are CLE, ATL and MIN; the
+    best are KC, DAL and LA; the Jets' #1 need is QB.
+  - **Storage:** results go in `TeamNeed` via `manage.py
+    compute_team_needs`. Needs are only as current as the last
+    `import_contracts`.
 
 ## Research findings (2026-12-06)
 

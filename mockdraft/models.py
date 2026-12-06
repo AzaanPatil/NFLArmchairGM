@@ -89,3 +89,37 @@ class DraftOrderSlot(models.Model):
     def __str__(self) -> str:
         via = f" (from {self.original_team})" if self.is_traded else ""
         return f"{self.year} #{self.overall} R{self.round}.{self.pick_in_round} {self.current_team}{via}"
+
+
+class TeamNeed(models.Model):
+    """
+    How badly a real team needs each position group (Phase 12.3), DERIVED
+    by Draft_IQ.systems.team_needs from current rosters (content.Contract)
+    and Player_IQ values via manage.py compute_team_needs. Cached rather
+    than computed per request because the ranking is league-wide (like
+    gm.GMDraftIndex) and one pass takes about 40s.
+
+    No draft year: needs describe the roster as it is now. Recompute after
+    rosters change (e.g. after contracts are re-imported).
+    """
+
+    team = models.CharField(max_length=3)                 # Core.franchise current code
+    position_group = models.CharField(max_length=8)
+    need_score = models.FloatField()                      # 0-100, higher = bigger need
+    need_rank = models.PositiveSmallIntegerField()        # 1 = this team's biggest need
+    starter_value = models.FloatField()                   # avg model value of starters, $M
+    league_rank = models.PositiveSmallIntegerField()      # 1 = best starters in the league
+    starters = models.JSONField(default=list)
+    aging = models.JSONField(default=list)
+    expiring = models.JSONField(default=list)
+    notes = models.JSONField(default=list)
+    computed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["team", "need_rank"]
+        constraints = [
+            models.UniqueConstraint(fields=["team", "position_group"], name="unique_need_per_team_position"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.team} {self.position_group}: need {self.need_score} (#{self.need_rank})"
