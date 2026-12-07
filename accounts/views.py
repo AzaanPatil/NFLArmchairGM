@@ -16,12 +16,33 @@ from accounts.serializers import UserSerializer
 from accounts.services import DisplayNameError, set_display_name
 
 
+# What each sign-in provider needs before its button can work (Phase 14.1).
+# Google: a client id and secret. Apple: also a key id and the .p8 private
+# key (deferred until there's a budget for the Apple Developer Program).
+_PROVIDER_KEYS = {
+    "google": [("APP", "client_id"), ("APP", "secret")],
+    "apple": [("APP", "client_id"), ("APP", "secret"), ("APP", "key"), ("settings", "certificate_key")],
+}
+
+
+def login_providers() -> list[str]:
+    """Providers whose keys are all set, in button order. Unset ones get no button."""
+    from django.conf import settings
+
+    configured = []
+    for name, keys in _PROVIDER_KEYS.items():
+        conf = settings.SOCIALACCOUNT_PROVIDERS.get(name, {})
+        if all(conf.get(section, {}).get(key) for section, key in keys):
+            configured.append(name)
+    return configured
+
+
 class MeView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
         if not request.user.is_authenticated:
-            return Response({"is_authenticated": False, "user": None})
+            return Response({"is_authenticated": False, "user": None, "login_providers": login_providers()})
         return Response({
             "is_authenticated": True,
             "user": UserSerializer(request.user).data,

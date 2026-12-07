@@ -1,9 +1,37 @@
 """Tests for display names (Phase 13.3): the only name other fans ever see."""
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from accounts.models import User
 from accounts.services import DisplayNameError, clean_display_name
+
+
+def _providers(google=None, apple=None):
+    return {
+        "google": {"APP": {"client_id": "", "secret": "", **(google or {})}},
+        "apple": {"APP": {"client_id": "", "secret": "", "key": "", **(apple or {})},
+                  "settings": {"certificate_key": (apple or {}).get("certificate_key", "")}},
+    }
+
+
+class SignInButtonTests(TestCase):
+    """Phase 14.1: a sign-in button only shows once its provider's keys are all set."""
+
+    def providers(self):
+        return self.client.get("/api/accounts/me/").json()["login_providers"]
+
+    def test_no_keys_no_buttons(self):
+        with override_settings(SOCIALACCOUNT_PROVIDERS=_providers()):
+            self.assertEqual(self.providers(), [])
+
+    def test_google_once_configured_and_apple_needs_every_key(self):
+        google = {"client_id": "id.apps.googleusercontent.com", "secret": "s"}
+        half_apple = {"client_id": "com.example.web", "secret": "s"}          # no key id / private key
+        with override_settings(SOCIALACCOUNT_PROVIDERS=_providers(google, half_apple)):
+            self.assertEqual(self.providers(), ["google"])
+        full_apple = {**half_apple, "key": "KEYID", "certificate_key": "-----BEGIN PRIVATE KEY-----"}
+        with override_settings(SOCIALACCOUNT_PROVIDERS=_providers(google, full_apple)):
+            self.assertEqual(self.providers(), ["google", "apple"])
 
 
 class DisplayNameTests(TestCase):

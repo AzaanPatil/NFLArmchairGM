@@ -105,7 +105,9 @@ On top of any host: a domain, about $10–15/year.
    protects. A domain with "NFL" in it risks a complaint or takedown,
    even with the "not affiliated" footer. It may be worth picking a
    name without it. (This is a risk to weigh, not legal advice.)
-4. **Google only at launch, Apple later:** yes or no.
+4. ✅ **Decided (2026-12-07): Google only.** The user may add Apple later,
+   once the site has a consistent revenue stream to cover the $99/year
+   Apple Developer Program.
 5. **Target:** Week 15 (stretch) or before the playoffs.
 
 ## Phases
@@ -155,6 +157,13 @@ On top of any host: a domain, about $10–15/year.
     buttons pass `?next=`, so you return to the tab you were on, and a
     login without one lands on `/` instead of allauth's missing
     `/accounts/profile/`.
+  - **Sign-in buttons only for configured providers.**
+    `/api/accounts/me/` lists the providers whose keys are all set
+    (`login_providers`), and the header shows just those. Production
+    shows "Sign in with Google" alone. With no keys (local dev) there
+    are no buttons; the admin login is the way in. Apple's code and
+    settings stay in place, so adding it later means setting 4
+    environment values. 2 new tests.
   - **Deploy commands:**
     - `bin/build.sh` installs packages, builds React and collects
       static files.

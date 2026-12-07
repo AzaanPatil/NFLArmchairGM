@@ -28,6 +28,8 @@ const TABS = {
   admin: { label: "Admin", Component: AdminDashboard },
 };
 
+const PROVIDER_NAMES = { google: "Google", apple: "Apple" };
+
 // GM Tracker (Phase 9) and Coach Tracker (Phase 10) are in beta -- the
 // underlying data/model is still being reviewed, so both stay
 // admin-only (backed by IsAdminUser server-side; this is just keeping
@@ -64,7 +66,8 @@ export default function App() {
 
   async function handleLogout() {
     await logout();
-    setMe({ is_authenticated: false, user: null });
+    // Re-ask the server so the sign-in buttons come back.
+    setMe(await fetchMe());
   }
 
   if (loading) {
@@ -89,12 +92,14 @@ export default function App() {
           {!me.is_authenticated ? (
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-400 hidden sm:inline">Browsing as Guest</span>
-              <a href={loginUrl("google")}>
-                <button className="bg-white text-slate-900 hover:bg-slate-200">Sign in with Google</button>
-              </a>
-              <a href={loginUrl("apple")}>
-                <button className="bg-white text-slate-900 hover:bg-slate-200">Sign in with Apple</button>
-              </a>
+              {/* Only providers whose keys are set on the server get a button. */}
+              {(me.login_providers || []).map((provider) => (
+                <a key={provider} href={loginUrl(provider)}>
+                  <button className="bg-white text-slate-900 hover:bg-slate-200">
+                    Sign in with {PROVIDER_NAMES[provider] || provider}
+                  </button>
+                </a>
+              ))}
             </div>
           ) : (
             <div className="flex items-center gap-3 text-sm">
