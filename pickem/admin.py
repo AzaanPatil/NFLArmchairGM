@@ -1,0 +1,22 @@
+from django.contrib import admin
+
+from pickem.models import Game, PickemSeason
+
+
+@admin.register(Game)
+class GameAdmin(admin.ModelAdmin):
+    list_display = ["season", "season_type", "week", "round", "kickoff", "kickoff_tbd", "away_team", "away_score",
+                    "home_team", "home_score", "status", "synced_at"]
+    list_filter = ["season", "season_type", "week", "status"]
+    search_fields = ["away_team", "home_team", "espn_id"]
+
+
+@admin.register(PickemSeason)
+class PickemSeasonAdmin(admin.ModelAdmin):
+    """The beta switch. Saves go through the service so every flip is audit-logged."""
+    list_display = ["year", "is_public", "updated_at"]
+
+    def save_model(self, request, obj, form, change):
+        from pickem.services import set_season_visibility
+        row = set_season_visibility(request.user, obj.year, obj.is_public)
+        obj.pk = row.pk

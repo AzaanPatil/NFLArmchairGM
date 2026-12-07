@@ -1,44 +1,114 @@
-# Weekly Pick'em
+# Weekly Pick'em (Phase 13)
 
-**Status:** 💡 idea (the user's own idea, 2026-12-06)
+**Status:** 🚧 building (the user's idea, 2026-12-06; plan approved 2026-12-07)
 
 ## The idea
 Pick the winner of every NFL game each week, with **bonus points for
 predicting the final score closely**. This is purely for fun: no money,
-no prizes, no odds. It has weekly and season leaderboards.
+no prizes, no odds.
 
-## Why it's fun
-It's a reason to come back every week of the season, and the
-score-prediction bonus gives every game something to sweat, even
-blowouts.
+## Why it's fun, and why now
+It's a reason to come back every week. The score bonus gives every game
+something to sweat, even blowouts. **Timing:** building it now (Week 14
+of 2026) catches the last regular-season weeks and the playoffs as a
+real test run, so it's polished for a full launch in September 2027.
 
-## Existing code it reuses
-- **Schedule, kickoff times and final scores:** nflverse `games.csv`
-  (`Coach_IQ/data_scraping/scrape_games.py`) has `gameday`, `gametime`,
-  `home_team`/`away_team` and `home_score`/`away_score`. No new data
-  source is needed.
-- **Team codes:** `Core.franchise.current_team_code()` (Phase 12.2).
-- **Accounts:** Guest/User tiers. Picks need a signed-in user for a
-  leaderboard; Guests could try a week without saving.
-- **Scheduled jobs:** Celery Beat, used to score finished games.
+## Decisions made (by the user, 2026-12-07)
+- **One website-wide Pick'em that anyone can join at any time.** Your
+  record and points go on a **public leaderboard** in its own tab.
+- **Guests can try it.** Their leaderboard spot is kept once they sign
+  up, which is meant as a hook to attract sign-ups.
+- **Playoffs count the same toward your record but are worth 1.5×
+  points**, through the Super Bowl.
+- **Seasons reset.** Past seasons are archived and carry no weight into
+  the next one, with one exception: **last season's champion gets a
+  little Lombardi Trophy badge** next to their name.
+- **Leagues:** users can create **private** leagues (for friends) and
+  **public** leagues.
+- **The score-accuracy bonus scale gets decided when we get there**
+  (13.2). The engine takes the scale as a swappable function, so
+  choosing one is a one-line change.
 
-## Scoring (first draft, to tune)
-- **Correct winner:** 10 points.
-- **Score bonus, up to 10 points:** based on how far off the predicted
-  score was, for example `max(0, 10 - (|home diff| + |away diff|) / 2)`.
-  An exact score gets the full 10; being off by 20 combined points gets
-  0. The bonus only counts when the winner is right, so nobody farms
-  points by predicting close scores for the wrong team.
-- **Ties:** a correct tie pick gets a large bonus.
+## Defaults I've assumed (change any of them)
+- **One set of picks per user, used everywhere.** The same picks score
+  the site-wide board and every league you're in (the standard Pick'em
+  model), so nobody re-picks per league.
+- **Joining mid-season:** you score from the week you join. Past games
+  can't be picked. A weekly leaderboard sits beside the season one, so
+  a late joiner can still win a week.
+- **Locking:** each game locks at its own kickoff, enforced
+  server-side. The kickoff comes from ESPN's live feed, so flexed games
+  lock at the right time.
+- **Score guess is optional** and has to agree with the team you
+  picked. The bonus counts only when the winner is right.
+- **Ties:** a tied game is a push for everyone (no win or loss). It
+  scores 0 winner points, though the score bonus can still apply, by
+  the scale we pick.
+- **Champion = most points through the Super Bowl.** Tiebreakers: more
+  correct picks, then the closest Super Bowl score guess.
+- **Display names:** the leaderboard is public, so it shows a display
+  name you choose, **never your email**. Names are unique and can be
+  moderated with the existing admin tools.
+- **Leagues need an account** (Guests can't create or join them). A
+  private league is joined by invite code or link, and a public league
+  is listed for anyone signed in to join. The owner can remove members.
+  Cap: 200 members per league and 20 leagues per user.
+- **Launch path:** an admin-only beta switch per season (like the mock
+  draft), flipped public once tested. Target: an admin test during
+  Week 14, public for Week 15 (games from Thu Dec 17).
+
+## Data
+- **ESPN's public scoreboard JSON**
+  (`site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?seasontype={2|3}&week={n}&dates={season}`)
+  gives exact kickoff times (including flexed games), live status and
+  final scores. We store only those facts, credited "Scores and
+  schedule: ESPN". Postseason weeks: 1 Wild Card, 2 Divisional, 3
+  Conference, 5 Super Bowl (week 4 is the Pro Bowl, which we skip).
+  Playoff games show up as "TBD at TBD" until the bracket is set, so we
+  import a game once both teams are known.
+- **nflverse `games.csv`** stays the historical source for Coach_IQ
+  and is the fallback if ESPN's feed ever changes. Its `espn` column
+  holds ESPN's game id, so the two match one-to-one.
+- **Team codes:** `Core.franchise.current_team_code()` handles ESPN's
+  abbreviations (verified on the 2026 schedule; LAR→LA, WSH→WAS).
+
+## Phases
+| Phase | What |
+|---|---|
+| 13.1 | `pickem` app: `Game` + `PickemSeason` (beta switch) models; ESPN scoreboard parser; `sync_games` command; Celery jobs: a daily schedule sync, plus a live-score sync every 10 min that only calls ESPN while a game is in progress |
+| 13.2 | Picks + scoring: `Pick` model, kickoff locks, the scoring engine (10 pts for the winner, the score bonus scale, 1.5× in the playoffs, record W-L-push), Guest picks claimed on sign-up |
+| 13.3 | Profiles + leaderboards: display names, season and weekly boards, past-season archives, the champion and the Lombardi badge |
+| 13.4 | Leagues: private (invite code) and public, with standings |
+| 13.5 | Frontend Pick'em tab: this week's game cards (pick + score guess, lock countdown), leaderboards, leagues, archives, and a "sign in to keep your spot" hook for Guests |
+| 13.6 | Admin test in Week 14, then flip public |
+
+## Progress
+- ✅ **13.1 done (2026-12-07).** `pickem` app:
+  - **Models:** `Game` (keyed by ESPN event id) and `PickemSeason`
+    (beta switch; flips are audit-logged as `pickem_season`).
+  - **Code:** `pickem/scoreboard.py` (ESPN parser) and `manage.py
+    sync_games` (`--season`, `--week`, `--postseason`, `--live`).
+  - **Celery Beat jobs:** a daily schedule sync, plus a live sync every
+    10 minutes that makes no network calls unless a game has kicked off
+    and isn't final.
+  - **Live run:** 272 regular-season games for 2026 in 15s, 192 of them
+    already final. Playoff games are skipped while ESPN still shows
+    TBD teams.
+  - **Cross-check against nflverse:** all 272 ESPN ids, weeks and
+    matchups match. All 180 games final in both agree on the score.
+  - **Found and handled: unset kickoff times.** 24 games in Weeks 16–18
+    have no time yet. ESPN sends `timeValid: false` with midnight Eastern
+    as a placeholder. They're stored with `kickoff_tbd=True` so the page
+    can show "Time TBD". The placeholder locks picks early rather than
+    late, and the daily sync swaps in the real time once the NFL sets it.
+  - **Tests:** 11 parser tests (pytest, 203 total) and 6 Django tests.
+    The live sync was tested with a fake ESPN response; it hasn't been
+    run during a real game yet (MNF tonight is the first chance).
 
 ## Open questions
-- **Locking:** picks lock at each game's kickoff (`gameday` +
-  `gametime`, Eastern time). Is a pick saved one minute before kickoff
-  fine?
-- **Result freshness:** the games cache refreshes every 7 days, which is
-  too slow for results. Game days need an hourly (or more frequent)
-  refresh on Sundays, Mondays and Thursdays.
-- **Private leagues** (friends compete in their own group): v1 or later?
-- **Playoffs:** keep going with a double-points round?
-- **Public vs. beta:** like other new features, start as an admin beta,
-  or open it to everyone right away?
+- **The score bonus scale** (decide in 13.2).
+- **How much of a Guest's history carries over on sign-up.** One
+  browser can't change a locked pick, but someone could play in
+  several browsers and then sign up with the best one. Options:
+  carry over everything (simplest, most generous), or only the current
+  week's picks (limits gaming the leaderboard).

@@ -16,7 +16,7 @@ Status key: 💡 idea · 📐 planning · 🚧 in progress · ✅ shipped
 | 6 | [Overpaid / Underpaid Meter](overpaid-underpaid-meter.md) | 💡 | Player value model applied to every contract |
 | 7 | [Weekly Forum Challenges](weekly-forum-challenges.md) | 💡 | Themed roster challenges with a voted leaderboard |
 | 8 | [Themes (Light / Dark / Team)](themes.md) | 💡 | Team theme for signed-in users who pick a favorite team |
-| 9 | [Weekly Pick'em](pick-em.md) | 💡 | Pick every game's winner, with bonus points for nailing the final score; just for fun |
+| 9 | [Weekly Pick'em](pick-em.md) | 🚧 building (Phase 13) | Site-wide leaderboard, leagues, 1.5× playoff points, a Lombardi badge for last season's champion; just for fun |
 
 ## Standing rules for every idea
 

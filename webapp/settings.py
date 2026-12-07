@@ -76,6 +76,7 @@ INSTALLED_APPS = [
     'gm',
     'coach',
     'mockdraft',
+    'pickem',
 ]
 
 MIDDLEWARE = [
@@ -291,5 +292,16 @@ CELERY_BEAT_SCHEDULE = {
     "cleanup-guest-mock-drafts": {
         "task": "mockdraft.cleanup_guest_drafts",
         "schedule": 60 * 60 * 24,
+    },
+    # Phase 13 Pick'em: the full schedule daily (flexed kickoffs, playoff
+    # matchups as the bracket fills in), and live scores every 10 minutes.
+    # The live job makes no network calls unless a game is being played.
+    "pickem-sync-schedule": {
+        "task": "pickem.sync_schedule",
+        "schedule": 60 * 60 * 24,
+    },
+    "pickem-sync-live-scores": {
+        "task": "pickem.sync_live_scores",
+        "schedule": 60 * 10,
     },
 }
