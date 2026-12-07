@@ -141,6 +141,38 @@ real test run, so it's polished for a full launch in September 2027.
     for Week 14, and the pick moved to the account at sign-in. A pick
     on a real Week 13 final (KC 17–10 at LA, guessed 2 points off)
     scored a win worth 17.
+  - **Changed by the user after 13.2:** a tied game is a push worth **5
+    points** (7.5 in the playoffs), still with no bonus. Picking a tie
+    shouldn't score the same as not picking.
+- ✅ **13.3 done (2026-12-07).** Profiles, leaderboards, champions:
+  - **Display names** (`User.display_name`, 3–24 characters, unique
+    ignoring case, no emails, reserved names blocked). Set with `PATCH
+    /api/accounts/me/`. Without one, a fan shows as "Fan #<id>". It's
+    the only name ever shown publicly.
+  - **Privacy fix found on the way:** the public forum exposed every
+    poster's email (`author_email`, readable by Guests). It now sends
+    `author_name` and `author_badges` instead, and Forum.jsx uses a
+    shared `FanName` component.
+  - **Leaderboards:** `GET /api/pickem/leaderboard/` for the season, or
+    one week with `week=`; past seasons serve as the archive.
+    - Ranked by points, then wins; a tie on both shares a rank.
+    - Banned accounts drop off.
+    - Guests aren't listed, but `me` tells them where they *would*
+      rank: the "sign in to keep your spot" hook.
+  - **Champions:** the Super Bowl going final crowns the season
+    automatically, and `manage.py crown_champions --season` re-checks it.
+    Most points wins; tiebreakers are wins, then the closest Super Bowl
+    score guess. Anyone still tied is a co-champion. Beta seasons never
+    crown.
+  - **Lombardi badge:** the latest crowned season's champion(s) wear it
+    on leaderboards, the forum and `/api/accounts/me/`. It's cached for
+    5 minutes and cleared on crowning.
+  - **Tests:** 7 new Pick'em, 4 accounts and 1 forum test. The full
+    Django suite was 126 tests, all passing, before 13.3; the re-run is
+    pending.
+  - **Live check** (rolled back) on real Week 13 finals: three fans with
+    different guess accuracy ranked 260 / 221 / 132 points, and no email
+    appeared anywhere in the payload.
 
 ## Decided in 13.2 (by the user, 2026-12-07)
 - **Score bonus: Option B tiers.** The user rejected a sliding scale

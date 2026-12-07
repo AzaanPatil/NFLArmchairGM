@@ -38,9 +38,11 @@ def test_wrong_winner_voids_everything_even_a_close_score():
     assert (s["result"], s["points"], s["bonus"]) == (LOSS, 0, 0)
 
 
-def test_tie_is_a_push_with_no_points():
-    s = score_pick("CAR", home_team="CAR", away_team="NO", home_score=20, away_score=20, guess_home=21, guess_away=20)
-    assert (s["result"], s["points"], s["bonus"]) == (PUSH, 0, 0)
+def test_tie_is_a_push_worth_five_with_no_bonus():
+    tie = dict(home_team="CAR", away_team="NO", home_score=20, away_score=20)
+    s = score_pick("NO", **tie, guess_home=20, guess_away=21)            # a 1-point miss, but no bonus on a tie
+    assert (s["result"], s["points"], s["bonus"]) == (PUSH, 5, 0)
+    assert score_pick("CAR", **tie, playoff=True)["points"] == 7.5
 
 
 def test_playoffs_are_worth_one_and_a_half_times():

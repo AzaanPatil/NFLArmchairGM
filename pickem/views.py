@@ -58,6 +58,7 @@ class RulesView(APIView):
     def get(self, request):
         return Response({
             "winner_points": scoring.WINNER_POINTS,
+            "tie_points": scoring.TIE_POINTS,
             "score_bonus_tiers": [{"max_combined_miss": m, "bonus": b} for m, b in scoring.SCORE_BONUS_TIERS],
             "playoff_multiplier": scoring.PLAYOFF_MULTIPLIER,
             "credit": CREDIT,
@@ -69,11 +70,14 @@ class SeasonListView(APIView):
     permission_classes = [AllowAny]
 
     def get(self, request):
-        public = set(PickemSeason.objects.filter(is_public=True).values_list("year", flat=True))
+        rows = {s.year: s for s in PickemSeason.objects.prefetch_related("champions")}
         out = []
         for year in sorted(set(Game.objects.values_list("season", flat=True)), reverse=True):
-            if year in public or request.user.is_staff:
-                out.append({"season": year, "is_public": year in public,
+            row = rows.get(year)
+            public = bool(row and row.is_public)
+            if public or request.user.is_staff:
+                champions = [u.public_name for u in row.champions.all()] if row and row.crowned_at else []
+                out.append({"season": year, "is_public": public, "champions": champions,
                             "current_week": services.current_week(year), "weeks": services.season_weeks(year)})
         return Response(out)
 
@@ -132,6 +136,28 @@ class PickDetailView(APIView):
     def delete(self, request, game_id):
         services.clear_pick(request, game_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class LeaderboardView(APIView):
+    """
+    GET /api/pickem/leaderboard/?season=2026[&season_type=REG&week=14][&limit=50&offset=0]
+    The public board: display names only. Past seasons are the archive.
+    """
+    permission_classes = [AllowAny]
+
+    @_rules
+    def get(self, request):
+        season = _season(request)
+        services.require_season_access(request.user, season)
+        q = request.query_params
+        try:
+            week = int(q["week"]) if q.get("week") else None
+            limit = max(1, min(100, int(q.get("limit", 50))))
+            offset = max(0, int(q.get("offset", 0)))
+        except ValueError:
+            raise ValidationError({"detail": "week, limit and offset must be numbers."})
+        season_type = q.get("season_type", sb.REGULAR).upper() if week is not None else None
+        return Response(services.leaderboard(request, season, season_type, week, limit, offset))
 
 
 class MyRecordView(APIView):

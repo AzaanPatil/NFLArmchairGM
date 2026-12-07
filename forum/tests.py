@@ -46,6 +46,19 @@ class ForumTests(TestCase):
         resp = anon.get(f"/api/forum/posts/{post.id}/")
         self.assertEqual(resp.status_code, 200)
 
+    def test_public_forum_never_shows_emails(self):
+        """Phase 13.3 fix: authors appear by display name (or "Fan #id"), never by email."""
+        post = self._publish()
+        self.client.post(f"/api/forum/posts/{post.id}/comment/", {"body": "Nice"})
+        anon = APIClient()
+        feed, detail = anon.get("/api/forum/posts/"), anon.get(f"/api/forum/posts/{post.id}/")
+        for resp in (feed, detail):
+            self.assertNotIn("@", resp.content.decode())
+        self.assertEqual(detail.data["author_name"], f"Fan #{self.author.id}")
+        self.author.display_name = "Chiefs Kingdom"
+        self.author.save()
+        self.assertEqual(anon.get(f"/api/forum/posts/{post.id}/").data["comments"][0]["author_name"], "Chiefs Kingdom")
+
     def test_guest_cannot_publish_comment_or_vote(self):
         post = self._publish()
         anon = APIClient()

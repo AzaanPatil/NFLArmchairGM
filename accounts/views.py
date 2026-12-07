@@ -7,11 +7,13 @@ responses, which is the pattern the React frontend uses everywhere to
 decide what to render.
 """
 
+from rest_framework.exceptions import NotAuthenticated, ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.serializers import UserSerializer
+from accounts.services import DisplayNameError, set_display_name
 
 
 class MeView(APIView):
@@ -24,6 +26,18 @@ class MeView(APIView):
             "is_authenticated": True,
             "user": UserSerializer(request.user).data,
         })
+
+    def patch(self, request):
+        """PATCH {"display_name": "..."} — the name other fans see (Phase 13.3)."""
+        if not request.user.is_authenticated:
+            raise NotAuthenticated()
+        if "display_name" not in request.data:
+            raise ValidationError({"detail": "Send display_name."})
+        try:
+            set_display_name(request.user, request.data["display_name"])
+        except DisplayNameError as e:
+            raise ValidationError({"detail": str(e)})
+        return Response({"is_authenticated": True, "user": UserSerializer(request.user).data})
 
 
 class LogoutView(APIView):

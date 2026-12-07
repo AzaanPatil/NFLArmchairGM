@@ -10,4 +10,5 @@ urlpatterns = [
     path("picks/", views.PickView.as_view()),
     path("picks/<int:game_id>/", views.PickDetailView.as_view()),
     path("me/", views.MyRecordView.as_view()),
+    path("leaderboard/", views.LeaderboardView.as_view()),
 ]

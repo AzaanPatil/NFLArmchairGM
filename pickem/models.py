@@ -29,6 +29,10 @@ class PickemSeason(models.Model):
     year = models.PositiveSmallIntegerField(unique=True)
     is_public = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
+    # Set automatically once the Super Bowl is final (pickem.services.crown_champions).
+    # Usually one fan; co-champions only if they tie on points, wins AND Super Bowl guess.
+    champions = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="pickem_titles")
+    crowned_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-year"]

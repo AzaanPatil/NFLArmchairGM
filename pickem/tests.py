@@ -165,6 +165,93 @@ class PickApiTests(TestCase):
         self.assertEqual(rules["playoff_multiplier"], 1.5)
 
 
+class LeaderboardTests(TestCase):
+    """13.3: public boards (display names only), the Guest hook, champions and the Lombardi badge."""
+
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()
+        User = get_user_model()
+        self.admin = User.objects.create_user("admin", is_staff=True)
+        services.set_season_visibility(self.admin, 2026, True)
+        self.ann = User.objects.create_user("ann", email="ann@example.com", display_name="Keep Pounding")
+        self.bob = User.objects.create_user("bob", email="bob@example.com")
+        self.cat = User.objects.create_user("cat", email="cat@example.com", display_name="Cat")
+        services.upsert_games([_row("w14", week=14), _row("w15", week=15, kickoff=KICKOFF + timedelta(days=7))])
+        self.w14, self.w15 = Game.objects.get(espn_id="w14"), Game.objects.get(espn_id="w15")
+
+    def scored(self, user, game, result, points):
+        return Pick.objects.create(game=game, owner=user, picked_team="CAR", result=result, points=points)
+
+    def test_ranked_by_points_then_wins_with_shared_ranks(self):
+        self.scored(self.ann, self.w14, "win", 15)
+        self.scored(self.bob, self.w14, "win", 15)
+        self.scored(self.cat, self.w14, "loss", 0)
+        self.scored(self.cat, self.w15, "win", 10)
+        board = self.client.get("/api/pickem/leaderboard/?season=2026").json()
+        self.assertEqual([(r["rank"], r["name"], r["points"]) for r in board["rows"]],
+                         [(1, "Keep Pounding", 15), (1, f"Fan #{self.bob.id}", 15), (3, "Cat", 10)])
+        self.assertNotIn("@", str(board))                          # never an email on a public board
+
+        week15 = self.client.get("/api/pickem/leaderboard/?season=2026&week=15").json()
+        self.assertEqual([r["name"] for r in week15["rows"]], ["Cat"])
+        self.assertEqual(week15["label"], "Week 15")
+
+    def test_banned_fans_drop_off(self):
+        self.scored(self.ann, self.w14, "win", 10)
+        self.ann.is_active = False
+        self.ann.save()
+        self.assertEqual(self.client.get("/api/pickem/leaderboard/?season=2026").json()["total"], 0)
+
+    def test_guest_sees_where_they_would_rank(self):
+        self.scored(self.ann, self.w14, "win", 20)
+        self.scored(self.bob, self.w14, "win", 10)
+        session = self.client.session
+        session[services.GUEST_TOKEN_KEY] = "guesttoken"
+        session.save()
+        Pick.objects.create(game=self.w15, guest_token="guesttoken", picked_team="CAR", result="win", points=15)
+        board = self.client.get("/api/pickem/leaderboard/?season=2026").json()
+        self.assertEqual(board["me"]["rank"], 2)
+        self.assertTrue(board["me"]["guest"])
+        self.assertEqual(board["total"], 2)                         # Guests aren't on the board itself
+
+    def _super_bowl(self, home=31, away=20):
+        services.upsert_games([{**_row("sb", week=5, season_type=sb.POSTSEASON, kickoff=KICKOFF + timedelta(days=60)),
+                                "round": "SB"}])
+        return Game.objects.get(espn_id="sb")
+
+    def test_champion_crowned_when_the_super_bowl_goes_final_with_the_sb_guess_tiebreak(self):
+        game = self._super_bowl()
+        # Ann (1 off) and Bob (3 off) land in the same +7 bonus tier, so they
+        # tie on points AND wins; Ann's closer Super Bowl guess breaks it.
+        self.scored(self.ann, self.w14, "win", 10)
+        self.scored(self.bob, self.w14, "win", 10)
+        Pick.objects.create(game=game, owner=self.ann, picked_team="CAR", guess_home=30, guess_away=20)
+        Pick.objects.create(game=game, owner=self.bob, picked_team="CAR", guess_home=32, guess_away=22)
+
+        final = {**_row("sb", week=5, season_type=sb.POSTSEASON, status=sb.FINAL, kickoff=game.kickoff,
+                        home=31, away=20), "round": "SB"}
+        services.upsert_games([final])                         # the live sync scoring the Super Bowl crowns
+
+        season = services.PickemSeason.objects.get(year=2026)
+        self.assertEqual(list(season.champions.all()), [self.ann])
+        board = self.client.get("/api/pickem/leaderboard/?season=2026").json()
+        self.assertEqual(board["rows"][0]["badges"], [{"type": "lombardi", "season": 2026}])
+        self.assertEqual(self.client.get("/api/pickem/seasons/").json()[0]["champions"], ["Keep Pounding"])
+        self.client.force_login(self.ann)
+        self.assertEqual(self.client.get("/api/accounts/me/").json()["user"]["badges"][0]["type"], "lombardi")
+
+    def test_co_champions_when_everything_ties_and_beta_seasons_never_crown(self):
+        game = self._super_bowl()
+        self.scored(self.ann, self.w14, "win", 10)
+        self.scored(self.bob, self.w14, "win", 10)
+        Game.objects.filter(id=game.id).update(status=sb.FINAL, home_score=31, away_score=20)
+        self.assertEqual(sorted(services.crown_champions(2026)), sorted([self.ann.id, self.bob.id]))
+
+        services.set_season_visibility(self.admin, 2026, False)
+        self.assertIsNone(services.crown_champions(2026))
+
+
 class BetaSwitchTests(TestCase):
     def test_beta_until_an_admin_flips_it_and_the_flip_is_logged(self):
         User = get_user_model()

@@ -16,18 +16,33 @@ this User rather than inventing a parallel role system.
 
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Lower
 
 
 class User(AbstractUser):
     """
     Swaps in for django.contrib.auth.User (see AUTH_USER_MODEL in
-    settings). No extra fields yet — this exists so later phases can
-    extend it (e.g. a display name, avatar, notification prefs) without
-    a disruptive mid-project user-model migration.
+    settings), so later phases can extend it without a disruptive
+    user-model migration.
+
+    display_name (Phase 13.3) is the ONLY name shown publicly
+    (leaderboards, forum). Never show email or username in public:
+    sign-in is by email, so the username can be derived from it.
+    Without a display name, a user shows as "Fan #<id>".
     """
 
+    display_name = models.CharField(max_length=24, blank=True)
+
     class Meta(AbstractUser.Meta):
-        pass
+        constraints = [
+            models.UniqueConstraint(Lower("display_name"), condition=~Q(display_name=""),
+                                    name="unique_display_name_ci"),
+        ]
+
+    @property
+    def public_name(self) -> str:
+        return self.display_name or f"Fan #{self.pk}"
 
     @property
     def tier(self) -> str:

@@ -7,8 +7,10 @@ Rules (decided by the user, 2026-12-07):
   combined 7, 7 or less 5, 14 or less 2, more than that 0. It never
   takes points away, so adding a score guess can't hurt you.
 - Wrong winner: a loss, and everything is void: no points, no bonus.
-- A tied game is a push: no win or loss, and no points or bonus,
-  because nobody can pick a tie, so everyone missed the result.
+- A tied game is a push: no win or loss, but 5 points for having
+  picked it, so it still beats not picking (changed by the user,
+  2026-12-07: ties are rare and shouldn't hurt like a miss). There's
+  no score bonus, since a score guess can't be a tie.
 - Playoff games count the same on your record but are worth 1.5x
   points, bonus included, through the Super Bowl.
 """
@@ -16,6 +18,7 @@ Rules (decided by the user, 2026-12-07):
 from __future__ import annotations
 
 WINNER_POINTS = 10
+TIE_POINTS = 5
 PLAYOFF_MULTIPLIER = 1.5
 # (largest combined miss, bonus). Combined miss = |home guess - home score| + |away guess - away score|.
 SCORE_BONUS_TIERS = [(0, 10), (3, 7), (7, 5), (14, 2)]
@@ -50,6 +53,8 @@ def score_pick(picked_team: str, home_team: str, away_team: str, home_score: int
     if result == WIN:
         base = WINNER_POINTS
         bonus = score_bonus(miss) if miss is not None else 0
+    elif result == PUSH:
+        base = TIE_POINTS
 
     multiplier = PLAYOFF_MULTIPLIER if playoff else 1.0
     return {

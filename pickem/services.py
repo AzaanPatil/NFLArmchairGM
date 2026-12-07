@@ -10,6 +10,7 @@ import secrets
 from datetime import timedelta
 from typing import Callable
 
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.utils import timezone
@@ -155,7 +156,148 @@ def score_games(game_ids) -> int:
                 pick.result, pick.points, pick.bonus, pick.scored_at = "", 0, 0, None
             changed.append(pick)
     Pick.objects.bulk_update(changed, ["result", "points", "bonus", "scored_at"], batch_size=1000)
+    # The Super Bowl going final ends the season: crown the champion.
+    for season in set(Game.objects.filter(id__in=list(game_ids), round="SB", status=sb.FINAL)
+                      .values_list("season", flat=True)):
+        crown_champions(season)
     return len(changed)
+
+
+# ---------------------------------------------------------------------------
+# Leaderboards, champions, badges (13.3)
+# ---------------------------------------------------------------------------
+
+BADGE_CACHE_KEY = "pickem:reigning_champions"
+
+
+def standings(picks) -> list[dict]:
+    """
+    Signed-in fans ranked by points, then wins. Equal on both = the same
+    rank. Guests never appear (they keep a spot by signing in), and
+    neither do banned accounts.
+    """
+    rows = list(picks.filter(owner__isnull=False, owner__is_active=True).values("owner_id").annotate(
+        points=Sum("points"), bonus=Sum("bonus"), picks=Count("id"),
+        wins=Count("id", filter=Q(result=scoring.WIN)), losses=Count("id", filter=Q(result=scoring.LOSS)),
+        pushes=Count("id", filter=Q(result=scoring.PUSH)),
+    ).order_by("-points", "-wins", "owner_id"))
+    rank, previous = 0, None
+    for i, row in enumerate(rows):
+        key = (row["points"], row["wins"])
+        if key != previous:
+            rank, previous = i + 1, key
+        row["rank"] = rank
+    return rows
+
+
+def _season_picks(season: int, season_type: str | None = None, week: int | None = None):
+    picks = Pick.objects.filter(game__season=season)
+    if week is not None:
+        picks = picks.filter(game__season_type=season_type or sb.REGULAR, game__week=week)
+    return picks
+
+
+def leaderboard(request, season: int, season_type: str | None = None, week: int | None = None,
+                limit: int = 50, offset: int = 0, user_ids=None) -> dict:
+    """
+    One page of the season board (or one week's, with week=). `me` is the
+    requester's own line. For a Guest it's where they WOULD rank, the
+    "sign in to keep your spot" hook. user_ids narrows the board to a
+    league's members (13.4).
+    """
+    from accounts.models import User
+
+    picks = _season_picks(season, season_type, week)
+    if user_ids is not None:
+        picks = picks.filter(owner_id__in=list(user_ids))
+    rows = standings(picks)
+
+    me = None
+    if request.user.is_authenticated:
+        claim_guest_picks(request)
+        me = next((r for r in rows if r["owner_id"] == request.user.id), None)
+    else:
+        token = _guest_token(request)
+        guest = (_season_picks(season, season_type, week).filter(guest_token=token)
+                 if token else Pick.objects.none())
+        totals = record(guest)
+        if totals["wins"] + totals["losses"] + totals["pushes"] + totals["pending"]:
+            ahead = sum(1 for r in rows if (r["points"], r["wins"]) > (totals["points"], totals["wins"]))
+            me = {**totals, "rank": ahead + 1, "guest": True}
+
+    page = rows[offset:offset + limit]
+    ids = [r["owner_id"] for r in page] + ([me["owner_id"]] if me and "owner_id" in me else [])
+    users = User.objects.in_bulk(ids)
+    badges = badges_for(ids)
+
+    def line(r):
+        u = users.get(r["owner_id"])
+        return {"rank": r["rank"], "name": u.public_name if u else "Fan", "badges": badges.get(r["owner_id"], []),
+                "points": round(r["points"] or 0, 1), "bonus": round(r["bonus"] or 0, 1),
+                "wins": r["wins"], "losses": r["losses"], "pushes": r["pushes"],
+                "is_me": request.user.is_authenticated and r["owner_id"] == request.user.id}
+
+    if me and not me.get("guest"):
+        me_json = line(me)
+    elif me:
+        me_json = {"rank": me["rank"], "name": "You (Guest)", "badges": [], "points": round(me["points"], 1),
+                   "bonus": round(me["bonus"], 1), "wins": me["wins"], "losses": me["losses"],
+                   "pushes": me["pushes"], "is_me": True, "guest": True}
+    else:
+        me_json = None
+    return {
+        "season": season, "season_type": season_type if week is not None else None, "week": week,
+        "label": week_label(season_type or sb.REGULAR, week) if week is not None else f"{season} season",
+        "total": len(rows), "rows": [line(r) for r in page], "me": me_json,
+    }
+
+
+def crown_champions(season: int) -> list[int] | None:
+    """
+    After the Super Bowl: most points wins. Tiebreakers: more correct
+    picks, then the closest Super Bowl score guess (a missed winner or no
+    guess loses that tiebreak). Still tied = co-champions. Only public
+    seasons crown anyone (a beta season was a test). Safe to re-run,
+    e.g. if ESPN corrects a score.
+    """
+    season_row = PickemSeason.objects.filter(year=season, is_public=True).first()
+    super_bowl = Game.objects.filter(season=season, round="SB", status=sb.FINAL).first()
+    if season_row is None or super_bowl is None:
+        return None
+    rows = standings(_season_picks(season))
+    top = [r["owner_id"] for r in rows if r["rank"] == 1]
+    if len(top) > 1:
+        sb_picks = {p.owner_id: p for p in Pick.objects.filter(game=super_bowl, owner_id__in=top)}
+
+        def miss(uid):
+            p = sb_picks.get(uid)
+            if p is None or p.result != scoring.WIN or p.guess_home is None:
+                return float("inf")
+            return scoring.combined_miss(p.guess_home, p.guess_away, super_bowl.home_score, super_bowl.away_score)
+
+        best = min(miss(uid) for uid in top)
+        top = [uid for uid in top if miss(uid) == best]
+    season_row.champions.set(top)
+    season_row.crowned_at = timezone.now()
+    season_row.save(update_fields=["crowned_at", "updated_at"])
+    cache.delete(BADGE_CACHE_KEY)
+    return top
+
+
+def reigning_champions() -> tuple[int | None, set[int]]:
+    """The most recently crowned public season and its champion(s): they wear the Lombardi badge."""
+    cached = cache.get(BADGE_CACHE_KEY)
+    if cached is None:
+        row = (PickemSeason.objects.filter(is_public=True, crowned_at__isnull=False)
+               .order_by("-year").prefetch_related("champions").first())
+        cached = (row.year, {u.id for u in row.champions.all()}) if row else (None, set())
+        cache.set(BADGE_CACHE_KEY, cached, 300)
+    return cached
+
+
+def badges_for(user_ids) -> dict[int, list[dict]]:
+    season, champions = reigning_champions()
+    return {uid: [{"type": "lombardi", "season": season}] for uid in set(user_ids) if uid in champions}
 
 
 # ---------------------------------------------------------------------------

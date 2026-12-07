@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listPosts, getPost, addComment, votePost, hidePost, unhidePost } from "../api.js";
+import FanName from "../components/FanName.jsx";
 
 /**
  * PuckPedia-style build feed. Guests can browse everything here;
@@ -70,7 +71,7 @@ export default function Forum({ isAuthenticated, tier }) {
                   {p.title}
                 </a>
                 <div className="text-sm text-slate-500 mt-0.5">
-                  {p.team_abbreviation} ({p.league_year}) by {p.author_email} — score {p.score},{" "}
+                  {p.team_abbreviation} ({p.league_year}) by <FanName name={p.author_name} badges={p.author_badges} /> — score {p.score},{" "}
                   {p.comment_count} comment(s)
                 </div>
               </li>
@@ -85,7 +86,7 @@ export default function Forum({ isAuthenticated, tier }) {
           <h3 className="text-lg font-semibold text-slate-900">
             {selected.title} — {selected.team_abbreviation} ({selected.league_year})
           </h3>
-          <p className="text-sm text-slate-500 mb-3">by {selected.author_email}</p>
+          <p className="text-sm text-slate-500 mb-3">by <FanName name={selected.author_name} badges={selected.author_badges} /></p>
 
           {tier === "admin" && (
             <p className="mb-3">
@@ -127,7 +128,7 @@ export default function Forum({ isAuthenticated, tier }) {
           <ul className="divide-y divide-slate-200 mb-3">
             {selected.comments.map((c) => (
               <li key={c.id} className="py-1.5 text-sm text-slate-700">
-                <strong className="text-slate-900">{c.author_email}:</strong> {c.body}
+                <strong className="text-slate-900"><FanName name={c.author_name} badges={c.author_badges} />:</strong> {c.body}
               </li>
             ))}
           </ul>
