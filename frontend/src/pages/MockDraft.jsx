@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { mockDraft } from "../api.js";
+import { TEAM_NAMES, TEAMS } from "../teams.js";
 
 /**
  * Mock Draft Simulator (Phase 12.6) — the draft room.
@@ -11,15 +12,6 @@ import { mockDraft } from "../api.js";
  * Draft_IQ/systems/mock_draft.py. Plan: docs/ideas/mock-draft-simulator.md.
  */
 
-const TEAM_NAMES = {
-  ARI: "Cardinals", ATL: "Falcons", BAL: "Ravens", BUF: "Bills", CAR: "Panthers", CHI: "Bears",
-  CIN: "Bengals", CLE: "Browns", DAL: "Cowboys", DEN: "Broncos", DET: "Lions", GB: "Packers",
-  HOU: "Texans", IND: "Colts", JAX: "Jaguars", KC: "Chiefs", LA: "Rams", LAC: "Chargers",
-  LV: "Raiders", MIA: "Dolphins", MIN: "Vikings", NE: "Patriots", NO: "Saints", NYG: "Giants",
-  NYJ: "Jets", PHI: "Eagles", PIT: "Steelers", SEA: "Seahawks", SF: "49ers", TB: "Buccaneers",
-  TEN: "Titans", WAS: "Commanders",
-};
-const TEAMS = Object.keys(TEAM_NAMES);
 const POSITIONS = ["QB", "RB", "WR", "TE", "OL", "DL", "EDGE", "LB", "CB", "S", "K/P"];
 
 const LABEL_STYLE = {

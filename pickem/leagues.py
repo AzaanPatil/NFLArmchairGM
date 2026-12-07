@@ -171,6 +171,9 @@ def public_list(user, query: str = "", limit: int = 50) -> list[dict]:
 def my_list(user) -> list[dict]:
     if not user.is_authenticated:
         return []
-    qs = (League.objects.filter(memberships__user=user).select_related("owner")
-          .annotate(n=Count("memberships", distinct=True)))
+    # Filter through a subquery: filtering on memberships__user and then counting
+    # memberships would reuse that join and count only the user's own row.
+    mine = LeagueMembership.objects.filter(user=user).values("league_id")
+    qs = (League.objects.filter(id__in=mine).select_related("owner")
+          .annotate(n=Count("memberships")).order_by("name"))
     return [summary_json(lg, user, lg.n) for lg in qs]

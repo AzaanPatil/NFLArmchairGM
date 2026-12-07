@@ -260,6 +260,41 @@ export function getFantasyProjections({ scoring = "ppr", position } = {}) {
   return apiGet(`/api/fantasy/projections/?${q}`);
 }
 
+// Phase 13.3: the name other fans see (leaderboards, forum).
+export function setDisplayName(name) {
+  return apiRequest("PATCH", "/api/accounts/me/", { display_name: name });
+}
+
+// --- Phase 13: Weekly Pick'em (Guest tier; seasons gated by the beta switch) ---
+
+const PK = "/api/pickem";
+const qs = (params) => {
+  const q = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => v !== undefined && v !== null && v !== "" && q.set(k, v));
+  const s = q.toString();
+  return s ? `?${s}` : "";
+};
+export const pickem = {
+  rules: () => apiRequest("GET", `${PK}/rules/`),
+  seasons: () => apiRequest("GET", `${PK}/seasons/`),
+  setSeasonPublic: (year, isPublic) => apiRequest("PATCH", `${PK}/seasons/${year}/`, { is_public: isPublic }),
+  week: (season, seasonType, week) => apiRequest("GET", `${PK}/week/${qs({ season, season_type: seasonType, week })}`),
+  pick: (game, team, guessHome, guessAway) =>
+    apiRequest("POST", `${PK}/picks/`, { game, team, guess_home: guessHome, guess_away: guessAway }),
+  clearPick: (game) => apiRequest("DELETE", `${PK}/picks/${game}/`),
+  me: (season) => apiRequest("GET", `${PK}/me/${qs({ season })}`),
+  leaderboard: (p) => apiRequest("GET", `${PK}/leaderboard/${qs(p)}`),
+  leagues: (q) => apiRequest("GET", `${PK}/leagues/${qs({ q })}`),
+  createLeague: (name, isPublic) => apiRequest("POST", `${PK}/leagues/`, { name, is_public: isPublic }),
+  league: (id) => apiRequest("GET", `${PK}/leagues/${id}/`),
+  updateLeague: (id, body) => apiRequest("PATCH", `${PK}/leagues/${id}/`, body),
+  deleteLeague: (id) => apiRequest("DELETE", `${PK}/leagues/${id}/`),
+  previewInvite: (code) => apiRequest("GET", `${PK}/leagues/invite/${qs({ code })}`),
+  joinByCode: (code) => apiRequest("POST", `${PK}/leagues/invite/`, { code }),
+  leagueAction: (id, action, body) => apiRequest("POST", `${PK}/leagues/${id}/${action}/`, body),
+  standings: (id, p) => apiRequest("GET", `${PK}/leagues/${id}/standings/${qs(p)}`),
+};
+
 // --- Phase 12: Mock Draft Simulator (Guest tier; years gated by the beta switch) ---
 
 const MD = "/api/mockdraft";

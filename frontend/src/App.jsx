@@ -10,12 +10,15 @@ import GMTracker from "./pages/GMTracker.jsx";
 import CoachTracker from "./pages/CoachTracker.jsx";
 import FantasyTool from "./pages/FantasyTool.jsx";
 import MockDraft from "./pages/MockDraft.jsx";
+import Pickem from "./pages/Pickem.jsx";
 
 // Mock Draft (Phase 12) is open to everyone; each draft year has its own
 // beta switch server-side, so a Guest just sees "opens closer to the draft"
 // until an admin makes a year public.
 const TABS = {
   mockdraft: { label: "Mock Draft", Component: MockDraft },
+  // Phase 13 Pick'em: open to everyone, seasons gated server-side by their beta switch.
+  pickem: { label: "Pick'em", Component: Pickem },
   draft: { label: "Draft Classes", Component: DraftClassExplorer },
   market: { label: "Contract Market", Component: MarketBrowser },
   player: { label: "Player Value", Component: PlayerValueTool },

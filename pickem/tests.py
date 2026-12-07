@@ -309,6 +309,14 @@ class LeagueTests(TestCase):
         self.assertTrue(stranger.post(f"/api/pickem/leagues/{league['id']}/join/").json()["is_member"])
         self.assertEqual(len(stranger.get("/api/pickem/leagues/").json()["mine"]), 1)
 
+    def test_your_leagues_list_counts_every_member(self):
+        league = self.create()
+        for user in (self.friend, self.stranger):
+            self.as_user(user).post("/api/pickem/leagues/invite/", {"code": league["invite_code"]},
+                                    content_type="application/json")
+        mine = self.as_user(self.friend).get("/api/pickem/leagues/").json()["mine"]
+        self.assertEqual([(lg["name"], lg["member_count"]) for lg in mine], [("Panthers Fam", 3)])
+
     def test_standings_use_the_same_site_wide_picks(self):
         league = self.create()
         self.as_user(self.friend).post("/api/pickem/leagues/invite/", {"code": league["invite_code"]},

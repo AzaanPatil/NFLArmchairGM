@@ -202,6 +202,38 @@ real test run, so it's polished for a full launch in September 2027.
     | `<id>/join/`, `leave/`, `remove/`, `new-code/` | membership and owner actions |
 
   - **Tests:** 6 new league tests; Pick'em is at 24 Django tests.
+- ✅ **13.5 done (2026-12-07).** The Pick'em tab (`frontend/src/pages/Pickem.jsx`),
+  built phone-first. It is open to everyone; each season still sits behind
+  its beta switch, so until 2026 is public only admins see games.
+  - **Header:** a season picker (past seasons are the archive), a
+    champion banner with the Lombardi badge, and an admin "Make public /
+    Move back to beta" button. Signed-in fans without a display name are
+    asked to pick one.
+  - **My picks:**
+    - Step through weeks with ‹ › or a dropdown.
+    - A summary bar shows your record, points and rank. Guests see
+      "Sign in at the top to keep your spot" with the rank they would have.
+    - Each game card has big team buttons (52px, easy to tap), an
+      optional score guess with a numeric keypad on phones, and a lock
+      countdown. A score guess picks its winner for you.
+    - Once a game is final the card shows win/loss/push and the points,
+      including the score bonus. TBD kickoffs show only the date.
+  - **Leaderboard:** season or single week, "Show more", and your own row
+    (or a Guest's would-be rank) even when it is off the page.
+  - **Leagues:** your leagues, start a league, join with a code, and
+    search public leagues. A league page has a share-invite button (the
+    phone share sheet, or copy the link), standings (the same board),
+    members, owner settings, and Leave. Invite links are
+    `/?tab=pickem&join=CODE`.
+  - **Layout:** one column on phones, two columns of game cards from `md`
+    up. Checked with Playwright at iPhone 13 (390px) and desktop
+    (1280px), as a Guest and signed in: nothing overflows and there are
+    no page errors. No existing page changed except `MockDraft.jsx`,
+    which now imports team names from the shared `frontend/src/teams.js`.
+  - **Fixed while checking:** the "Your leagues" list counted only your
+    own membership (the filter and the count shared one join). It now
+    filters through a subquery, with a regression test; Pick'em is at 25
+    Django tests.
 
 ## Decided in 13.2 (by the user, 2026-12-07)
 - **Score bonus: Option B tiers.** The user rejected a sliding scale
