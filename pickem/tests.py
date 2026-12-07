@@ -8,7 +8,7 @@ from django.test import TestCase
 
 from pickem import scoreboard as sb
 from pickem import services
-from pickem.models import Game
+from pickem.models import Game, Pick
 from sitecontrol.models import AdminActionLog
 
 KICKOFF = datetime(2026, 12, 13, 18, 0, tzinfo=dt_tz.utc)
@@ -39,8 +39,9 @@ class SyncTests(TestCase):
         services.upsert_games([_row()])
         moved = KICKOFF + timedelta(hours=7, minutes=20)            # flexed to Sunday night
         result = services.upsert_games([_row(kickoff=moved)])
-        self.assertEqual(result, {"created": 0, "updated": 1})
+        self.assertEqual(result, {"created": 0, "updated": 1, "unchanged": 0})
         self.assertEqual(Game.objects.get().kickoff, moved)
+        self.assertEqual(services.upsert_games([_row(kickoff=moved)])["unchanged"], 1)   # no-op resync saves nothing
 
     def test_failed_week_is_reported_not_fatal(self):
         fetch = FakeFetch({("REG", 14): [_row()]})
@@ -81,6 +82,87 @@ class SyncTests(TestCase):
         from django.core.management.base import CommandError
         with self.assertRaises(CommandError):
             call_command("sync_games", "--season", "2026", "--week", "4", "--postseason")
+
+
+class PickApiTests(TestCase):
+    """The 13.2 API, end to end through the test client. Season 2026 is made public unless a test says otherwise."""
+
+    def setUp(self):
+        from django.utils import timezone
+        User = get_user_model()
+        self.admin = User.objects.create_user("admin", is_staff=True)
+        self.fan = User.objects.create_user("fan")
+        services.set_season_visibility(self.admin, 2026, True)
+        soon = timezone.now() + timedelta(days=1)
+        services.upsert_games([_row("open", kickoff=soon), _row("started", kickoff=timezone.now() - timedelta(minutes=5))])
+        self.open = Game.objects.get(espn_id="open")
+        self.started = Game.objects.get(espn_id="started")
+
+    def pick(self, game, team, home=None, away=None):
+        return self.client.post("/api/pickem/picks/", {"game": game.id, "team": team,
+                                                       "guess_home": home, "guess_away": away},
+                                content_type="application/json")
+
+    def test_guest_can_pick_change_and_clear_before_kickoff(self):
+        r = self.pick(self.open, "CAR", 24, 17)
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["my_pick"], {"team": "CAR", "guess_home": 24, "guess_away": 17,
+                                               "result": None, "points": 0, "bonus": 0})
+        self.assertEqual(self.pick(self.open, "NO").status_code, 200)            # change of heart, no guess
+        self.assertEqual(Pick.objects.count(), 1)
+        self.assertEqual(self.client.delete(f"/api/pickem/picks/{self.open.id}/").status_code, 204)
+        self.assertEqual(Pick.objects.count(), 0)
+
+    def test_locked_at_kickoff(self):
+        r = self.pick(self.started, "CAR")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("locked", r.json()["detail"])
+
+    def test_score_guess_rules(self):
+        cases = [(("CAR", 17, 24), "other team winning"), (("CAR", 20, 20), "can't be a tie"),
+                 (("CAR", 24, None), "both scores"), (("CAR", 120, 3), "0 to 99"), (("KC", None, None), "Pick NO or CAR")]
+        for (team, home, away), message in cases:
+            r = self.pick(self.open, team, home, away)
+            self.assertEqual(r.status_code, 400, (team, home, away))
+            self.assertIn(message, r.json()["detail"])
+
+    def test_picks_score_when_the_game_goes_final(self):
+        self.pick(self.open, "CAR", 27, 20)
+        final = _row("open", status=sb.FINAL, kickoff=self.open.kickoff, home=24, away=17)
+        services.upsert_games([final])
+        p = Pick.objects.get()
+        self.assertEqual((p.result, p.points, p.bonus), ("win", 15, 5))            # 10 + tier "within 7"
+        me = self.client.get("/api/pickem/me/?season=2026").json()
+        self.assertEqual((me["wins"], me["losses"], me["points"], me["signed_in"]), (1, 0, 15, False))
+
+    def test_guest_picks_carry_over_on_sign_in_and_the_accounts_own_pick_wins(self):
+        self.pick(self.open, "CAR")
+        Game.objects.filter(id=self.started.id).update(kickoff=self.open.kickoff, status=sb.SCHEDULED)
+        self.pick(self.started, "NO")
+        # The account already picked the second game from another device.
+        Pick.objects.create(game=self.started, owner=self.fan, picked_team="CAR")
+
+        self.client.force_login(self.fan)                     # same browser session signs in
+        week = self.client.get(f"/api/pickem/week/?season=2026&week=14").json()
+        mine = {g["id"]: g["my_pick"]["team"] for g in week["games"]}
+        self.assertEqual(mine, {self.open.id: "CAR", self.started.id: "CAR"})
+        self.assertEqual(Pick.objects.filter(owner=self.fan).count(), 2)
+        self.assertFalse(Pick.objects.exclude(guest_token="").exists())
+
+    def test_beta_season_is_admin_only(self):
+        services.set_season_visibility(self.admin, 2026, False)
+        self.assertEqual(self.client.get("/api/pickem/week/?season=2026").status_code, 403)
+        self.assertEqual(self.pick(self.open, "CAR").status_code, 403)
+        self.assertEqual(self.client.get("/api/pickem/seasons/").json(), [])
+        self.client.force_login(self.admin)
+        seasons = self.client.get("/api/pickem/seasons/").json()
+        self.assertEqual(seasons[0]["current_week"], {"season_type": "REG", "week": 14, "label": "Week 14"})
+        self.assertEqual(self.pick(self.open, "CAR").status_code, 200)
+
+    def test_rules_endpoint_reports_option_b(self):
+        rules = self.client.get("/api/pickem/rules/").json()
+        self.assertEqual(rules["score_bonus_tiers"][0], {"max_combined_miss": 0, "bonus": 10})
+        self.assertEqual(rules["playoff_multiplier"], 1.5)
 
 
 class BetaSwitchTests(TestCase):

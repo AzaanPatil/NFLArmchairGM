@@ -104,11 +104,47 @@ real test run, so it's polished for a full launch in September 2027.
   - **Tests:** 11 parser tests (pytest, 203 total) and 6 Django tests.
     The live sync was tested with a fake ESPN response; it hasn't been
     run during a real game yet (MNF tonight is the first chance).
+- ✅ **13.2 done (2026-12-07).** Picks and scoring:
+  - **Scoring** (`pickem/scoring.py`, the user's rules):
+    - Right winner: 10 points.
+    - Score bonus, Option B tiers: exact score 10, combined miss ≤3
+      7, ≤7 5, ≤14 2, more 0. It never costs points.
+    - Wrong winner: everything is void.
+    - Tie: a push with 0 points (nobody can pick a tie).
+    - Playoffs: 1.5× points, bonus included. The record counts the same.
+  - **`Pick` model:** one per user (or Guest) per game. Results and
+    points are stored when the game goes final, so leaderboards are
+    plain sums. The sync now saves only games that changed and
+    re-scores just those.
+  - **Rules enforced server-side:**
+    - Picks lock at kickoff, and on any game that's started or been
+      postponed.
+    - A score guess is optional: give both scores or neither, 0–99, no
+      ties, and it must agree with the team picked.
+    - A pick can be changed or cleared until kickoff.
+  - **Guests:** picks live on a session token. At sign-in **everything
+    carries over** (decided 2026-12-07). If the account already picked
+    the same game, the account's pick wins.
+  - **API** under `/api/pickem/`:
 
-## Open questions
-- **The score bonus scale** (decide in 13.2).
-- **How much of a Guest's history carries over on sign-up.** One
-  browser can't change a locked pick, but someone could play in
-  several browsers and then sign up with the best one. Options:
-  carry over everything (simplest, most generous), or only the current
-  week's picks (limits gaming the leaderboard).
+    | Endpoint | What it does |
+    |---|---|
+    | `rules/` | the scoring rules |
+    | `seasons/` (+ admin `PATCH seasons/<year>/`) | seasons you can play; the beta switch |
+    | `week/` | games plus your picks (defaults to the current week) |
+    | `picks/` (POST) / `picks/<game>/` (DELETE) | make, change or clear a pick |
+    | `me/` | your record and points |
+
+  - **Tests:** 16 new scoring tests (pytest, 219 total) and 13 Django
+    tests (7 of them API).
+  - **Live check on the dev DB** (rolled back): a Guest picked NO @ CAR
+    for Week 14, and the pick moved to the account at sign-in. A pick
+    on a real Week 13 final (KC 17–10 at LA, guessed 2 points off)
+    scored a win worth 17.
+
+## Decided in 13.2 (by the user, 2026-12-07)
+- **Score bonus: Option B tiers.** The user rejected a sliding scale
+  because a bonus should simply stop at some point (30 off combined
+  gets nothing) and must never hurt, and none of it counts if the
+  winner is wrong.
+- **Guests: everything carries over** on sign-up.

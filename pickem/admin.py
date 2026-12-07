@@ -1,6 +1,15 @@
 from django.contrib import admin
 
-from pickem.models import Game, PickemSeason
+from pickem.models import Game, Pick, PickemSeason
+
+
+@admin.register(Pick)
+class PickAdmin(admin.ModelAdmin):
+    list_display = ["game", "owner", "guest_token", "picked_team", "guess_home", "guess_away",
+                    "result", "points", "bonus"]
+    list_filter = ["game__season", "game__week", "result"]
+    search_fields = ["owner__username", "picked_team"]
+    raw_id_fields = ["game", "owner"]
 
 
 @admin.register(Game)
