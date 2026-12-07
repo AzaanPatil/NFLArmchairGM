@@ -17,6 +17,7 @@ Status key: 💡 idea · 📐 planning · 🚧 in progress · ✅ shipped
 | 7 | [Weekly Forum Challenges](weekly-forum-challenges.md) | 💡 | Themed roster challenges with a voted leaderboard |
 | 8 | [Themes (Light / Dark / Team)](themes.md) | 💡 | Team theme for signed-in users who pick a favorite team |
 | 9 | [Weekly Pick'em](pick-em.md) | 🚧 building (Phase 13) | Site-wide leaderboard, leagues, 1.5× playoff points, a Lombardi badge for last season's champion; just for fun |
+| 10 | [Going live: hosting](hosting.md) | 📐 planning (Phase 14) | A real address for fans: one domain, Google sign-in, managed Postgres, scheduled Pick'em scores; heavy scrapes stay on the PC |
 
 ## Standing rules for every idea
 
