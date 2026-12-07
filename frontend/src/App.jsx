@@ -142,7 +142,10 @@ export default function App() {
         <a href="https://github.com/nflverse" target="_blank" rel="noreferrer" className="underline hover:text-slate-600">nflverse</a>{" "}
         (Lee Sharpe); draft prospect rankings and draft order from{" "}
         <a href="https://www.espn.com/nfl/draft" target="_blank" rel="noreferrer" className="underline hover:text-slate-600">ESPN</a>.
-        NFLArmchairGM is a fan project, not affiliated with the NFL or any team.
+        NFLArmchairGM is a fan project, not affiliated with the NFL or any team.{" "}
+        <a href="/privacy/" className="underline hover:text-slate-600">Privacy</a>
+        {" · "}
+        <a href="/terms/" className="underline hover:text-slate-600">Terms</a>
       </footer>
     </div>
   );

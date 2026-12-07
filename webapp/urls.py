@@ -17,7 +17,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 
+from webapp import views
+
 urlpatterns = [
+    # Phase 14.1: the React page itself, plus site-level pages.
+    path('', views.spa_index, name='home'),
+    path('healthz/', views.healthz, name='healthz'),
+    path('privacy/', views.privacy, name='privacy'),
+    path('terms/', views.terms, name='terms'),
+
     path('admin/', admin.site.urls),
 
     # Classic server-rendered allauth flow (login/logout/social redirect

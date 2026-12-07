@@ -56,8 +56,10 @@ export function logout() {
 
 // Classic allauth redirect flow (see webapp/urls.py) — full page
 // navigation, not a fetch call, since it's a real OAuth handshake.
+// ?next= brings you back to the tab you were on (e.g. a Pick'em invite link).
 export function loginUrl(provider) {
-  return `/accounts/${provider}/login/`;
+  const here = window.location.pathname + window.location.search;
+  return `/accounts/${provider}/login/?next=${encodeURIComponent(here)}`;
 }
 
 // --- Phase 2: Guest read-only content -----------------------------------

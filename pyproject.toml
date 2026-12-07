@@ -26,6 +26,10 @@ web = [
     "psycopg[binary]>=3.1",
     "django-allauth[socialaccount]>=65.0",
     "django-cors-headers>=4.4",
+    # Phase 14 hosting: the production web server, and serving the built
+    # React page + static files straight from Django.
+    "gunicorn>=23",
+    "whitenoise>=6.7",
 ]
 jobs = [
     "celery>=5.3",

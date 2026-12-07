@@ -44,6 +44,14 @@ ALLOWED_HOSTS = env.list(
     # allow by default, only ever used by manage.py test / pytest runs.
     default=["localhost", "127.0.0.1", "testserver"],
 )
+# Hosts like Render announce the service's own address; allow it so the
+# first deploy works before a custom domain is attached.
+if env("RENDER_EXTERNAL_HOSTNAME", default=""):
+    ALLOWED_HOSTS.append(env("RENDER_EXTERNAL_HOSTNAME"))
+
+if not DEBUG and SECRET_KEY.startswith("django-insecure-"):
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured("Set SECRET_KEY in the environment: DEBUG is off, so this is a real deployment.")
 
 
 # Application definition
@@ -81,6 +89,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves /static/ (admin CSS) and the built React files in production.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -101,7 +111,7 @@ ROOT_URLCONF = 'webapp.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'webapp' / 'templates'],   # privacy and terms pages
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -129,6 +139,10 @@ DATABASES = {
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     )
 }
+if DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql':
+    # Reuse connections between requests instead of reconnecting every time.
+    DATABASES['default']['CONN_MAX_AGE'] = env.int('CONN_MAX_AGE', default=60)
+    DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -156,6 +170,11 @@ ACCOUNT_EMAIL_VERIFICATION = "none"   # social providers already verify email
 ACCOUNT_SIGNUP_FIELDS = ["email*"]
 ACCOUNT_UNIQUE_EMAIL = True
 SOCIALACCOUNT_LOGIN_ON_GET = True     # skip the "confirm connect" intermediate page
+# The sign-in buttons pass ?next= (back to the tab you were on); without
+# one, land on the site, not allauth's default /accounts/profile/.
+LOGIN_REDIRECT_URL = "/"
+ACCOUNT_LOGOUT_REDIRECT_URL = "/"
+ACCOUNT_DEFAULT_HTTP_PROTOCOL = "http" if DEBUG else "https"
 
 # Client credentials come from .env — see .env.example. The app boots and
 # every non-auth route works fine with these unset; only the OAuth login
@@ -222,6 +241,56 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'     # collectstatic puts files here for WhiteNoise
+if DEBUG:
+    # In dev, runserver serves static files itself and STATIC_ROOT only
+    # exists after a production build; don't warn about it on every start.
+    import warnings
+    warnings.filterwarnings("ignore", message=r"No directory at: .*staticfiles")
+
+# The built React page (`npm run build`). Django serves index.html at /
+# (webapp.views.spa_index) and WhiteNoise serves the hashed /assets/ files.
+FRONTEND_DIST = BASE_DIR / 'frontend' / 'dist'
+if FRONTEND_DIST.exists():
+    WHITENOISE_ROOT = FRONTEND_DIST
+# Files whose names carry a content hash can be cached forever: Vite's
+# /assets/name-HASH.js and Django's /static/name.HASH.css.
+WHITENOISE_IMMUTABLE_FILE_TEST = r"^/(assets/.+-[0-9A-Za-z_-]{8}\.\w+|static/.+\.[0-9a-f]{12}\.\w+)$"
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # Hashed, compressed static files in production; plain files in dev and tests.
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage" if DEBUG
+                    else "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
+
+# Shown on the privacy page for data and account-deletion requests.
+CONTACT_EMAIL = env("CONTACT_EMAIL", default="")
+
+# --- Production (DEBUG off) ---------------------------------------------
+# HTTPS is on unless HTTPS=False (only for trying a production build on
+# your own machine over plain http://localhost).
+if not DEBUG and env.bool("HTTPS", default=True):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")   # the host's proxy ends HTTPS
+    SECURE_SSL_REDIRECT = True
+    SECURE_REDIRECT_EXEMPT = [r"^healthz/$"]   # the host's health check calls plain http
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Start HSTS short; raise HSTS_SECONDS to a year once the domain is settled.
+    SECURE_HSTS_SECONDS = env.int("HSTS_SECONDS", default=3600)
+
+# Errors go to the console, which is where a host's log viewer reads them.
+# 4xx responses are normal (rules, betas) and stay out of the log.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": env("LOG_LEVEL", default="WARNING")},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False},
+    },
+}
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/6.0/ref/settings/#default-auto-field

@@ -53,3 +53,21 @@ class AdminActionLog(models.Model):
 
     def __str__(self) -> str:
         return f"{self.action_type} by {self.admin_user}: {self.target_description}"
+
+
+class SiteDataLoad(models.Model):
+    """One successful `load_site_data` run (Phase 14.1).
+
+    The fingerprint covers the data files and the code that turns them
+    into tables, so a deploy that changes neither skips the rebuild.
+    """
+
+    fingerprint = models.CharField(max_length=64)
+    seconds = models.FloatField()
+    loaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-loaded_at"]
+
+    def __str__(self) -> str:
+        return f"{self.loaded_at:%Y-%m-%d %H:%M} ({self.fingerprint[:8]})"

@@ -1,0 +1,26 @@
+{% extends "base_page.html" %}
+{% block title %}Terms{% endblock %}
+{% block content %}
+<h1>Terms</h1>
+<p class="muted">Last updated December 7, 2026</p>
+
+<h2>Just for fun</h2>
+<p>NFLArmchairGM is a free fan project. Pick'em, mock drafts and everything else here are games with no money, prizes or betting involved.</p>
+
+<h2>Not the NFL</h2>
+<p>We're not affiliated with or endorsed by the NFL or any team. Team names belong to their owners and are used only to talk about football.</p>
+
+<h2>The data can be wrong</h2>
+<p>Scores, schedules, contracts and draft information come from ESPN, nflverse (Lee Sharpe) and OverTheCap, and our models are estimates. We do our best, but don't rely on anything here for decisions that matter.</p>
+
+<h2>Be a good sport</h2>
+<p>Keep display names, league names and forum posts free of harassment, hate, spam and other people's personal information. Admins can remove content and suspend accounts that don't.</p>
+
+<h2>Your account</h2>
+<p>You can stop using the site at any time and ask us to delete your account (see <a href="/privacy/">Privacy</a>). We may change or retire features, since this is a hobby project.</p>
+
+<h2>No warranty</h2>
+<p>The site is provided as is, without guarantees that it will always be available or error-free.</p>
+
+{% if contact_email %}<p>Questions: <a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>{% endif %}
+{% endblock %}

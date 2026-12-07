@@ -31,6 +31,11 @@ export default defineConfig({
         target: "http://127.0.0.1:8001",
         changeOrigin: true,
       },
+      // Phase 14.1 site pages served by Django.
+      "^/(privacy|terms|healthz)/": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
     },
   },
 });

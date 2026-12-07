@@ -1,6 +1,6 @@
 # Going live: hosting (Phase 14)
 
-**Status:** 📐 planning (asked 2026-12-07, during the Pick'em Week 14 test)
+**Status:** 🚧 14.1 done; 14.2 waits on the user's decisions below (asked 2026-12-07, during the Pick'em Week 14 test)
 
 ## The goal
 Real fans open the site at a real web address, on a phone or a computer,
@@ -136,3 +136,76 @@ On top of any host: a domain, about $10–15/year.
 ## Progress
 - 2026-12-07: findings above, measured on the dev machine (data sizes,
   table counts, memory, `check --deploy`).
+- ✅ **14.1 done (2026-12-07): the code is ready for production.** It
+  isn't tied to any host; nothing changes for local dev.
+  - **One address:** Django serves the built React page at `/` (with
+    the CSRF cookie and no caching). WhiteNoise serves the hashed
+    `/assets/` and admin `/static/` files, cached for a year. New pages:
+    `/healthz/`, `/privacy/` and `/terms/`. The footer links Privacy and
+    Terms.
+  - **Production settings** turn on whenever `DEBUG=False`:
+    - The app refuses to start with the dev secret key.
+    - HTTPS redirect; the health check stays reachable on plain http.
+    - Secure cookies, and HSTS at 1 hour to start.
+    - Errors are logged to the console.
+    - Postgres connections are reused.
+    - `HTTPS=False` exists only for trying a production build on
+      localhost.
+  - **Sign-in fixes** (found while doing this): the Google/Apple
+    buttons pass `?next=`, so you return to the tab you were on, and a
+    login without one lands on `/` instead of allauth's missing
+    `/accounts/profile/`.
+  - **Deploy commands:**
+    - `bin/build.sh` installs packages, builds React and collects
+      static files.
+    - `python manage.py release` migrates, then runs `load_site_data`.
+    - `bin/start.sh` runs gunicorn (settings in `gunicorn.conf.py`: 1
+      process × 4 threads, 120 s timeout).
+  - **`load_site_data`** rebuilds the 16 football-data steps in order.
+    The transactions import is optional because its scraper is known to
+    be broken; any other failure stops the deploy.
+    - It fingerprints its inputs (the `*_IQ` code and data, plus those
+      apps' commands and migrations). An unchanged deploy skips the
+      rebuild: 2 s instead of about 4 min.
+    - The fingerprint is recorded in `sitecontrol.SiteDataLoad`
+      (migration 0004).
+    - User data is never touched.
+  - **Rehearsed on this PC** against a brand-new database, in production
+    mode on one port:
+    - The rebuild matched the dev database on every table except
+      coaches, model versions and the GM free-agency tables, where the
+      *dev* copy was stale. The rebuild had 2026's six new head coaches,
+      2026 stints, and two July model versions the dev DB never
+      registered.
+    - The browser check passed: the page and data tabs load, admin
+      sign-in works, a Pick'em pick saves, the pages and caching
+      headers are right, and there were no errors.
+    - HTTPS mode: http redirects, the health check is exempt, HSTS and
+      secure cookies are set.
+  - **Tests:** 9 new in `webapp/tests.py`. These cover the root page,
+    health check, privacy and terms, the data steps, the skip
+    fingerprint, and the production settings (loaded in a fresh process
+    with `DEBUG=False`). pytest: 219 pass.
+  - **Later speed-up (optional):** `compute_gm_indices` spends most of
+    its 4 minutes on fuzzy name matching (`difflib`, about 15,000
+    lookups), and it computes free-agent signings twice. Caching both
+    would cut the full rebuild a lot.
+
+### Deploy reference (for 14.3)
+| What | Command |
+|---|---|
+| Build | `bash bin/build.sh` |
+| Pre-deploy / release | `python manage.py release` |
+| Start | `bash bin/start.sh` (gunicorn, port from `$PORT`) |
+| Health check path | `/healthz/` |
+| Cron: live scores, every 10 min | `python manage.py sync_games --live` |
+| Cron: schedule, daily | `python manage.py sync_games` |
+| Cron: guest mock drafts, daily | `python manage.py cleanup_mock_drafts` |
+
+**Environment:** `DEBUG=False`, `SECRET_KEY`, `DATABASE_URL`,
+`ALLOWED_HOSTS`, `CONTACT_EMAIL`, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET`; optionally `HSTS_SECONDS`, `WEB_CONCURRENCY` and
+`LOG_LEVEL`. `.env.example` lists them all.
+
+**Before going public:** set `CONTACT_EMAIL`. The privacy page's
+"delete my data" instructions need it.
