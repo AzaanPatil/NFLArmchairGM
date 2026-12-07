@@ -252,6 +252,112 @@ class LeaderboardTests(TestCase):
         self.assertIsNone(services.crown_champions(2026))
 
 
+class LeagueTests(TestCase):
+    """13.4: private (invite code) and public leagues, owner powers, limits, standings over the same picks."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.admin = User.objects.create_user("admin", is_staff=True)
+        services.set_season_visibility(self.admin, 2026, True)
+        self.owner = User.objects.create_user("owner", email="owner@example.com", display_name="Keep Pounding")
+        self.friend = User.objects.create_user("friend", display_name="Friend")
+        self.stranger = User.objects.create_user("stranger", display_name="Stranger")
+        services.upsert_games([_row("g1")])
+        self.game = Game.objects.get()
+
+    def as_user(self, user):
+        from django.test import Client
+        c = Client()
+        if user:
+            c.force_login(user)
+        return c
+
+    def create(self, name="Panthers Fam", public=False):
+        r = self.as_user(self.owner).post("/api/pickem/leagues/", {"name": name, "is_public": public},
+                                          content_type="application/json")
+        self.assertEqual(r.status_code, 201, r.content)
+        return r.json()
+
+    def test_private_league_by_invite_code_only(self):
+        league = self.create()
+        code, lid = league["invite_code"], league["id"]
+        self.assertEqual(len(code), 8)
+        stranger = self.as_user(self.stranger)
+        self.assertEqual(stranger.get(f"/api/pickem/leagues/{lid}/").status_code, 404)     # can't probe ids
+        self.assertEqual(stranger.post(f"/api/pickem/leagues/{lid}/join/").status_code, 404)
+
+        friend = self.as_user(self.friend)
+        preview = friend.get(f"/api/pickem/leagues/invite/?code={code.lower()}").json()   # codes ignore case
+        self.assertEqual((preview["name"], preview["is_member"], preview["invite_code"]), ("Panthers Fam", False, None))
+        joined = friend.post("/api/pickem/leagues/invite/", {"code": code}, content_type="application/json").json()
+        self.assertEqual([m["name"] for m in joined["members"]], ["Keep Pounding", "Friend"])
+        self.assertNotIn("@", str(joined))
+
+    def test_guests_can_preview_but_must_sign_in_to_join(self):
+        league = self.create()
+        guest = self.as_user(None)
+        self.assertEqual(guest.get(f"/api/pickem/leagues/invite/?code={league['invite_code']}").status_code, 200)
+        r = guest.post("/api/pickem/leagues/invite/", {"code": league["invite_code"]}, content_type="application/json")
+        self.assertIn(r.status_code, (401, 403))
+
+    def test_public_league_is_listed_and_joinable(self):
+        league = self.create("Open Panthers League", public=True)
+        stranger = self.as_user(self.stranger)
+        listed = stranger.get("/api/pickem/leagues/?q=open").json()["public"]
+        self.assertEqual([(lg["name"], lg["member_count"], lg["invite_code"]) for lg in listed],
+                         [("Open Panthers League", 1, None)])
+        self.assertTrue(stranger.post(f"/api/pickem/leagues/{league['id']}/join/").json()["is_member"])
+        self.assertEqual(len(stranger.get("/api/pickem/leagues/").json()["mine"]), 1)
+
+    def test_standings_use_the_same_site_wide_picks(self):
+        league = self.create()
+        self.as_user(self.friend).post("/api/pickem/leagues/invite/", {"code": league["invite_code"]},
+                                       content_type="application/json")
+        for user, pts in ((self.owner, 10), (self.friend, 17), (self.stranger, 20)):
+            Pick.objects.create(game=self.game, owner=user, picked_team="CAR", result="win", points=pts)
+        board = self.as_user(self.owner).get(f"/api/pickem/leagues/{league['id']}/standings/?season=2026").json()
+        self.assertEqual([(r["rank"], r["name"]) for r in board["rows"]], [(1, "Friend"), (2, "Keep Pounding")])
+        self.assertEqual(board["me"]["rank"], 2)                       # the stranger isn't in this league
+
+    def test_owner_powers(self):
+        league = self.create()
+        lid, old_code = league["id"], league["invite_code"]
+        friend = self.as_user(self.friend)
+        friend.post("/api/pickem/leagues/invite/", {"code": old_code}, content_type="application/json")
+        owner = self.as_user(self.owner)
+
+        self.assertEqual(friend.patch(f"/api/pickem/leagues/{lid}/", {"name": "Mine now"},
+                                      content_type="application/json").status_code, 404)
+        self.assertEqual(owner.patch(f"/api/pickem/leagues/{lid}/", {"name": "Keep Pounding Crew"},
+                                     content_type="application/json").json()["name"], "Keep Pounding Crew")
+        new_code = owner.post(f"/api/pickem/leagues/{lid}/new-code/").json()["invite_code"]
+        self.assertNotEqual(new_code, old_code)
+        self.assertEqual(self.as_user(self.stranger).get(f"/api/pickem/leagues/invite/?code={old_code}").status_code, 404)
+
+        after = owner.post(f"/api/pickem/leagues/{lid}/remove/", {"member": self.friend.id},
+                           content_type="application/json").json()
+        self.assertEqual([m["name"] for m in after["members"]], ["Keep Pounding"])
+        r = owner.post(f"/api/pickem/leagues/{lid}/leave/")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Delete it", r.json()["detail"])
+        self.assertEqual(owner.delete(f"/api/pickem/leagues/{lid}/").status_code, 204)
+
+    def test_limits_and_name_rules(self):
+        from pickem import leagues
+        with self.assertRaises(services.PickemError):
+            leagues.create_league(self.owner, "x")
+        with self.assertRaises(services.PickemError):
+            leagues.create_league(self.owner, "email@me.com")
+        lg = leagues.create_league(self.owner, "Tiny League")
+        original = leagues.MAX_MEMBERS
+        leagues.MAX_MEMBERS = 1
+        try:
+            with self.assertRaises(services.PickemError):
+                leagues.join(self.friend, lg)
+        finally:
+            leagues.MAX_MEMBERS = original
+
+
 class BetaSwitchTests(TestCase):
     def test_beta_until_an_admin_flips_it_and_the_flip_is_logged(self):
         User = get_user_model()

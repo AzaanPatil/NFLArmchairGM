@@ -89,6 +89,43 @@ class Game(models.Model):
         return self.home_team if self.home_score > self.away_score else self.away_team
 
 
+class League(models.Model):
+    """
+    A group of fans comparing the same picks (Phase 13.4). One set of
+    picks per fan counts everywhere, so a league is just a member list
+    plus standings over the site-wide picks.
+
+    Leagues carry over from season to season (same friends, new year).
+    Standings are per season, so past seasons are the league's archive.
+
+    Private: joined only by invite code/link, visible only to members.
+    Public: listed for anyone to browse and join. The owner manages it.
+    """
+
+    name = models.CharField(max_length=40)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="owned_leagues")
+    is_public = models.BooleanField(default=False)
+    invite_code = models.CharField(max_length=12, unique=True)
+    members = models.ManyToManyField(settings.AUTH_USER_MODEL, through="LeagueMembership",
+                                     related_name="pickem_leagues")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return f"{self.name} ({'public' if self.is_public else 'private'})"
+
+
+class LeagueMembership(models.Model):
+    league = models.ForeignKey(League, on_delete=models.CASCADE, related_name="memberships")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="league_memberships")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["league", "user"], name="one_membership_per_league")]
+
+
 class Pick(models.Model):
     """
     One fan's pick on one game (Phase 13.2): a team, plus an optional

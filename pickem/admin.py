@@ -1,6 +1,22 @@
 from django.contrib import admin
 
-from pickem.models import Game, Pick, PickemSeason
+from pickem.models import Game, League, LeagueMembership, Pick, PickemSeason
+
+
+class LeagueMembershipInline(admin.TabularInline):
+    model = LeagueMembership
+    raw_id_fields = ["user"]
+    extra = 0
+
+
+@admin.register(League)
+class LeagueAdmin(admin.ModelAdmin):
+    """Admins can rename or delete a league with an offensive name."""
+    list_display = ["name", "owner", "is_public", "invite_code", "created_at"]
+    list_filter = ["is_public"]
+    search_fields = ["name", "invite_code"]
+    raw_id_fields = ["owner"]
+    inlines = [LeagueMembershipInline]
 
 
 @admin.register(Pick)

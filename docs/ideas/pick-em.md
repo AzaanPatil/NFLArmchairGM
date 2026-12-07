@@ -173,6 +173,35 @@ real test run, so it's polished for a full launch in September 2027.
   - **Live check** (rolled back) on real Week 13 finals: three fans with
     different guess accuracy ranked 260 / 221 / 132 points, and no email
     appeared anywhere in the payload.
+- ✅ **13.4 done (2026-12-07).** Leagues (`pickem/leagues.py`):
+  - **Persistence:** leagues carry over between seasons; standings are
+    per season, so past seasons are each league's archive.
+  - **Standings** are the leaderboard narrowed to members, using the
+    same site-wide picks.
+  - **Private:** joined by an 8-character invite code (no 0/O/1/I,
+    case-insensitive), or a link carrying the code. Non-members get a
+    404, so private leagues can't be found by guessing ids.
+  - **Public:** listed and searchable for anyone, and any signed-in fan
+    can join.
+  - **Guests** can preview an invite ("sign in to join") but need an
+    account to join or create.
+  - **Owner:** rename, switch public/private, remove members, issue a
+    new invite code (the old one stops working), delete. The owner
+    can't leave; they delete the league instead. Admins can rename or
+    delete offensive leagues in the Django admin.
+  - **Limits:** 200 members per league, 20 leagues per fan. Names are
+    3–40 characters, with no emails.
+  - **API** under `/api/pickem/leagues/`:
+
+    | Endpoint | What it does |
+    |---|---|
+    | `leagues/` | your leagues, plus public ones (`?q=` search); POST creates one |
+    | `invite/?code=` (GET) / `invite/` (POST) | preview an invite, or join with it |
+    | `<id>/` | view; PATCH (owner) edits; DELETE (owner) deletes |
+    | `<id>/standings/` | league standings |
+    | `<id>/join/`, `leave/`, `remove/`, `new-code/` | membership and owner actions |
+
+  - **Tests:** 6 new league tests; Pick'em is at 24 Django tests.
 
 ## Decided in 13.2 (by the user, 2026-12-07)
 - **Score bonus: Option B tiers.** The user rejected a sliding scale
