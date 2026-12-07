@@ -101,7 +101,21 @@ On top of any host: a domain, about $10–15/year.
 ## Decisions for the user
 1. **Host:** Render (recommended), Railway, or a VPS.
 2. **Budget:** about $15–20/month plus the domain. Is that OK?
-3. **Domain name.** Heads-up: "NFL" is a trademark the league actively
+3. **Domain name → renaming the site (decided 2026-12-07).** The user
+   will rename the site entirely. The scope has outgrown "Armchair GM",
+   which stays as the name of that tab, and the new name should stay
+   clear of the NFL. The name is not chosen yet. Ideas so far:
+   - Second Guess
+   - Go For It
+   - Pylon
+   - Fourth Down
+   - Huddle
+   - Cap & Clock
+   - Sideline Sandbox
+
+   Many short `.com` names are taken; `.football` endings are an
+   option. Run a trademark search (tmsearch.uspto.gov) before choosing.
+   Background on the original concern: "NFL" is a trademark the league actively
    protects. A domain with "NFL" in it risks a complaint or takedown,
    even with the "not affiliated" footer. It may be worth picking a
    name without it. (This is a risk to weigh, not legal advice.)
