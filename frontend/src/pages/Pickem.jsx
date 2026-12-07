@@ -82,6 +82,10 @@ export default function Pickem({ isAuthenticated, tier }) {
   const info = seasons.find((s) => s.season === season) || seasons[0];
 
   async function toggleSeason() {
+    const ask = info.is_public
+      ? `Move the ${info.season} Pick'em back to beta? Only admins will see it until you make it public again.`
+      : `Make the ${info.season} Pick'em public? Everyone, Guests included, will be able to see it and pick.`;
+    if (!window.confirm(ask)) return;
     await pickem.setSeasonPublic(info.season, !info.is_public);
     loadSeasons();
   }

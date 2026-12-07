@@ -83,6 +83,32 @@ class SyncTests(TestCase):
         with self.assertRaises(CommandError):
             call_command("sync_games", "--season", "2026", "--week", "4", "--postseason")
 
+    def test_watch_runs_the_schedule_first_then_live_and_survives_failures(self):
+        """13.6: --watch stands in for Celery Beat on a machine without Redis."""
+        from io import StringIO
+        from unittest import mock
+        from pickem.management.commands import sync_games as cmd
+
+        empty = {"created": 0, "updated": 0, "weeks": 0, "errors": []}
+        calls, naps = [], []
+        live_results = iter([RuntimeError("ESPN down"), empty])
+
+        def fake_live():
+            calls.append("live")
+            nxt = next(live_results)
+            if isinstance(nxt, Exception):
+                raise nxt
+            return nxt
+
+        with mock.patch.object(cmd, "sync_schedule", lambda season: calls.append("schedule") or empty), \
+             mock.patch.object(cmd, "sync_live", fake_live), \
+             mock.patch.object(cmd.Command, "sleep", staticmethod(naps.append)):
+            out, err = StringIO(), StringIO()
+            call_command("sync_games", "--watch", "--every", "5", "--rounds", "3", stdout=out, stderr=err)
+        self.assertEqual(calls, ["schedule", "live", "live"])
+        self.assertEqual(naps, [300, 300])                     # no nap after the last round
+        self.assertIn("retrying next round", err.getvalue())
+
 
 class PickApiTests(TestCase):
     """The 13.2 API, end to end through the test client. Season 2026 is made public unless a test says otherwise."""

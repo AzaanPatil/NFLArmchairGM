@@ -234,6 +234,83 @@ real test run, so it's polished for a full launch in September 2027.
     own membership (the filter and the count shared one join). It now
     filters through a subquery, with a regression test; Pick'em is at 25
     Django tests.
+- 🚧 **13.6 started (2026-12-07): the admin test in Week 14.**
+  - **What this machine is missing:** it has no Redis, so the Celery Beat
+    score jobs never run, and no `.env`, so Google/Apple sign-in can't
+    work.
+  - **Added so the test can run anyway:**
+    - `sync_games --watch` does both scheduled jobs in one terminal:
+      live scores every 10 minutes (`--every N` to change) and the full
+      schedule every 6 hours. A failed sync is reported and retried next
+      round. 1 new test; Pick'em is at 26 Django tests.
+    - The Vite dev server now also forwards `/admin` and `/static` to
+      Django, so signing in at `localhost:5173/admin/login/` signs you
+      into the site too.
+    - "Make public" / "Move back to beta" now ask before flipping.
+  - **Rehearsed** on a scratch copy of the database (Playwright, phone
+    and desktop):
+    - Admin sign-in lands on the tab, which shows the beta chip, the
+      "Make public" button and the display-name prompt.
+    - A Week 14 pick saves.
+    - Cancelling the confirm keeps the season in beta. Accepting makes
+      it public, and a Guest then sees the games. "Move back to beta"
+      works.
+    - No overflow and no page errors.
+  - **Dev database:** every 2026 game is synced and current as of
+    2026-12-07. There are no accounts yet.
+
+### 13.6 runbook: the Week 14 admin test (Thu Dec 10 to Mon Dec 14)
+**One-time setup:** `py manage.py createsuperuser`. This is your local
+admin; the password is only for this machine.
+
+**Each session, in three terminals:**
+1. `py manage.py runserver 8001`
+2. `cd frontend` then `npm run dev`
+3. `py manage.py sync_games --watch`. Leave it running while games are
+   on (it's fine all week). Ctrl+C stops it.
+
+**Sign in:** go to `http://localhost:5173/admin/login/?next=/%3Ftab%3Dpickem`.
+Use `localhost`, not `127.0.0.1`; the sign-in cookie belongs to one name.
+
+**Things to try:**
+- [ ] Pick a display name when the tab asks.
+- [ ] Pick all 15 Week 14 games before Thu 8:15 PM ET, with a few score
+      guesses.
+- [ ] Change a pick and clear one. Check that MIN @ NE locks at kickoff
+      on Thursday.
+- [ ] While a game is on, scores update within about 10 minutes (watch
+      terminal 3).
+- [ ] At the final whistle the card shows win or loss and the points.
+      The leaderboard and the summary bar agree.
+- [ ] **Guest carry-over:** in a private window, pick a few games as a
+      Guest, then sign in at the admin login in that window. Those picks
+      are yours, and any game you had already picked keeps your
+      account's pick.
+- [ ] **Leagues:** create one, open the invite link in a private window
+      (it shows the "You're invited" preview), rename it, issue a new
+      code.
+- [ ] **Phone:** use your browser's device mode (F12, then the phone
+      icon), or see "Real phone" below.
+- [ ] Note anything that feels off, for fixes before Week 15.
+
+**Real phone (optional, not yet tried):**
+- Run `npm run dev -- --host` instead of step 2. Your phone, on the same
+  Wi-Fi, opens the `Network:` address Vite prints, with `?tab=pickem`
+  on the end.
+- A Guest works with no other changes.
+- Signing in on the phone also needs this line in `.env`, with your PC's
+  address:
+  `CSRF_TRUSTED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://<PC-IP>:5173`
+- `--host` exposes the dev server to your home network, so stop it when
+  you're done.
+
+**Flip public:** press "Make public" on the Pick'em tab, before Week 15
+kicks off on Thu Dec 17. Everyone who can reach the site sees it at
+once, and "Move back to beta" undoes it.
+**Real fans need hosting:** the site only runs on this machine, so
+fans outside it need it deployed first, with Google/Apple keys and a
+Redis worker (or `--watch`) for scores. That is its own step, not part
+of 13.6.
 
 ## Decided in 13.2 (by the user, 2026-12-07)
 - **Score bonus: Option B tiers.** The user rejected a sliding scale

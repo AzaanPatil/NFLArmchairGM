@@ -20,6 +20,17 @@ export default defineConfig({
         target: "http://127.0.0.1:8001",
         changeOrigin: true,
       },
+      // Django admin (and its CSS) on the same origin, so signing in at
+      // /admin/login/ also signs you into the site -- the local way in
+      // while Google/Apple keys aren't set up (Phase 13.6 admin test).
+      "/admin": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
+      "/static": {
+        target: "http://127.0.0.1:8001",
+        changeOrigin: true,
+      },
     },
   },
 });
