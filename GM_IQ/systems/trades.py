@@ -92,7 +92,7 @@ def _prepare_stats(stats_df: pd.DataFrame) -> pd.DataFrame:
 
 def _resolve_player_at_trade(row, stats_df: pd.DataFrame, directory) -> tuple[tuple | None, str | None]:
     """
-    -> ((stats_name, position, age_at_trade), None) or (None, reason).
+    -> ((stats_name, position, age_at_trade, birth_date), None) or (None, reason).
     stats_df must come from _prepare_stats.
     """
     season = int(row.season)
@@ -119,7 +119,8 @@ def _resolve_player_at_trade(row, stats_df: pd.DataFrame, directory) -> tuple[tu
         age = float(latest["age"]) + (season - int(latest["season"]))
     if age is None:
         return None, NO_AGE
-    return (str(latest["player_name"]), str(latest["position"]), age), None
+    birth_date = person.get("birth_date") if person else None
+    return (str(latest["player_name"]), str(latest["position"]), age, birth_date), None
 
 
 def price_trade_assets(trades_df: pd.DataFrame, stats_df: pd.DataFrame, model, benchmarks: dict,
@@ -129,6 +130,7 @@ def price_trade_assets(trades_df: pd.DataFrame, stats_df: pd.DataFrame, model, b
       value           JJ-chart points, NaN when the asset can't be priced
       asset_kind      "pick" or "player"
       position, age   for a priced player
+      stats_name      his name in the stats cache, birth_date (when known)
       unpriced_reason why a player couldn't be priced (else None)
     The player directory loads only if there's a player asset to price.
     """
@@ -139,6 +141,8 @@ def price_trade_assets(trades_df: pd.DataFrame, stats_df: pd.DataFrame, model, b
     out["value"] = float("nan")
     out["position"] = None
     out["age"] = float("nan")
+    out["stats_name"] = None
+    out["birth_date"] = None
     out["unpriced_reason"] = None
 
     picks = out["asset_kind"] == "pick"
@@ -157,12 +161,14 @@ def price_trade_assets(trades_df: pd.DataFrame, stats_df: pd.DataFrame, model, b
         if resolved is None:
             out.at[idx, "unpriced_reason"] = reason
             continue
-        stats_name, position, age = resolved
+        stats_name, position, age, birth_date = resolved
         report = model.value_report(stats_name, position, age, stats_for_model, benchmarks,
                                     current_year=int(r.season), stats_index=stats_index, memo=memo)
         out.at[idx, "value"] = float(report["current_jj_value"])
         out.at[idx, "position"] = position
         out.at[idx, "age"] = age
+        out.at[idx, "stats_name"] = stats_name
+        out.at[idx, "birth_date"] = birth_date
     return out
 
 

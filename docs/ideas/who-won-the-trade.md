@@ -1,7 +1,7 @@
 # Who Won the Trade?
 
 **Status:** 🚧 building (Phase 15). Approved 2026-12-08 (order, both views,
-famous trades list, admin-only beta first). 15.1 done.
+famous trades list, admin-only beta first). 15.1 and 15.2 done.
 
 ## The idea
 Grade any real trade (from history) or hypothetical trade with a letter
@@ -48,48 +48,68 @@ will say when a grade is picks-only.
 | 15.4 | **Trades tab** (built for phones first). Search and browse real trades, view a trade's grade card, and build your own trade to grade. Each graded trade gets a share link, and the card is laid out to look good in a screenshot. A share image for link previews can come later. |
 | 15.5 | **Beta switch.** A reusable on/off switch for whole features, so this tab and the later phases start admin-only and an admin can make them public from the dashboard. Changes are audit-logged, like the mock draft years. |
 
-### Validation list for 15.2
-Trades with a clear public verdict, which the grades should agree with:
-- 2012 RG3 trade: Rams won.
-- 2018 Khalil Mack to the Bears.
-- 2019 Minkah Fitzpatrick to the Steelers: Steelers won.
-- 2019 Laremy Tunsil to the Texans.
-- 2020 Jamal Adams to Seattle: Jets won.
-- 2021 Stafford–Goff swap: Rams won the Super Bowl that season.
-- 2022 Russell Wilson to Denver: Seattle won.
-- 2022 Tyreek Hill to Miami.
-- 2022 Deshaun Watson to Cleveland: Houston won.
-
 ## Decisions (✅ all approved by the user, 2026-12-08)
 1. ✅ Show both views, "At the time" and "With hindsight".
 2. ✅ A hand-picked famous trades list, about 20 trades, each with a
    source link.
 3. ✅ Admin-only beta first, until the user has looked over the grades.
 
-## Design notes for 15.2 (found in 15.1)
-- **Future picks "at the time":** nflverse fills in each pick's final
-  slot, even for picks traded a year ahead. At the time of the trade
-  nobody knew it. So "At the time" values a pick whose draft hadn't been
-  set yet (pick year later than the trade date's year) at its round's
-  midpoint. "With hindsight" uses the real slot. (The GM Tracker still
-  uses the real slot; revisit when its grades are reviewed.)
-- **Players the model can't value** (mostly offensive linemen, whom
-  ESPN's stats don't cover, and kickers): fall back to what the market
-  paid. Use the player's latest contract before the trade (OTC history),
-  or his draft slot if he was still on his rookie deal. The card labels
-  these values as estimates.
-- **Picks with hindsight:** each pick row names the player drafted with
-  it. Rank that player's career value within his draft class, and value
-  the pick at the slot he'd go in a redraft (with the maturity
-  adjustment for young classes). The same idea powers Hindsight Redraft
-  (Phase 18).
+## How a trade is graded (15.2)
+Code: `Market_IQ/systems/trade_grades.py`; its docstring has the full
+rules. Everything is in Jimmy Johnson chart points, the currency teams
+trade picks in.
+
+**At the time** (what each side was worth on the trade date):
+- **Picks:** the real slot if that draft's order was set by the trade
+  date. Otherwise the middle of the round, since nobody knew the slot yet.
+- **Players:** the price teams actually pay in picks for a player of his
+  worth (value model) and age. The price curve was fitted on 352 real
+  trades of one player for picks. It prices those trades to a median of
+  18 points. What the data showed:
+  - Teams pay for talent. Salary didn't explain prices: neither worth
+    minus contract nor a penalty for overpay fit.
+  - The price is steep, like the pick chart. A star costs far more than
+    two good starters.
+  - Each year past 27 cuts the price by about a third, because a trade
+    buys the years a player has left. That's why 33-year-old QBs go for
+    3rd-round picks.
+
+**With hindsight** (what each side turned out to be):
+- **Picks:** where the player taken with the pick would go in a redraft
+  of his class (`redraft_ranks()` in Draft_IQ, which Phase 18 will reuse).
+  A pick the team traded away again counts at its chart value that day.
+  (Example: San Francisco's 2020 #13, which became Tristan Wirfs for
+  Tampa Bay.)
+- **Players:** the same price for what he showed while playing for the
+  team that got him. It's scaled by his share of two full seasons of
+  games for them.
+
+**Grade:** each team's net gain. Near zero is a B for both teams; then
+B+/B- from 150 points, A-/C from 350, A/D from 700, and A+/F from
+1,200. Trades moving under 100 points are "too small to grade".
+
+**Not graded:** a trade that includes a player the model can't value.
+That means no stats: offensive linemen, kickers, and anyone traded
+before 2015. Depth players count as 0 instead of blocking the grade:
+veterans paid under 1.5% of the cap, and rookies drafted after round 3.
+Contract and draft-slot estimates were tried and rejected: Favre and
+Carson Palmer came out worth about 4,700 points, and Greg Robinson was
+priced as a #2 pick.
+
+**Known limits:**
+- The value model underrates stars, running backs and defensive
+  tackles. Sharpening it is on the roadmap.
+- A big contract dumped on another team counts in full, since salary
+  doesn't enter the price. Example: Goff in the Stafford trade.
+- A "both teams won" trade still gets one winner, because championships
+  aren't counted.
 
 ## Existing code it reuses
 - **Historical trades:** `content.Trade` (nflverse, 2002–present)
 - **Grading:** the GM_IQ trades leg (Phase 9.4), which values picks with
   the JJ chart and players with the value model
-- **Hindsight for picks:** `content.DraftPick` career values and
-  `pick_value_vs_expectation()` (Draft_IQ)
+- **Hindsight for picks:** the class-quality player scores in Draft_IQ
+  (`redraft_ranks()`, new in 15.2)
 - **Hypothetical trades:** `/api/trade/evaluate/`
 
 ## Progress
@@ -132,3 +152,47 @@ Trades with a clear public verdict, which the grades should agree with:
       `compute_gm_indices` (or `load_site_data`) runs there.
   - **Tests:** 10 new in `tests/test_players.py`; the 15 existing trade
     and FA index tests still pass.
+- ✅ **15.2 done (2026-12-08): the grader.**
+  - **Code:** `Market_IQ/systems/trade_grades.py` (pure Python), plus
+    `redraft_ranks()` in `Draft_IQ/systems/class_quality.py`.
+    `price_trade_assets()` now also returns each player's stats name and
+    birth date.
+  - **Coverage (all 1,675 real trades):**
+    - Every pick-only trade since 2002 can be graded.
+    - Since 2015, 80% of all trades can be graded.
+    - The rest say "Not graded yet" and name the player we can't value.
+  - **Grade spread:** at the time, 74% of graded sides are a B, because
+    most trades are pick swaps priced by the chart. With hindsight, 35%
+    are. A+ or F: 2% at the time, 5% with hindsight.
+  - **How it was calibrated (in order):**
+    1. Pricing players at the value model's points gave about 22% A+
+       and 22% F.
+    2. Surplus value (worth minus contract) made every star trade a loss.
+    3. The real price data showed what matters: talent, a steep curve
+       and age, but not salary.
+  - **Checked against 18 trades with a public verdict.** Of the 14 with
+    a clear winner, 12 agree on the hindsight winner: RG3, Minkah
+    Fitzpatrick, Jamal Adams, Russell Wilson, Deshaun Watson, Brock
+    Osweiler, Christian McCaffrey, Amari Cooper, A.J. Brown, Frank
+    Clark, Aaron Rodgers and Sam Bradford.
+    - **Misses:** DeForest Buckner (the model underrates DTs) and Carson
+      Wentz.
+    - **The 4 "both teams won" trades:** Diggs and Ramsey come out
+      nearly even. Stafford (the Goff contract) and Tyreek Hill each get
+      one winner.
+  - **Disagreements between the views, the fun part:**
+    - Denver and Cleveland look fine on the day of the Wilson and
+      Watson trades, and lose badly with hindsight.
+    - Fitzpatrick: a Miami win at the time, a Pittsburgh win with
+      hindsight.
+  - **Tests:** 14 new in `tests/test_trade_grades.py`. Four of them
+    check real trades against their verdicts. pytest: 243 pass.
+  - **Follow-up for the GM Tracker (admin beta, not changed yet):** its
+    trade score still prices players at the value model's raw points
+    and future picks at their final slot. 15.2 showed raw points run
+    several times what teams pay in picks, which favors GMs who trade
+    for players. Switching it to the grader's "at the time" values is a
+    small change plus a recompute.
+  - **Speed:** grading all trades takes about a minute, so 15.3 stores
+    the results in the database with a compute command, as the GM
+    indices do.

@@ -122,10 +122,11 @@ def _load_adjustments() -> tuple[dict, dict]:
 # Scoring
 # ---------------------------------------------------------------------------
 
-def _prepare(draft_df: pd.DataFrame) -> pd.DataFrame:
-    """Add player_score, pos_group, adjustment flags to the raw picks."""
+def _prepare(draft_df: pd.DataFrame, max_pick: Optional[int] = _MAX_PICK) -> pd.DataFrame:
+    """Add player_score, pos_group, adjustment flags to the raw picks (max_pick=None keeps every pick)."""
     df = draft_df.copy()
-    df = df[df["pick"] <= _MAX_PICK]
+    if max_pick is not None:
+        df = df[df["pick"] <= max_pick]
 
     for col in ("w_av", "allpro", "probowls"):
         df[col] = pd.to_numeric(df[col], errors="coerce").fillna(0.0)
@@ -274,6 +275,49 @@ def pick_value_vs_expectation(
         "hit": contribution >= slot_exp,
         "maturity": maturity,
     }
+
+REDRAFT_EARLY_SEASONS = 3   # a class with fewer completed seasons is an "early read"
+
+
+def redraft_ranks(draft_df: pd.DataFrame, season: int, _prepared_all: Optional[pd.DataFrame] = None) -> pd.DataFrame:
+    """
+    Phase 15.2 (and Phase 18's Hindsight Redraft): one class, every pick
+    (comp picks past #224 included), re-ranked by what the player became.
+
+    The score is this module's existing player contribution (weighted AV
+    plus All-Pro, Pro Bowl and Hall of Fame credit, with the curated
+    off-field penalties). Every pick in a class has the same maturity, so
+    ranking raw contributions within the class is the same as ranking
+    projected ones: no new math.
+
+    Returns one row per pick: pick, player_name, pos_group, contribution,
+    redraft_slot (1 = best player in the class), and status:
+      FINAL    at least REDRAFT_EARLY_SEASONS completed seasons
+      EARLY    played, but fewer seasons than that (a rough read)
+      NO DATA  not played yet (or not drafted yet)
+    """
+    prepared = _prepared_all if _prepared_all is not None else _prepare(draft_df, max_pick=None)
+    cls = prepared[prepared["season"] == season]
+    cols = ["pick", "player_name", "pos_group", "contribution", "redraft_slot", "status"]
+    if cls.empty:
+        return pd.DataFrame(columns=cols)
+
+    expected = _expectation_curve(prepared[prepared["pick"] <= _MAX_PICK], center_year=season)
+    # Picks past the curve's end use its last slot for the off-field penalty.
+    capped = cls.assign(pick=cls["pick"].clip(upper=_MAX_PICK))
+    contribution = [_contribution(r, expected) for _, r in capped.iterrows()]
+    out = pd.DataFrame({
+        "pick": cls["pick"].astype(int).to_numpy(),
+        "player_name": cls["pfr_player_name"].to_numpy(),
+        "pos_group": cls["pos_group"].to_numpy(),
+        "contribution": contribution,
+    }).sort_values(["contribution", "pick"], ascending=[False, True]).reset_index(drop=True)
+    out["redraft_slot"] = out.index + 1
+
+    elapsed = LAST_COMPLETED_SEASON - int(season) + 1
+    out["status"] = "NO DATA" if elapsed <= 0 else ("EARLY" if elapsed < REDRAFT_EARLY_SEASONS else "FINAL")
+    return out.sort_values("pick").reset_index(drop=True)[cols]
+
 
 def class_rankings(
     draft_df: pd.DataFrame,
