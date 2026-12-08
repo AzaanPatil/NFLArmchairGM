@@ -197,7 +197,7 @@ def gm_fa_index(
     from GM_IQ.systems.trades import gm_trades_index
 
     signings = gm_signings_index(tenures_df, history_df, stats_df, model, current_contracts_df)
-    trades = gm_trades_index(tenures_df, trades_df, stats_df, model, benchmarks)
+    trades = gm_trades_index(tenures_df, trades_df, stats_df, model, benchmarks, history_df=history_df)
 
     merged = signings.merge(trades, on="gm_id", how="outer", suffixes=("_signings", "_trades"))
     for col, default in [

@@ -43,4 +43,5 @@ urlpatterns = [
     path('api/coach/', include('coach.urls')),
     path('api/mockdraft/', include('mockdraft.urls')),
     path('api/pickem/', include('pickem.urls')),
+    path('api/trades/', include('trades.urls')),
 ]

@@ -29,14 +29,26 @@ def test_grade_bands_are_symmetric_and_even_is_b():
     assert tg.grade_for(None) is None and tg.grade_for(float("nan")) is None
 
 
-def test_market_price_rises_with_worth_falls_with_age_and_is_capped():
-    assert tg.market_price(1500, 27) > tg.market_price(1000, 27) > tg.market_price(500, 27)
-    assert tg.market_price(1500, 27) > tg.market_price(1500, 30) > tg.market_price(1500, 33)
-    # Younger than the data counts as 27; older than 35 counts as 35.
-    assert tg.market_price(1500, 22) == tg.market_price(1500, 27)
-    assert tg.market_price(1500, 40) == tg.market_price(1500, 35)
-    assert tg.market_price(1500, None) == tg.market_price(1500, 27)
-    assert tg.market_price(10_000, 27) == tg.MARKET_PRICE_CAP
+def test_market_price_rises_with_worth_falls_past_prime_and_is_capped():
+    assert tg.market_price(1500, 27, "WR") > tg.market_price(1000, 27, "WR") > tg.market_price(500, 27, "WR")
+    # Prime is the position's peak age + 1: WR 27, QB 31.
+    assert tg.market_price(1500, 27, "WR") > tg.market_price(1500, 30, "WR") > tg.market_price(1500, 33, "WR")
+    assert tg.market_price(1500, 22, "WR") == tg.market_price(1500, 27, "WR")   # no youth premium
+    assert tg.market_price(1500, 31, "QB") == tg.market_price(1500, 25, "QB")   # a 31-year-old QB is in his prime
+    assert tg.market_price(1500, 33, "QB") > tg.market_price(1500, 33, "WR")
+    assert tg.market_price(1500, 50, "WR") == tg.market_price(1500, 40, "WR")   # capped years past prime
+    assert tg.market_price(1500, None, "WR") == tg.market_price(1500, 20, "WR")
+    assert tg.market_price(10_000, 27, "QB") == tg.MARKET_PRICE_CAP
+
+
+def test_a_bad_contract_is_a_liability():
+    # Osweiler-like: paid ~1,824 a year on the model's scale, worth ~368, 3 years left -> 2 years count.
+    assert tg.liability(1824.0, 368.0, 3) == pytest.approx(tg.LIABILITY_RATE * (1824.0 - 368.0) * 2)
+    assert tg.liability(1824.0, 368.0, 1) == pytest.approx(tg.LIABILITY_RATE * (1824.0 - 368.0))
+    assert tg.liability(300.0, 900.0, 3) == 0.0          # underpaid: no liability
+    assert tg.liability(None, 900.0, 3) == 0.0           # no contract on file
+    assert tg.contract_years_left(pd.Series({"signed_year": 2016, "years": 4}), 2017) == 3
+    assert tg.contract_years_left(None, 2017) is None
 
 
 def _pick(**kw):
@@ -164,8 +176,11 @@ def test_redraft_ranks_reorder_a_class_by_what_players_became():
 def graded():
     from Market_IQ.data_scraping.scrape_trades import load_trades
     trades = load_trades()
-    picked = trades[trades["trade_id"].isin([503, 1630, 1639, 1192])]  # RG3, Russell Wilson, Deshaun Watson, Osweiler
-    return tg.grade_trades(picked)
+    # RG3, Russell Wilson, Deshaun Watson, Osweiler, Bryce Young
+    picked = trades[trades["trade_id"].isin([503, 1630, 1639, 1192, 1724])]
+    inputs = tg.load_grade_inputs()
+    assets, sides = tg.grade_trades(picked, inputs)
+    return assets, sides, tg.team_outcomes(assets, inputs)
 
 
 @pytest.mark.parametrize("trade_id, view, expected", [
@@ -175,5 +190,37 @@ def graded():
     (1192, "now", "CLE won"),    # Houston gave Cleveland a 2nd-round pick to take Brock Osweiler's contract
 ])
 def test_real_trades_match_their_public_verdicts(graded, trade_id, view, expected):
-    _, sides = graded
+    _, sides, _ = graded
     assert tg.verdict(sides[sides["trade_id"] == trade_id], view) == expected
+
+
+def test_one_team_can_win_on_value_while_both_get_their_qb(graded):
+    # Carolina gave Chicago a haul for #1 (Bryce Young), and Chicago used the
+    # Panthers' 2024 1st on Caleb Williams: a lopsided trade on value, but
+    # both teams got their starting QB out of it.
+    _, sides, outcomes = graded
+    bryce = sides[sides["trade_id"] == 1724]
+    assert tg.verdict(bryce, "now") == "CHI won"
+    got = outcomes[outcomes["trade_id"] == 1724].set_index("team")
+    assert tg.outcome_summary(outcomes[outcomes["trade_id"] == 1724]) == "Both teams got their starting QB"
+    assert got.loc["CAR", "outcome_player"] == "Bryce Young"
+    assert got.loc["CHI", "outcome_player"] == "Caleb Williams"
+
+
+def test_a_short_stint_is_not_getting_your_guy(graded):
+    # Russell Wilson started two seasons in Denver, then was released.
+    _, _, outcomes = graded
+    wilson = outcomes[outcomes["trade_id"] == 1630].set_index("team")
+    assert wilson.loc["DEN", "got_their_guy"] == False  # noqa: E712
+    assert "Russell Wilson" in wilson.loc["DEN", "outcome"]
+    assert wilson.loc["SEA", "got_their_guy"] == True  # noqa: E712
+    assert tg.outcome_summary(outcomes[outcomes["trade_id"] == 1630]) == "SEA got their guy"
+
+
+def test_outcome_summary_wording():
+    def o(*rows):
+        return pd.DataFrame(rows, columns=["team", "got_their_guy", "outcome_qb"])
+    assert tg.outcome_summary(o(("CAR", True, True), ("CHI", True, True))) == "Both teams got their starting QB"
+    assert tg.outcome_summary(o(("CAR", True, True), ("CHI", True, False))) == "Both teams got their guy"
+    assert tg.outcome_summary(o(("CAR", True, False), ("CHI", False, False))) == "CAR got their guy"
+    assert tg.outcome_summary(o(("CAR", None, False), ("CHI", False, False))) is None

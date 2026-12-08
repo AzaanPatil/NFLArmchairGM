@@ -179,18 +179,34 @@ def gm_trades(
     model,
     benchmarks: dict,
     directory=None,
+    history_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
     Per (gm_id, trade_id): net JJ value gained/given and hit (net > 0).
-    A trade with unpriceable assets on either side is still scored using
-    whatever assets DID price.
+
+    Phase 15.2: assets are valued "at the time" by the trade grader
+    (Market_IQ.systems.trade_grades): future picks at their round's
+    middle, players at the price teams really pay in picks. Before, players
+    were counted at the value model's raw points, which run several times
+    that price and favored GMs who traded for players.
+
+    A trade with unvalued assets on either side is still scored using
+    whatever assets DID price (an unvalued depth player counts as 0).
+    history_df: OTC contract history (loaded if a trade has a player and
+    it isn't given).
     """
+    from Market_IQ.systems.trade_grades import grade_inputs, value_assets
+
     tagged = tenure_rows(tenures_df, trades_df, team_col="gave", season_col="season")
     if tagged.empty:
         return pd.DataFrame(columns=["gm_id", "decision_weight", "trade_id", "season", "net_value", "hit"])
 
-    priced = price_trade_assets(trades_df[trades_df["trade_id"].isin(tagged["trade_id"].unique())],
-                                stats_df, model, benchmarks, directory)
+    subset = trades_df[trades_df["trade_id"].isin(tagged["trade_id"].unique())]
+    has_players = bool((subset["pick_round"].isna() & subset["pick_number"].isna()).any())
+    if history_df is None and not has_players:
+        history_df = pd.DataFrame(columns=["player_name", "team", "position", "signed_year", "cap_pct"])
+    inputs = grade_inputs(stats_df, model, benchmarks, directory=directory, history_df=history_df)
+    priced = value_assets(subset, inputs, hindsight=False).rename(columns={"value_then": "value"})
 
     rows = []
     for (gm_id, trade_id), grp in tagged.groupby(["gm_id", "trade_id"]):
@@ -217,9 +233,10 @@ def gm_trades_index(
     model,
     benchmarks: dict,
     directory=None,
+    history_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """Per gm_id: total_trades, hits, trades_hit_rate, trades_net_value_per_trade."""
-    trades = gm_trades(tenures_df, trades_df, stats_df, model, benchmarks, directory)
+    trades = gm_trades(tenures_df, trades_df, stats_df, model, benchmarks, directory, history_df)
     if trades.empty:
         return pd.DataFrame(columns=["gm_id", "total_trades", "hits", "trades_hit_rate", "trades_net_value_per_trade"])
 

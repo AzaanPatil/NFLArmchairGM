@@ -33,7 +33,7 @@ from sitecontrol.models import SiteDataLoad
 # Everything the steps read or run: the analysis packages (their code and
 # data folders) and the Django commands and tables they fill.
 FINGERPRINT_DIRS = ["Core", "Draft_IQ", "Market_IQ", "Player_IQ", "Coach_IQ", "GM_IQ", "Fantasy_IQ"]
-FINGERPRINT_APP_DIRS = ["content", "gm", "coach", "mockdraft", "sitecontrol"]
+FINGERPRINT_APP_DIRS = ["content", "gm", "coach", "mockdraft", "sitecontrol", "trades"]
 _SKIP_SUFFIXES = {".pyc", ".log", ".lock"}
 
 
@@ -68,6 +68,7 @@ def steps():
         ("import_transactions", [], False),
         ("import_gm_tenures", [], True),
         ("compute_gm_indices", [], True),
+        ("compute_trade_grades", [], True),
         # sync_coach_records deletes coaches (and their tree rows), so the
         # trees are re-imported after it.
         ("sync_coach_records", [], True),

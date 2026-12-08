@@ -1,7 +1,8 @@
 # Who Won the Trade?
 
 **Status:** 🚧 building (Phase 15). Approved 2026-12-08 (order, both views,
-famous trades list, admin-only beta first). 15.1 and 15.2 done.
+famous trades list, admin-only beta first). 15.1, 15.2 and 15.3 done;
+15.3b (famous trades and media grades) is next.
 
 ## The idea
 Grade any real trade (from history) or hypothetical trade with a letter
@@ -44,7 +45,8 @@ will say when a grade is picks-only.
 |---|---|
 | 15.1 | **Player ages and ids.** Download and cache nflverse's players file (credited to nflverse). Add a small lookup in `Core/` that gives a birth date and position from a PFR, ESPN or OTC id. The trade valuer uses it, matching by PFR id first and by name as a fallback. Measure how many player assets get priced before and after. Re-run `compute_gm_indices` and report how the GM Tracker changes. The value model's training data is left alone. |
 | 15.2 | **Grading.** A pure-Python grader (no Django) that gives each side of a trade a value, a letter grade and a one-line reason. It has two views: **At the time** (picks priced by the JJ chart, players by the value model as of the trade) and **With hindsight** (what each pick and player turned out to be). Grade cut-offs are set once from all real trades, then checked against trades with a clear public verdict (see the validation list below). |
-| 15.3 | **API.** Browse real trades by team, season or player. Each trade has its own page with both grades. Grade a hypothetical trade (wraps the existing `/api/trade/evaluate/`). A short hand-picked "famous trades" list, each with a source link. |
+| 15.3 | **Stored grades and API.** A `compute_trade_grades` command saves every trade's grades to the database (part of `load_site_data`). It also adds the **"Did they get their guy?"** outcome for each team (see below). API: browse real trades by team, season or player; one page per trade; grade a hypothetical trade. |
+| 15.3b | **Famous trades and media grades.** A hand-picked list of about 20 famous trades. For each, the grades ESPN, PFF, Fox Sports and other outlets gave at the time, if published: outlet, writer, date, the letter grade, and a link. Only the grade itself is copied, never article text, so the card can show "our grade vs the media" with credit. Kept in a reviewed file in the repo, like the GM tenures, with a `verified` flag; admins can add more in Django admin. Every grade is checked against its source; nothing is filled in from memory. |
 | 15.4 | **Trades tab** (built for phones first). Search and browse real trades, view a trade's grade card, and build your own trade to grade. Each graded trade gets a share link, and the card is laid out to look good in a screenshot. A share image for link previews can come later. |
 | 15.5 | **Beta switch.** A reusable on/off switch for whole features, so this tab and the later phases start admin-only and an admin can make them public from the dashboard. Changes are audit-logged, like the mock draft years. |
 
@@ -53,6 +55,26 @@ will say when a grade is picks-only.
 2. ✅ A hand-picked famous trades list, about 20 trades, each with a
    source link.
 3. ✅ Admin-only beta first, until the user has looked over the grades.
+
+## Added by the user (2026-12-08)
+- **Salary dumps:** a bad contract has negative trade value (Brock
+  Osweiler). Applied in 15.2 as the contract liability rule.
+- **Compare with the media:** show grades from ESPN, PFF, Fox Sports and
+  others next to ours (15.3b).
+- **"Both teams won":** in the Bryce Young trade, Carolina got fleeced
+  on value, but both teams got their franchise QB (Bryce Young, and
+  Caleb Williams with the 2024 #1). A value grade alone can't say that,
+  so each card adds an outcome lens:
+  - **"Did they get their guy?"** For each team's centerpiece (the main
+    player, or the player drafted with the main pick): did he become a
+    multi-season starter for them? Measured from games started by team
+    and season (stats cache, 2015 on, and the draft data). It's stated
+    as a plain fact ("became their starting QB for 3 seasons"), not a
+    judgment of how good he was.
+  - The card then reads, for example: "Chicago won on value. Both
+    teams got their starting QB."
+- **Free agency with fan polls:** a new idea, planned separately in
+  [free-agency-live.md](free-agency-live.md).
 
 ## How a trade is graded (15.2)
 Code: `Market_IQ/systems/trade_grades.py`; its docstring has the full
@@ -63,16 +85,23 @@ trade picks in.
 - **Picks:** the real slot if that draft's order was set by the trade
   date. Otherwise the middle of the round, since nobody knew the slot yet.
 - **Players:** the price teams actually pay in picks for a player of his
-  worth (value model) and age. The price curve was fitted on 352 real
-  trades of one player for picks. It prices those trades to a median of
-  18 points. What the data showed:
-  - Teams pay for talent. Salary didn't explain prices: neither worth
-    minus contract nor a penalty for overpay fit.
+  worth (value model), age and position. The price curve was fitted on
+  352 real trades of one player for picks. It prices those trades to a
+  median of 17 points. What the data showed:
+  - Teams pay for talent. A fairly paid player's salary doesn't move the
+    price.
   - The price is steep, like the pick chart. A star costs far more than
     two good starters.
-  - Each year past 27 cuts the price by about a third, because a trade
-    buys the years a player has left. That's why 33-year-old QBs go for
-    3rd-round picks.
+  - Age matters as much as talent. Each year past his prime cuts the
+    price by about 40%, because a trade buys the years he has left.
+    Prime means his position's peak age + 1, from Player_IQ's age
+    curves: QB 31, WR 27, RB 25. So a 33-year-old QB is still near his
+    prime, and old veterans at other positions go for 3rd-round picks.
+- **Bad contracts** (the user's rule, from Brock Osweiler): pay well
+  above a player's worth is a liability, so his value can go negative.
+  The liability is 0.14 × the yearly overpay × up to 2 years left.
+  Houston paid a 2nd-round pick to move Osweiler. Only 3 dumps are in
+  the data, too few to fit, so this rule is anchored on that trade.
 
 **With hindsight** (what each side turned out to be):
 - **Picks:** where the player taken with the pick would go in a redraft
@@ -82,7 +111,9 @@ trade picks in.
   Tampa Bay.)
 - **Players:** the same price for what he showed while playing for the
   team that got him. It's scaled by his share of two full seasons of
-  games for them.
+  games for them, minus his contract's liability against what he
+  actually gave them. Osweiler never played for Cleveland, so they ate
+  all of his.
 
 **Grade:** each team's net gain. Near zero is a B for both teams; then
 B+/B- from 150 points, A-/C from 350, A/D from 700, and A+/F from
@@ -196,3 +227,77 @@ priced as a #2 pick.
   - **Speed:** grading all trades takes about a minute, so 15.3 stores
     the results in the database with a compute command, as the GM
     indices do.
+- ✅ **GM Tracker switched (2026-12-08, the user's OK).** Its trade score
+  now uses the grader's "at the time" values: future picks at the round
+  middle, players at their market price, bad contracts as liabilities.
+  The dev database was recomputed.
+- **Changes after the user's review (2026-12-08):**
+  - **Bad-contract liability.** The data had missed salary dumps: the
+    log-scale fit can only use trades where picks went to the team
+    giving up the player, so the 3 dumps were left out. Osweiler now
+    reads "about even" on the day (a 2nd-round pick to move a bad
+    contract) and a Cleveland win with hindsight.
+  - **Age measured from each position's prime** instead of 27 for
+    everyone. Goff and Stafford now price about evenly at the time
+    (4,509 and 4,740), as that swap was seen.
+  - **Checked against the 18 verdict trades again:** 11 of 18, and 10 of
+    the 14 with a clear winner (12 before these changes).
+    - Fitzpatrick moved to "about even".
+    - Wentz flips to Indianapolis with hindsight: prime-based pricing
+      values his 2021 QB season highly. Also, a player his new team
+      traded on again (Indianapolis sent Wentz to Washington for picks)
+      isn't credited with that return, unlike a re-traded pick. Fixing
+      this is a 15.3 follow-up.
+    - The 4 "both teams won" trades are left for the outcome lens in
+      15.3.
+- **15.3 done (2026-12-08): stored grades, the outcome lens, and the API.**
+  - **New `trades` app** with three tables: `GradedTrade` (verdicts for
+    both views, the outcome line, the player names for search),
+    `GradedTradeSide` (each team's values, grades and outcome) and
+    `GradedTradeAsset` (every pick and player with how it was valued).
+  - **`manage.py compute_trade_grades`** (`--since` for a quicker
+    partial run) rebuilds the tables in one transaction. It takes
+    about 30 seconds for all 1,675 trades and runs in `load_site_data`
+    right after the GM indices.
+  - **"Did they get their guy?"** (`team_outcomes` in
+    `Market_IQ/systems/trade_grades.py`). For each team it checks every
+    player it got, and the player drafted with every pick it got and
+    used itself. A season counts if he started 9 or more games for that
+    team. The window is 5 seasons from the trade (or the draft).
+    - **Got their guy:** 3 starter seasons, or every season so far if
+      fewer have been played. No verdict until 2 seasons have been
+      played.
+    - **The headline** is a QB if they got one; otherwise whoever
+      started most. The line also adds "+N more starters".
+    - **Picks before 2015** use the draft data's career starter seasons
+      (the stats cache starts in 2015), and the text says "in his
+      career".
+    - **Trade summary line:** "Both teams got their starting QB", "Both
+      teams got their guy" or "SEA got their guy".
+    - **Checks:**
+      - Bryce Young trade: "CHI won", and "Both teams got their starting
+        QB".
+      - Russell Wilson trade: Denver gets "Russell Wilson was their
+        starting QB for 2 seasons, not a long-term answer". The summary
+        is "SEA got their guy".
+      - Stafford for Goff: "Both teams got their starting QB".
+  - **API** (admin only while in beta), at `/api/trades/`:
+    - `GET /api/trades/?team=&season=&player=&graded=true`: the team
+      filter follows relocations (LAR finds LA and STL).
+    - `GET /api/trades/<trade_id>/`: sides with the winner first, every
+      asset, and source credits.
+    - `POST /api/trades/grade/`: grades a trade that hasn't happened
+      (at-the-time view only).
+  - **On the dev DB:**
+    - At the time: 193 trades have a winner and 460 are about even.
+    - 531 are too small to grade and 491 aren't graded yet.
+    - 120 read "Both teams got their guy".
+  - **Tests:**
+    - 3 new outcome tests in `tests/test_trade_grades.py`, on the Bryce
+      Young trade, the Wilson trade and the wording.
+    - 9 tests in `trades/tests.py`: the real compute run on 2023 on,
+      admin-only access, filters, the detail page, the hypothetical
+      grader and its input checks.
+  - **Still open:** a player his new team traded on again (Wentz) isn't
+    credited with that return yet.
+

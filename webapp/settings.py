@@ -85,6 +85,7 @@ INSTALLED_APPS = [
     'coach',
     'mockdraft',
     'pickem',
+    'trades',
 ]
 
 MIDDLEWARE = [

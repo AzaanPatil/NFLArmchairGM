@@ -19,16 +19,23 @@ AT THE TIME: what each side was worth on the day of the trade.
         contract didn't track what was paid at all).
       - The price is steep, like the pick chart itself: a star costs far
         more than two good starters.
-      - Age matters as much as talent: each year past 27 cuts the price
-        by about a third (a trade buys the years a player has left). Old
-        veterans really do go for 3rd-round picks. Younger players count
-        as 27: good young players are rarely traded, so there's no data
-        to price a youth premium.
+      - Age matters as much as talent: each year past his prime (his
+        position's peak age + 1, from Player_IQ's age curves: QB 30, RB 24,
+        WR 26 ...) cuts the price by about 40%, because a trade buys the
+        years a player has left. Old veterans really do go for 3rd-round
+        picks, and a 33-year-old QB is still in his prime. Younger players
+        count as in their prime: good young players are rarely traded, so
+        there's no data to price a youth premium.
       - Fit: reduced major axis on the log scale (it allows for the
         model's own error), alternating with the age slope until both
         settle. It prices those trades to a median of 18 points.
-      - Salary was tested and left out: neither worth minus contract nor
-        a penalty for overpay fit the prices teams paid.
+      - Salary doesn't move the price of a fairly paid player (neither
+        worth minus contract nor an overpay penalty fit the prices). But a
+        contract far above his worth is a liability (liability()): the
+        user's rule from the Brock Osweiler salary dump, where Houston
+        paid a 2nd-round pick to move him. Only 3 such dumps are in the
+        data, so it's a stated rule anchored on Osweiler, not a fit. A
+        player's value can go negative.
   - A player the model can't value (no stats: mostly offensive linemen,
     kickers, and anyone traded before the 2015 stats start):
       - a depth player counts as 0: a veteran on under DEPTH_CAP_PCT of
@@ -62,8 +69,8 @@ Known limits:
   - The value model underrates stars, running backs and defensive
     tackles (it regresses toward average; sharpening it is on the
     roadmap), so a trade for one can grade worse than the public verdict.
-  - A big contract dumped on another team counts in full (Jared Goff in
-    the Stafford trade), since salary doesn't enter the price.
+  - Bad-contract liabilities are a rule anchored on one trade
+    (Osweiler), not fitted.
   - A "both teams won" trade (a Super Bowl for one side, a haul for the
     other) still gets one winner: championships aren't counted.
 """
@@ -89,11 +96,20 @@ NET_BANDS: list[tuple[float, str, str]] = [
 MINOR_TOTAL = 100.0          # JJ points moved (absolute, both sides); about one mid-3rd-round pick
 LEAGUE_MIN_CAP_PCT = 0.4     # league-minimum salary as % of the cap, when no contract is on file
 # Market price of a player in JJ points (fit 2026-12-08 on the 284 single-player-for-picks trades with a
-# positive price): exp(MARKET_LOG_C + MARKET_K * ln(worth) + MARKET_AGE_SLOPE * (age - 27)), capped.
-MARKET_LOG_C = -11.250
-MARKET_K = 2.613
-MARKET_AGE_SLOPE = -0.440    # per year past 27: x0.64
-MARKET_AGE_RANGE = (27.0, 35.0)  # younger counts as 27 (few good young players are ever traded, so no data), older as 35
+# positive price): exp(MARKET_LOG_C + MARKET_K * ln(worth) + MARKET_AGE_SLOPE * years_past_prime), capped.
+# years_past_prime = age - (his position's peak age + 1), from Player_IQ's age curves (QB 30, RB 24, WR 26,
+# OL 28 ...), kept to 0..MARKET_MAX_YEARS_PAST. Younger than that counts as 0: few good young players are
+# ever traded, so there's no data to price a youth premium.
+MARKET_LOG_C = -11.170
+MARKET_K = 2.596
+MARKET_AGE_SLOPE = -0.473    # per year past his prime: x0.62
+MARKET_MAX_YEARS_PAST = 8.0
+# A contract well above a player's worth is a liability (the user's point, 2026-12-08: Brock Osweiler had
+# negative trade value; Houston paid a 2nd-round pick to move him). Only 3 player-for-picks trades are such
+# dumps, too few to fit, so this is a stated rule anchored on Osweiler (about 400 points to move ~1,450 a
+# year of overpay with years left), not a fit.
+LIABILITY_RATE = 0.14
+LIABILITY_YEARS = 2          # at most this many years of the overpay count
 MARKET_PRICE_CAP = 6000.0    # two #1 overall picks; the curve isn't trusted beyond its data
 FULL_CREDIT_GAMES = 34       # two 17-game seasons
 HINDSIGHT_SEASONS = 5        # seasons after the trade that count toward a player's hindsight
@@ -107,11 +123,38 @@ NOW_REDRAFT, NOW_REDRAFT_EARLY, NOW_PRODUCTION, NOW_NO_GAMES, NOW_TOO_SOON, NOW_
     "redraft", "early redraft", "production", "never played for them", "too soon", "traded again")
 
 
-def market_price(worth: float, age: float | None) -> float:
-    """What teams pay in picks (JJ points) for a player of this worth (value model scale) and age."""
-    lo, hi = MARKET_AGE_RANGE
-    age = 27.0 if age is None or pd.isna(age) else min(hi, max(lo, float(age)))
-    log_price = MARKET_LOG_C + MARKET_K * math.log(max(float(worth), 1.0)) + MARKET_AGE_SLOPE * (age - 27.0)
+def contract_years_left(deal, season: int) -> float | None:
+    """Seasons left on a contract from `season` on (its signing year counts as year 1)."""
+    if deal is None or pd.isna(deal.get("years")) or pd.isna(deal.get("signed_year")):
+        return None
+    return float(max(0, int(deal["signed_year"]) + int(deal["years"]) - int(season)))
+
+
+def liability(cost: float | None, worth: float, years_left: float | None) -> float:
+    """
+    JJ points a bad contract costs whoever takes it on: LIABILITY_RATE x what he's paid above his worth
+    (both on the value model's scale) x up to LIABILITY_YEARS of it. 0 for a fair or cheap deal.
+    """
+    if cost is None or pd.isna(cost):
+        return 0.0
+    years = LIABILITY_YEARS if years_left is None else min(LIABILITY_YEARS, max(1.0, years_left))
+    return LIABILITY_RATE * max(0.0, float(cost) - float(worth)) * years
+
+
+def years_past_prime(age: float | None, position: str | None) -> float:
+    """Years past his position's peak age + 1 (0 when unknown or younger), capped at MARKET_MAX_YEARS_PAST."""
+    from Player_IQ.systems.age_curves import peak_age_for
+
+    if age is None or pd.isna(age):
+        return 0.0
+    peak = peak_age_for(position if isinstance(position, str) and position else "OTHER")
+    return min(MARKET_MAX_YEARS_PAST, max(0.0, float(age) - peak - 1.0))
+
+
+def market_price(worth: float, age: float | None, position: str | None = None) -> float:
+    """What teams pay in picks (JJ points) for a player of this worth (value model scale), age and position."""
+    log_price = (MARKET_LOG_C + MARKET_K * math.log(max(float(worth), 1.0))
+                 + MARKET_AGE_SLOPE * years_past_prime(age, position))
     return min(MARKET_PRICE_CAP, math.exp(log_price))
 
 
@@ -150,6 +193,22 @@ class GradeInputs:
     history_df: pd.DataFrame
     last_stats_season: int
     cap_now: float
+
+
+def grade_inputs(stats_df: pd.DataFrame, model, benchmarks: dict, directory=None,
+                 history_df: pd.DataFrame | None = None, draft_df: pd.DataFrame | None = None) -> GradeInputs:
+    """GradeInputs from data a caller already has (the GM index). Contract history loads if not given."""
+    meta = getattr(model, "_meta", None)
+    if history_df is None:
+        from Market_IQ.data_scraping.scrape_contract_history import load_history_cache
+        history_df = load_history_cache()
+    return GradeInputs(
+        stats_df=stats_df, model=model, benchmarks=benchmarks, directory=directory,
+        draft_df=draft_df if draft_df is not None else pd.DataFrame(),
+        history_df=history_df,
+        last_stats_season=int(stats_df["season"].max()) if len(stats_df) else 0,
+        cap_now=float(meta.get("cap_now", 300.0)) if isinstance(meta, dict) else 300.0,
+    )
 
 
 def load_grade_inputs() -> GradeInputs:
@@ -253,8 +312,12 @@ def _player_then(row, person, contracts: _Contracts) -> dict:
     cost = contracts.cost(deal) if deal is not None else None
 
     if pd.notna(row.value):
-        return {"worth_then": float(row.value), "cost_then": cost,
-                "value_then": market_price(float(row.value), row.age), "then_basis": THEN_MODEL}
+        worth = float(row.value)
+        years_left = contract_years_left(deal, season)
+        return {"worth_then": worth, "cost_then": cost, "years_left": years_left,
+                "liability_then": liability(cost, worth, years_left),
+                "value_then": market_price(worth, row.age, row.position) - liability(cost, worth, years_left),
+                "then_basis": THEN_MODEL}
 
     draft_year, draft_round = _draft_info(person)
     on_rookie_deal = person is not None and (
@@ -307,8 +370,11 @@ def _team_share(team_field: str, franchise: str) -> float:
 
 
 def _player_now(row, inputs: GradeInputs, prepared_stats: pd.DataFrame, stats_for_model, stats_index,
-                memo) -> dict:
-    """Hindsight: the market price of what he showed for the team that got him, times playing time."""
+                memo, cost_then: float | None = None, years_left: float | None = None) -> dict:
+    """
+    Hindsight: the market price of what he showed for the team that got him, times playing time,
+    minus the liability of his contract against what he actually gave them (all of it if he never played).
+    """
     season = int(row.season)
     if season > inputs.last_stats_season:
         return {"now_basis": NOW_TOO_SOON}
@@ -318,7 +384,8 @@ def _player_now(row, inputs: GradeInputs, prepared_stats: pd.DataFrame, stats_fo
     shares = mine["team"].map(lambda t: _team_share(t, franchise)) if not mine.empty else pd.Series(dtype=float)
     games = float((pd.to_numeric(mine["games"], errors="coerce").fillna(0) * shares).sum()) if not mine.empty else 0.0
     if games <= 0:
-        return {"value_now": 0.0, "now_basis": NOW_NO_GAMES, "games_for_them": 0.0}
+        return {"value_now": -liability(cost_then, 0.0, years_left), "now_basis": NOW_NO_GAMES,
+                "games_for_them": 0.0}
 
     last = int(mine.loc[shares > 0, "season"].max())
     age = age_on(row.birth_date, date(last, 12, 31)) if isinstance(row.birth_date, str) else None
@@ -329,7 +396,9 @@ def _player_now(row, inputs: GradeInputs, prepared_stats: pd.DataFrame, stats_fo
     worth = float(report["current_jj_value"])
     playing_time = min(1.0, games / FULL_CREDIT_GAMES)
     return {"worth_now": worth, "games_for_them": games,
-            "value_now": market_price(worth, row.age) * playing_time, "now_basis": NOW_PRODUCTION}
+            "value_now": market_price(worth, row.age, row.position) * playing_time
+            - liability(cost_then, worth * playing_time, years_left),
+            "now_basis": NOW_PRODUCTION}
 
 
 def _pick_flips(priced: pd.DataFrame) -> dict:
@@ -353,36 +422,48 @@ def _pick_flips(priced: pd.DataFrame) -> dict:
 
 # --- grading -------------------------------------------------------------
 
-def value_assets(trades_df: pd.DataFrame, inputs: GradeInputs) -> pd.DataFrame:
+def value_assets(trades_df: pd.DataFrame, inputs: GradeInputs, hindsight: bool = True) -> pd.DataFrame:
     """
     One row per asset: label, value_then/then_basis, value_now/now_basis
-    (surplus JJ points), plus worth/cost for players the model valued.
+    (JJ points), plus worth/cost for players the model valued.
+    hindsight=False skips the "with hindsight" values (the GM index judges
+    decisions as of the trade).
     """
     from GM_IQ.systems.trades import _prepare_stats
     from Player_IQ.systems.features import prepare_stats_for_inference
 
+    has_players = bool((trades_df["pick_round"].isna() & trades_df["pick_number"].isna()).any())
+    if has_players and inputs.directory is None:
+        from Core.players import load_player_directory
+        inputs.directory = load_player_directory()
     priced = price_trade_assets(trades_df, inputs.stats_df, inputs.model, inputs.benchmarks, inputs.directory)
-    contracts = _Contracts(inputs)
-    prepared_stats = _prepare_stats(inputs.stats_df)
-    stats_for_model, stats_index = prepare_stats_for_inference(inputs.stats_df)
+    contracts = _Contracts(inputs) if has_players else None
+    if has_players and hindsight:
+        prepared_stats = _prepare_stats(inputs.stats_df)
+        stats_for_model, stats_index = prepare_stats_for_inference(inputs.stats_df)
     memo: dict = {}
-    redrafts = _Redrafts(inputs.draft_df)
-
-    flips = _pick_flips(priced)
+    redrafts = _Redrafts(inputs.draft_df) if hindsight else None
+    flips = _pick_flips(priced) if hindsight else {}
 
     rows = []
     for r in priced.itertuples():
         out = {"label": asset_label(r)}
         if r.asset_kind == "pick":
             then, then_basis = _pick_then(r)
-            flipped = flips.get((r.pick_season, r.pick_number, r.received, r.trade_id))
-            now, now_basis = (_pick_then(flipped)[0], NOW_FLIPPED) if flipped is not None else _pick_now(r, then, redrafts)
-            out.update(value_then=then, then_basis=then_basis, value_now=now, now_basis=now_basis)
+            out.update(value_then=then, then_basis=then_basis)
+            if hindsight:
+                flipped = flips.get((r.pick_season, r.pick_number, r.received, r.trade_id))
+                now, now_basis = ((_pick_then(flipped)[0], NOW_FLIPPED) if flipped is not None
+                                  else _pick_now(r, then, redrafts))
+                out.update(value_now=now, now_basis=now_basis)
         else:
             person = inputs.directory.find(pfr_id=getattr(r, "pfr_id", None))
             out.update(_player_then(r, person, contracts))
-            if out["then_basis"] == THEN_MODEL:
-                out.update(_player_now(r, inputs, prepared_stats, stats_for_model, stats_index, memo))
+            if not hindsight:
+                pass
+            elif out["then_basis"] == THEN_MODEL:
+                out.update(_player_now(r, inputs, prepared_stats, stats_for_model, stats_index, memo,
+                                       out.get("cost_then"), out.get("years_left")))
                 if out["now_basis"] == NOW_TOO_SOON:
                     out["value_now"] = out["value_then"]
             elif out["then_basis"] == THEN_DEPTH:
@@ -458,3 +539,130 @@ def grade_trades(trades_df: pd.DataFrame, inputs: GradeInputs | None = None) -> 
     inputs = inputs or load_grade_inputs()
     assets = value_assets(trades_df, inputs)
     return assets, grade_sides(assets)
+
+
+# --- outcome: "Did they get their guy?" (Phase 15.3) ------------------------
+
+STARTER_GAMES = 9            # games started in a season to count as that season's starter
+OUTCOME_SEASONS = 5          # seasons after the trade (or the draft) that count
+OUTCOME_HIT_SEASONS = 3      # starter seasons for "they got their guy" (fewer if fewer have been played)
+OUTCOME_MIN_SEASONS = 2      # seasons played since, before we say anything
+
+
+def _starter_seasons(name: str, franchise: str, first: int, prepared_stats: pd.DataFrame) -> list[int]:
+    """Seasons (first .. first+OUTCOME_SEASONS-1) he started STARTER_GAMES+ games for `franchise`."""
+    rows = prepared_stats[(prepared_stats["_norm"] == _normalise_name(name))
+                          & prepared_stats["season"].between(first, first + OUTCOME_SEASONS - 1)]
+    rows = rows.loc[rows["team"].map(lambda t: _team_share(t, franchise) == 1.0).astype(bool)]
+    started = pd.to_numeric(rows["games_started"], errors="coerce").fillna(0)
+    return sorted(int(s) for s in rows.loc[started >= STARTER_GAMES, "season"].unique())
+
+
+def _outcome_text(f: dict) -> str:
+    n = f["seasons"]
+    seasons = f"{n} season{'s' if n != 1 else ''}"
+    qb = f["position"] == "QB"
+    if f["via"]:
+        span = f"{seasons} as a starter in his career" if f["career"] else f"started {seasons} for them"
+        if qb:
+            span = f"their starting QB, {span}"
+        return f"Drafted {f['name']} with the {f['via']}: {span}"
+    return f"{f['name']} was their starting QB for {seasons}" if qb else f"{f['name']} started {seasons} for them"
+
+
+def _seasons_played(first: int, inputs: GradeInputs) -> int:
+    """Seasons from `first` that have stats, up to OUTCOME_SEASONS."""
+    return max(0, min(OUTCOME_SEASONS, inputs.last_stats_season - first + 1))
+
+
+def team_outcomes(assets: pd.DataFrame, inputs: GradeInputs) -> pd.DataFrame:
+    """
+    One row per (trade, team): did anything they got become a multi-season starter for them?
+      - a player: his seasons as a starter for them after the trade
+      - a pick: the player they drafted with it (if they used it themselves)
+    The headline is a QB if they got a starting QB, else whoever started the most seasons.
+    Stated as a fact (starter seasons, from games started), not a judgment of how good he was.
+    The stats start in 2015; earlier picks use the draft data's career starter seasons.
+    """
+    from GM_IQ.systems.trades import _prepare_stats
+
+    stats = _prepare_stats(inputs.stats_df) if len(inputs.stats_df) else pd.DataFrame(
+        columns=["_norm", "season", "team", "games_started"])
+    draft = inputs.draft_df
+    draft_by_slot = ({(int(r.season), int(r.pick)): r for r in draft.itertuples()} if len(draft) else {})
+    first_stats = int(stats["season"].min()) if len(stats) else 9999
+
+    rows = []
+    for (trade_id, team), got in assets.groupby(["trade_id", "received"], sort=False):
+        franchise = canonical_franchise_id(team)
+        season = int(got["season"].iloc[0])
+        found, too_soon = [], False
+        for r in got.itertuples():
+            if r.asset_kind == "player":
+                if season > inputs.last_stats_season:
+                    too_soon = True
+                    continue
+                name = r.stats_name if isinstance(r.stats_name, str) else r.pfr_name
+                if not isinstance(name, str) or season + OUTCOME_SEASONS - 1 < first_stats:
+                    continue
+                if _seasons_played(season, inputs) < OUTCOME_MIN_SEASONS:
+                    too_soon = True
+                    continue
+                seasons = _starter_seasons(name, franchise, season, stats)
+                pos = r.position if isinstance(r.position, str) else None
+                found.append({"name": name, "position": pos, "seasons": len(seasons), "via": None,
+                              "needed": min(OUTCOME_HIT_SEASONS, _seasons_played(season, inputs)),
+                              "career": False})
+            elif pd.notna(r.pick_season) and pd.notna(r.pick_number):
+                pick = draft_by_slot.get((int(r.pick_season), int(r.pick_number)))
+                if pick is None:
+                    too_soon = too_soon or int(r.pick_season) > inputs.last_stats_season
+                    continue
+                if canonical_franchise_id(str(pick.team)) != franchise:
+                    continue                      # they traded the pick on before using it
+                if _seasons_played(int(r.pick_season), inputs) < OUTCOME_MIN_SEASONS:
+                    too_soon = True
+                    continue
+                career = int(r.pick_season) < first_stats
+                if career:
+                    n = int(pick.seasons_started) if pd.notna(pick.seasons_started) else 0
+                else:
+                    n = len(_starter_seasons(pick.pfr_player_name, franchise, int(r.pick_season), stats))
+                found.append({"name": pick.pfr_player_name, "position": pick.position, "seasons": n,
+                              "via": r.label, "career": career,
+                              "needed": min(OUTCOME_HIT_SEASONS, _seasons_played(int(r.pick_season), inputs))})
+            elif pd.notna(r.pick_season) and int(r.pick_season) > inputs.last_stats_season:
+                too_soon = True
+
+        starters = [f for f in found if f["seasons"] >= f["needed"]]
+        qbs = [f for f in starters if f["position"] == "QB"]
+        best = (max(qbs, key=lambda f: f["seasons"]) if qbs
+                else max(starters, key=lambda f: f["seasons"]) if starters else None)
+        if best is not None:
+            text, hit = _outcome_text(best), True
+            if len(starters) > 1:
+                more = len(starters) - 1
+                text += f" (+{more} more starter{'s' if more > 1 else ''})"
+        elif too_soon:
+            text, hit = "Too soon to tell", None
+        elif any(f["seasons"] for f in found):
+            text, hit = _outcome_text(max(found, key=lambda f: f["seasons"])) + ", not a long-term answer", False
+        elif found:
+            text, hit = "Nobody they got became a regular starter for them", False
+        else:
+            text, hit = "Nothing we can track (before 2015, or picks they traded on)", None
+        rows.append({"trade_id": int(trade_id), "team": team, "outcome": text, "got_their_guy": hit,
+                     "outcome_player": best["name"] if best else None,
+                     "outcome_qb": bool(best and best["position"] == "QB"),
+                     "starters": [f["name"] for f in sorted(starters, key=lambda f: -f["seasons"])]})
+    return pd.DataFrame(rows)
+
+
+def outcome_summary(outcomes: pd.DataFrame) -> str | None:
+    """'Both teams got their starting QB', 'Both teams got their guy', 'CAR got their guy', or None."""
+    hits = outcomes[outcomes["got_their_guy"] == True]  # noqa: E712 (None means unknown)
+    if len(hits) >= 2 and len(hits) == len(outcomes):
+        return "Both teams got their starting QB" if hits["outcome_qb"].all() else "Both teams got their guy"
+    if len(hits) == 1:
+        return f"{hits['team'].iloc[0]} got their guy"
+    return None

@@ -140,6 +140,10 @@ def test_gm_trades_now_counts_players(stats_df, model, directory):
     from Draft_IQ.systems.draft_value import get_pick_value
     tenures = pd.DataFrame([{"gm_id": "gm-a", "team": "TMA", "start_season": 2021, "end_season": 2021,
                              "decision_weight": 1.0}])
-    out = gm_trades(tenures, _trade(pfr_id="StarRe00", pfr_name="Star Receiver"), stats_df, model, {}, directory)
-    # TMA gave the player (1234) and got the #32 pick.
-    assert out.iloc[0]["net_value"] == pytest.approx(get_pick_value(32) - 1234.0)
+    from Market_IQ.systems.trade_grades import market_price
+    no_contracts = pd.DataFrame(columns=["player_name", "team", "position", "signed_year", "cap_pct"])
+    out = gm_trades(tenures, _trade(pfr_id="StarRe00", pfr_name="Star Receiver"), stats_df, model, {}, directory,
+                    history_df=no_contracts)
+    # TMA gave the player (model worth 1234, 27.05 on the trade date) and got the #32 pick.
+    # Phase 15.2: the player counts at his market price in picks, not the model's raw points.
+    assert out.iloc[0]["net_value"] == pytest.approx(get_pick_value(32) - market_price(1234.0, 27.05, "WR"))
