@@ -7,7 +7,7 @@ For each GM's team, every asset moving OUT is a cost and every asset
 moving IN is a gain; net = value_received - value_given, one row per
 trade per GM whose tenure covers that trade's season.
 
-Pricing:
+Pricing (price_trade_assets, shared with the Phase 15 trade grader):
   - Picks: Draft_IQ.systems.draft_value.get_pick_value(pick_number).
     Unresolved future/conditional picks (round known, exact number not
     yet determined — ~7% of pick-asset rows) fall back to that round's
@@ -15,28 +15,42 @@ Pricing:
     project's existing style of flagged approximations (e.g.
     class_quality's maturity-share estimate).
   - Players: Player_IQ.systems.value_model.PlayerValueModel.value_report
-    ()['current_jj'], which already expresses player value in the same
-    JJ-chart points picks are priced in. Needs the player's position and
-    age at the time of the trade, which trades.csv doesn't carry —
-    resolved here from the ESPN stats cache (whichever season on record
-    is closest to, but not after, the trade). A player with no stats-
-    cache record at all (common for older trades, or a player who never
-    had a meaningful NFL season) can't be priced and is dropped from
-    that trade's valuation — a real, honest coverage gap, not a bug.
+    ()['current_jj_value'], which already expresses player value in the same
+    JJ-chart points picks are priced in. Needs the player's position,
+    stats and age at the time of the trade, which trades.csv doesn't
+    carry:
+      - Position and stats come from the ESPN stats cache (the latest
+        season on record at or before the trade). The player is found
+        by ESPN id (the trade's PFR id -> Core.players -> ESPN id),
+        falling back to the name.
+      - Age comes from the birth date in Core.players, on the trade
+        date. Phase 15.1: before this, age came from the stats cache,
+        whose `age` column the ESPN scrape never filled, so every player
+        was skipped and only picks counted.
+    A player with no stats-cache record at or before the trade can't be
+    priced and is dropped from that trade's valuation. The stats cache
+    starts in 2015, so this is common for older trades: a real, honest
+    coverage gap (each asset's `unpriced_reason` says why), not a bug.
 """
 
 from __future__ import annotations
 
 import re
+from datetime import date
 
 import pandas as pd
 
+from Core.players import age_on, clean_id, load_player_directory
 from Draft_IQ.systems.draft_value import get_pick_value
 from GM_IQ.systems.tenure_resolver import tenure_rows
 
 # Representative "middle of the round" overall pick, used only for
 # unresolved future/conditional picks with no exact number yet.
 _ROUND_MIDPOINT_PICK = {r: (r - 1) * 32 + 16 for r in range(1, 8)}
+
+NO_STATS = "no stats on record before the trade"
+NO_AGE = "no birth date on record"
+NO_NAME = "no player name"
 
 
 def _normalise_name(name: str) -> str:
@@ -51,35 +65,105 @@ def _pick_asset_value(row) -> float:
     return get_pick_value(_ROUND_MIDPOINT_PICK.get(round_, 224))
 
 
-def _resolve_player_at_trade(pfr_name: str, season: int, stats_df: pd.DataFrame):
-    """Nearest stats-cache season at/before the trade -> (position, age_at_trade), or None."""
-    norm = _normalise_name(pfr_name)
-    matches = stats_df[
-        (stats_df["player_name"].apply(_normalise_name) == norm)
-        & (stats_df["season"] <= season)
-        & stats_df["age"].notna()
-    ]
+def _is_pick(row) -> bool:
+    return pd.notna(row.pick_round) or pd.notna(row.pick_number)
+
+
+def trade_day(row) -> date:
+    """The trade's date; when it's missing, Sept 1 of its season (roughly when ages matter)."""
+    raw = getattr(row, "trade_date", None)
+    if raw is not None and pd.notna(raw):
+        try:
+            return pd.Timestamp(raw).date()
+        except (ValueError, TypeError):
+            pass
+    return date(int(row.season), 9, 1)
+
+
+def _prepare_stats(stats_df: pd.DataFrame) -> pd.DataFrame:
+    prepared = stats_df.copy()
+    prepared["_norm"] = prepared["player_name"].apply(_normalise_name) if len(prepared) else pd.Series(dtype=str)
+    if "espn_id" in prepared.columns:
+        prepared["_espn"] = prepared["espn_id"].map(clean_id)
+    else:
+        prepared["_espn"] = None
+    return prepared
+
+
+def _resolve_player_at_trade(row, stats_df: pd.DataFrame, directory) -> tuple[tuple | None, str | None]:
+    """
+    -> ((stats_name, position, age_at_trade), None) or (None, reason).
+    stats_df must come from _prepare_stats.
+    """
+    season = int(row.season)
+    before = stats_df[stats_df["season"] <= season]
+    person = directory.find(pfr_id=getattr(row, "pfr_id", None)) if directory else None
+
+    matches = pd.DataFrame()
+    if person and person.get("espn_id"):
+        matches = before[before["_espn"] == person["espn_id"]]
     if matches.empty:
-        return None
-    row = matches.sort_values("season").iloc[-1]
-    age_at_trade = float(row["age"]) + (season - int(row["season"]))
-    return str(row["position"]), age_at_trade
+        name = getattr(row, "pfr_name", None)
+        if not name or pd.isna(name):
+            return None, NO_NAME
+        matches = before[before["_norm"] == _normalise_name(name)]
+    if matches.empty:
+        return None, NO_STATS
+
+    latest = matches.sort_values("season").iloc[-1]
+    if person is None and directory is not None:   # found by name: the stats row's ESPN id gives the birth date
+        person = directory.find(espn_id=latest["_espn"])
+
+    age = age_on(person.get("birth_date"), trade_day(row)) if person else None
+    if age is None and pd.notna(latest.get("age")):  # old fixtures / a future stats scrape that fills age
+        age = float(latest["age"]) + (season - int(latest["season"]))
+    if age is None:
+        return None, NO_AGE
+    return (str(latest["player_name"]), str(latest["position"]), age), None
 
 
-def _asset_value(row, stats_df: pd.DataFrame, model, benchmarks: dict) -> float | None:
-    """None means unpriceable (a player with no resolvable stats record) — caller should skip the whole trade leg for that asset rather than treat it as worth zero."""
-    if pd.notna(row.pick_round) or pd.notna(row.pick_number):
-        return _pick_asset_value(row)
+def price_trade_assets(trades_df: pd.DataFrame, stats_df: pd.DataFrame, model, benchmarks: dict,
+                       directory=None) -> pd.DataFrame:
+    """
+    A copy of trades_df with each asset priced once, adding:
+      value           JJ-chart points, NaN when the asset can't be priced
+      asset_kind      "pick" or "player"
+      position, age   for a priced player
+      unpriced_reason why a player couldn't be priced (else None)
+    The player directory loads only if there's a player asset to price.
+    """
+    from Player_IQ.systems.features import prepare_stats_for_inference
 
-    player_name = row.pfr_name
-    if not player_name or pd.isna(player_name):
-        return None
-    resolved = _resolve_player_at_trade(player_name, int(row.season), stats_df)
-    if resolved is None:
-        return None
-    position, age = resolved
-    report = model.value_report(player_name, position, age, stats_df, benchmarks, current_year=int(row.season))
-    return float(report["current_jj"])
+    out = trades_df.copy()
+    out["asset_kind"] = ["pick" if _is_pick(r) else "player" for r in out.itertuples()]
+    out["value"] = float("nan")
+    out["position"] = None
+    out["age"] = float("nan")
+    out["unpriced_reason"] = None
+
+    picks = out["asset_kind"] == "pick"
+    out.loc[picks, "value"] = [_pick_asset_value(r) for r in out[picks].itertuples()]
+    if not (~picks).any():
+        return out
+
+    if directory is None:
+        directory = load_player_directory()
+    prepared = _prepare_stats(stats_df)
+    stats_for_model, stats_index = prepare_stats_for_inference(stats_df)
+    memo: dict = {}
+
+    for idx, r in zip(out.index[~picks], out[~picks].itertuples()):
+        resolved, reason = _resolve_player_at_trade(r, prepared, directory)
+        if resolved is None:
+            out.at[idx, "unpriced_reason"] = reason
+            continue
+        stats_name, position, age = resolved
+        report = model.value_report(stats_name, position, age, stats_for_model, benchmarks,
+                                    current_year=int(r.season), stats_index=stats_index, memo=memo)
+        out.at[idx, "value"] = float(report["current_jj_value"])
+        out.at[idx, "position"] = position
+        out.at[idx, "age"] = age
+    return out
 
 
 def gm_trades(
@@ -88,40 +172,32 @@ def gm_trades(
     stats_df: pd.DataFrame,
     model,
     benchmarks: dict,
+    directory=None,
 ) -> pd.DataFrame:
     """
     Per (gm_id, trade_id): net JJ value gained/given and hit (net > 0).
     A trade with unpriceable assets on either side is still scored using
-    whatever assets DID price — an all-unpriceable trade is dropped.
+    whatever assets DID price.
     """
     tagged = tenure_rows(tenures_df, trades_df, team_col="gave", season_col="season")
     if tagged.empty:
         return pd.DataFrame(columns=["gm_id", "decision_weight", "trade_id", "season", "net_value", "hit"])
 
+    priced = price_trade_assets(trades_df[trades_df["trade_id"].isin(tagged["trade_id"].unique())],
+                                stats_df, model, benchmarks, directory)
+
     rows = []
     for (gm_id, trade_id), grp in tagged.groupby(["gm_id", "trade_id"]):
-        decision_weight = float(grp["decision_weight"].iloc[0])
-        season = int(grp["season"].iloc[0])
-        gm_team_rows = trades_df[(trades_df["trade_id"] == trade_id)]
-
-        gave_value = sum(
-            v for v in (
-                _asset_value(r, stats_df, model, benchmarks)
-                for r in gm_team_rows[gm_team_rows["gave"].isin(grp["gave"].unique())].itertuples()
-            ) if v is not None
-        )
-        received_value = sum(
-            v for v in (
-                _asset_value(r, stats_df, model, benchmarks)
-                for r in gm_team_rows[gm_team_rows["received"].isin(grp["gave"].unique())].itertuples()
-            ) if v is not None
-        )
-        net = received_value - gave_value
+        teams = grp["gave"].unique()
+        assets = priced[priced["trade_id"] == trade_id]
+        gave_value = assets.loc[assets["gave"].isin(teams), "value"].sum()          # NaN (unpriced) skipped
+        received_value = assets.loc[assets["received"].isin(teams), "value"].sum()
+        net = float(received_value - gave_value)
         rows.append({
             "gm_id": gm_id,
-            "decision_weight": decision_weight,
+            "decision_weight": float(grp["decision_weight"].iloc[0]),
             "trade_id": trade_id,
-            "season": season,
+            "season": int(grp["season"].iloc[0]),
             "net_value": net,
             "hit": net > 0,
         })
@@ -134,9 +210,10 @@ def gm_trades_index(
     stats_df: pd.DataFrame,
     model,
     benchmarks: dict,
+    directory=None,
 ) -> pd.DataFrame:
     """Per gm_id: total_trades, hits, trades_hit_rate, trades_net_value_per_trade."""
-    trades = gm_trades(tenures_df, trades_df, stats_df, model, benchmarks)
+    trades = gm_trades(tenures_df, trades_df, stats_df, model, benchmarks, directory)
     if trades.empty:
         return pd.DataFrame(columns=["gm_id", "total_trades", "hits", "trades_hit_rate", "trades_net_value_per_trade"])
 
