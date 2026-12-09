@@ -48,7 +48,7 @@ will say when a grade is picks-only.
 | 15.3 | **Stored grades and API.** A `compute_trade_grades` command saves every trade's grades to the database (part of `load_site_data`). It also adds the **"Did they get their guy?"** outcome for each team (see below). API: browse real trades by team, season or player; one page per trade; grade a hypothetical trade. |
 | 15.3b | **Famous trades and media grades.** A hand-picked list of about 20 famous trades. For each, the grades ESPN, PFF, Fox Sports and other outlets gave at the time, if published: outlet, writer, date, the letter grade, and a link. Only the grade itself is copied, never article text, so the card can show "our grade vs the media" with credit. Kept in a reviewed file in the repo, like the GM tenures, with a `verified` flag; admins can add more in Django admin. Every grade is checked against its source; nothing is filled in from memory. |
 | 15.4 | **Trades tab** (built for phones first). Search and browse real trades, view a trade's grade card, and build your own trade to grade. Each graded trade gets a share link, and the card is laid out to look good in a screenshot. A share image for link previews can come later. |
-| 15.5 | **Beta switch.** A reusable on/off switch for whole features, so this tab and the later phases start admin-only and an admin can make them public from the dashboard. Changes are audit-logged, like the mock draft years. |
+| 15.5 | **Beta switch.** (The reviewer-group part was built early, in the 15.3 follow-up.) A reusable on/off switch for whole features, so this tab and the later phases start admin-only and an admin can make them public from the dashboard. Changes are audit-logged, like the mock draft years. |
 
 ## Decisions (✅ all approved by the user, 2026-12-08)
 1. ✅ Show both views, "At the time" and "With hindsight".
@@ -73,6 +73,14 @@ will say when a grade is picks-only.
     judgment of how good he was.
   - The card then reads, for example: "Chicago won on value. Both
     teams got their starting QB."
+- **"Got their guy" is a judgment, not a formula** (later the same
+  day). Deshaun Watson is widely seen as one of the worst trades ever,
+  but his starts and surface stats in Cleveland could make a
+  starter-seasons rule say the Browns got their guy. So the algorithm
+  only writes the facts and a suggestion; the verdict fans see is one a
+  person reviewed (see the 15.3 follow-up in Progress).
+- **Private until others have evaluated it:** the grades stay private,
+  open to admins and a reviewer group, not the public.
 - **Free agency with fan polls:** a new idea, planned separately in
   [free-agency-live.md](free-agency-live.md).
 
@@ -300,4 +308,40 @@ priced as a #2 pick.
       grader and its input checks.
   - **Still open:** a player his new team traded on again (Wentz) isn't
     credited with that return yet.
+- **15.3 follow-up (2026-12-08): the outcome is reviewed by a person,
+  and the beta is private with reviewers.**
+  - **Why:** the user pointed out that "did they get their guy?" is too
+    nuanced for a formula. The Watson trade showed it on our own data:
+    the algorithm said "HOU got their guy" because of Dameon Pierce (a
+    4th-round pick). It skips picks a team traded on, so it misses Will
+    Anderson, whom Houston moved up for with the Watson pick. The
+    Rodgers trade credits the Jets' "guy" as Will McDonald.
+  - **Now:**
+    - The algorithm keeps the facts (`outcome`: who started, for how
+      long) and only a suggestion (`suggested_got_their_guy`,
+      `suggested_summary`).
+    - What the API shows as `got_their_guy`, `review_note` and
+      `outcome_summary` comes only from a verified `OutcomeReview`.
+      Every team in the trade must be reviewed before the summary line
+      appears.
+  - **Reviews:**
+    - They live in `Market_IQ/data/raw/trade_outcome_reviews.csv`
+      (imported by `import_trade_outcome_reviews`, in load_site_data)
+      and in Django admin.
+    - They're kept in their own table, so regrading never erases them.
+    - Seeded with the user's three calls: the Bryce Young trade (both
+      teams yes, both QBs) and the Watson trade (Cleveland no).
+      Houston's side of the Watson trade is still unreviewed.
+  - **Review queue:** `needs_review` flags the 78 of 3,356 team sides
+    where the suggestion and the hindsight grade disagree (for example
+    "got their guy" but an F). There's a filter for it in admin.
+  - **Private beta:**
+    - `sitecontrol/permissions.py` adds `beta_access(feature)`, which
+      lets in staff plus a "Reviewers: <feature>" group.
+    - The trades API uses it with the "Reviewers: trade grades" group,
+      created by migration.
+    - Evaluators get access in Django admin (Users → the user → Groups)
+      without being made admins. The public gets nothing.
+  - **Tests:** 12 in `trades/tests.py`, adding reviewer access, verdicts
+    shown only after review, the summary wording and the review import.
 

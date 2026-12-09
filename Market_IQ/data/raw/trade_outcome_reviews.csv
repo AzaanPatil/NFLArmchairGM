@@ -1,0 +1,4 @@
+trade_id,team,verdict,player,qb,note,source_notes,verified,last_updated
+1724,CAR,yes,Bryce Young,True,Their franchise QB,"Site owner's call (2026-12-08): Carolina lost the trade on value, but both teams got their franchise QB out of it.",True,2026-12-08
+1724,CHI,yes,Caleb Williams,True,"Their franchise QB, with Carolina's 2024 1st","Site owner's call (2026-12-08): Carolina lost the trade on value, but both teams got their franchise QB out of it.",True,2026-12-08
+1639,CLE,no,Deshaun Watson,True,The franchise QB they paid for never became one,"Site owner's call (2026-12-08): widely seen as one of the worst trades in NFL history; his starts and surface stats in Cleveland don't change that.",True,2026-12-08

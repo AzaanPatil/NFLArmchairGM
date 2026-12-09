@@ -1,9 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APIClient
 
-from trades.models import GradedTrade, GradedTradeAsset, GradedTradeSide
+from sitecontrol.permissions import reviewer_group
+from trades.models import GradedTrade, GradedTradeAsset, GradedTradeSide, OutcomeReview, reviewed_summary
 
 
 class ComputeTradeGradesTests(TestCase):
@@ -12,8 +14,12 @@ class ComputeTradeGradesTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         call_command("compute_trade_grades", "--since", "2023")
-        cls.admin = get_user_model().objects.create_user("admin", password="x", is_staff=True)
-        cls.fan = get_user_model().objects.create_user("fan", password="x")
+        call_command("import_trade_outcome_reviews")
+        users = get_user_model().objects
+        cls.admin = users.create_user("admin", password="x", is_staff=True)
+        cls.fan = users.create_user("fan", password="x")
+        cls.reviewer = users.create_user("reviewer", password="x")
+        cls.reviewer.groups.add(Group.objects.get(name=reviewer_group("trade grades")))
 
     def setUp(self):
         self.client = APIClient()
@@ -28,10 +34,11 @@ class ComputeTradeGradesTests(TestCase):
     def test_bryce_young_trade(self):
         trade = GradedTrade.objects.get(trade_id=1724)
         self.assertEqual(trade.verdict_now, "CHI won")
-        self.assertEqual(trade.outcome_summary, "Both teams got their starting QB")
+        self.assertEqual(trade.suggested_summary, "Both teams got their starting QB")
         car = trade.sides.get(team="CAR")
         self.assertEqual(car.outcome_player, "Bryce Young")
-        self.assertTrue(car.got_their_guy)
+        self.assertTrue(car.suggested_got_their_guy)
+        self.assertTrue(car.needs_review)        # "got their guy" but an F with hindsight
         self.assertEqual(trade.assets.filter(kind=GradedTradeAsset.PICK).count(), 5)
 
     def test_rerun_replaces_rows(self):
@@ -39,12 +46,47 @@ class ComputeTradeGradesTests(TestCase):
         call_command("compute_trade_grades", "--since", "2023")
         self.assertEqual((GradedTrade.objects.count(), GradedTradeSide.objects.count()), before)
 
-    def test_admin_only_while_in_beta(self):
+    def test_private_beta_admins_and_reviewers_only(self):
         fan = APIClient()
         fan.force_authenticate(self.fan)
         self.assertEqual(fan.get("/api/trades/").status_code, 403)
         self.assertEqual(APIClient().get("/api/trades/1724/").status_code, 403)
         self.assertEqual(fan.post("/api/trades/grade/", {}, format="json").status_code, 403)
+        reviewer = APIClient()
+        reviewer.force_authenticate(self.reviewer)
+        self.assertEqual(reviewer.get("/api/trades/").status_code, 200)
+        self.assertEqual(reviewer.get("/api/trades/1724/").status_code, 200)
+        self.assertEqual(reviewer.post("/api/trades/grade/", {}, format="json").status_code, 400)
+
+    def test_outcome_shown_only_once_a_person_has_reviewed_it(self):
+        body = self.client.get("/api/trades/1724/").json()
+        self.assertEqual(body["outcome_summary"], "Both teams got their starting QB")
+        self.assertEqual({s["team"]: s["got_their_guy"] for s in body["sides"]}, {"CAR": "yes", "CHI": "yes"})
+        OutcomeReview.objects.filter(trade_id=1724, team="CAR").update(verified=False)
+        body = self.client.get("/api/trades/1724/").json()
+        self.assertEqual(body["outcome_summary"], "")
+        self.assertIsNone({s["team"]: s for s in body["sides"]}["CAR"]["got_their_guy"])
+        self.assertTrue({s["team"]: s for s in body["sides"]}["CAR"]["suggested_got_their_guy"])
+
+    def test_reviewed_summary_wording(self):
+        def r(team, verdict, qb=False, verified=True):
+            return OutcomeReview(trade_id=1, team=team, verdict=verdict, qb=qb, verified=verified)
+        self.assertEqual(reviewed_summary([r("A", "yes", True), r("B", "yes", True)], ["A", "B"]),
+                         "Both teams got their starting QB")
+        self.assertEqual(reviewed_summary([r("A", "yes", True), r("B", "yes")], ["A", "B"]),
+                         "Both teams got their guy")
+        self.assertEqual(reviewed_summary([r("A", "yes"), r("B", "no")], ["A", "B"]), "A got their guy")
+        self.assertEqual(reviewed_summary([r("A", "no"), r("B", "no")], ["A", "B"]), "Neither team got their guy")
+        self.assertEqual(reviewed_summary([r("A", "no")], ["A", "B"]), "")          # B not reviewed
+        self.assertEqual(reviewed_summary([r("A", "yes"), r("B", "yes", verified=False)], ["A", "B"]), "")
+        self.assertEqual(reviewed_summary([r("A", "mixed"), r("B", "no")], ["A", "B"]), "")
+
+    def test_review_import_keeps_admin_rows_and_is_idempotent(self):
+        OutcomeReview.objects.create(trade_id=9999, team="NYJ", verdict="no", verified=True)
+        call_command("import_trade_outcome_reviews")
+        self.assertTrue(OutcomeReview.objects.filter(trade_id=9999).exists())
+        self.assertEqual(OutcomeReview.objects.filter(trade_id=1724).count(), 2)
+        self.assertEqual(OutcomeReview.objects.get(trade_id=1639, team="CLE").verdict, "no")
 
     def test_list_filters(self):
         res = self.client.get("/api/trades/", {"team": "car", "season": 2023}).json()
@@ -64,7 +106,6 @@ class ComputeTradeGradesTests(TestCase):
 
     def test_detail_has_assets_and_sources(self):
         res = self.client.get("/api/trades/1724/").json()
-        self.assertEqual(res["outcome_summary"], "Both teams got their starting QB")
         self.assertEqual(res["sides"][0]["team"], "CHI")          # winner first
         self.assertEqual(len(res["assets"]), 6)
         self.assertTrue(res["sources"])

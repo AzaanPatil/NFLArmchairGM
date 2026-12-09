@@ -44,6 +44,16 @@ def _str(v) -> str:
     return v if isinstance(v, str) else ""
 
 
+def _guess(v):
+    return None if v is None or pd.isna(v) else bool(v)
+
+
+def _disagrees(got_their_guy, grade_now: str) -> bool:
+    """Starter seasons and the hindsight grade point opposite ways: a person should look."""
+    return ((got_their_guy is True and grade_now in ("D", "F"))
+            or (got_their_guy is False and grade_now in ("A+", "A")))
+
+
 def _date(v):
     try:
         return dt.date.fromisoformat(str(v)[:10])
@@ -89,7 +99,7 @@ class Command(BaseCommand):
                 hindsight_ready=bool(s["hindsight_ready"].any()),
                 minor=bool(s["minor"].any()),
                 not_graded_reason=reason.iloc[0] if len(reason) else "",
-                outcome_summary=outcome_summary(s) or "",
+                suggested_summary=outcome_summary(s) or "",
                 players=" | ".join(names),
             ))
         GradedTrade.objects.bulk_create(trades, batch_size=500)
@@ -103,7 +113,8 @@ class Command(BaseCommand):
                 received_now=r.received_now, given_now=r.given_now, net_now=r.net_now,
                 grade_now=_str(r.grade_now), estimated=int(r.estimated),
                 outcome=_str(r.outcome),
-                got_their_guy=None if pd.isna(r.got_their_guy) else bool(r.got_their_guy),
+                suggested_got_their_guy=_guess(r.got_their_guy),
+                needs_review=_disagrees(_guess(r.got_their_guy), _str(r.grade_now)),
                 outcome_player=_str(r.outcome_player),
                 starters=r.starters if isinstance(r.starters, list) else [],
             ) for r in sides.itertuples()

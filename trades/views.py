@@ -1,8 +1,12 @@
 """
 trades app views: "Who Won the Trade?" (Phase 15.3).
 
-IsAdminUser throughout while the feature is in beta (same as the GM
-Tracker): the grades are new and still being reviewed.
+Private beta: admins, plus the "Reviewers: trade grades" group so other
+people can evaluate the grades without being made admins
+(sitecontrol.permissions.beta_access). Nothing here is public yet.
+
+"Did they get their guy?" is shown only from verified OutcomeReviews;
+the algorithm's guess is labelled suggested_* (see trades/models.py).
 
   GET  /api/trades/?team=CAR&season=2023&player=Moore&graded=true
   GET  /api/trades/<trade_id>/
@@ -17,20 +21,36 @@ from functools import lru_cache
 import pandas as pd
 from django.db.models import Prefetch
 from rest_framework import viewsets
-from rest_framework.permissions import IsAdminUser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from Core.franchise import canonical_franchise_id
-from trades.models import GradedTrade, GradedTradeSide
+from sitecontrol.permissions import beta_access
+from trades.models import GradedTrade, GradedTradeSide, OutcomeReview
 from trades.serializers import SOURCES, GradedTradeDetailSerializer, GradedTradeListSerializer
 
 UNGRADED = ("Not graded yet", "Too small to grade")
+FEATURE = "trade grades"
+TradeGradesAccess = beta_access(FEATURE)
+
+
+def _reviews(trade_ids) -> dict:
+    return {(r.trade_id, r.team): r for r in OutcomeReview.objects.filter(trade_id__in=list(trade_ids))}
 
 
 class GradedTradeViewSet(viewsets.ReadOnlyModelViewSet):
-    permission_classes = [IsAdminUser]
+    permission_classes = [TradeGradesAccess]
     lookup_field = "trade_id"
+
+    def list(self, request, *args, **kwargs):
+        page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
+        context = {**self.get_serializer_context(), "reviews": _reviews(t.trade_id for t in page)}
+        return self.get_paginated_response(self.get_serializer(page, many=True, context=context).data)
+
+    def retrieve(self, request, *args, **kwargs):
+        trade = self.get_object()
+        context = {**self.get_serializer_context(), "reviews": _reviews([trade.trade_id])}
+        return Response(self.get_serializer(trade, context=context).data)
 
     def get_serializer_class(self):
         return GradedTradeDetailSerializer if self.action == "retrieve" else GradedTradeListSerializer
@@ -75,7 +95,7 @@ class GradeHypotheticalTradeView(APIView):
     A pick needs pick_season and pick_round (pick_number if it's known);
     a player needs a name (pfr_id helps). Only the at-the-time view: there's no hindsight yet.
     """
-    permission_classes = [IsAdminUser]
+    permission_classes = [TradeGradesAccess]
 
     def post(self, request):
         from Market_IQ.systems.trade_grades import NOW_TOO_SOON, grade_sides, value_assets, verdict

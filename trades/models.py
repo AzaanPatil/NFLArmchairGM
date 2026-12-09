@@ -10,9 +10,16 @@ it's computed once and served from these tables.
 Values are in Jimmy Johnson draft-chart points. Two views:
   then — what each side was worth on the day of the trade
   now  — with hindsight (redrafted picks, what players did for the team)
-Plus the outcome lens ("Did they get their guy?"): whether anything a
-team got became a multi-season starter for them, so a trade one team
+Plus the outcome lens ("Did they get their guy?"), so a trade one team
 "won" on value can still read "Both teams got their starting QB".
+
+The outcome is a judgment, not a formula. Starter seasons say who
+played, not whether the trade worked: Deshaun Watson could start a full
+season for Cleveland without the Browns having "got their guy". So the
+algorithm only writes the facts and a *suggested* verdict; what fans see
+is an OutcomeReview a person signed off on. The reviews live in their
+own table (keyed by trade_id, not a foreign key) because
+compute_trade_grades rebuilds the graded tables from scratch.
 """
 
 from django.db import models
@@ -28,7 +35,7 @@ class GradedTrade(models.Model):
     hindsight_ready = models.BooleanField(default=False)
     minor = models.BooleanField(default=False)
     not_graded_reason = models.TextField(blank=True)
-    outcome_summary = models.CharField(max_length=64, blank=True)  # "Both teams got their starting QB"
+    suggested_summary = models.CharField(max_length=64, blank=True)  # the algorithm's "Both teams got their guy"
     players = models.TextField(blank=True)                # every player name involved, for search
     computed_at = models.DateTimeField(auto_now=True)
 
@@ -54,8 +61,9 @@ class GradedTradeSide(models.Model):
     net_now = models.FloatField()
     grade_now = models.CharField(max_length=2, blank=True)
     estimated = models.PositiveSmallIntegerField(default=0)   # assets valued by an estimate
-    outcome = models.TextField(blank=True)
-    got_their_guy = models.BooleanField(null=True)            # None = too soon / can't tell
+    outcome = models.TextField(blank=True)                    # the facts: who started, for how long
+    suggested_got_their_guy = models.BooleanField(null=True)  # the algorithm's guess; None = too soon / can't tell
+    needs_review = models.BooleanField(default=False)         # the guess and the hindsight grade disagree
     outcome_player = models.CharField(max_length=128, blank=True)
     starters = models.JSONField(default=list)                 # every starter they got, most seasons first
 
@@ -97,3 +105,49 @@ class GradedTradeAsset(models.Model):
 
     def __str__(self) -> str:
         return f"{self.label} ({self.gave} -> {self.received})"
+
+
+class OutcomeReview(models.Model):
+    """
+    A person's call on "Did they get their guy?" for one team in one trade.
+    Seeded from Market_IQ/data/raw/trade_outcome_reviews.csv
+    (`import_trade_outcome_reviews`), and editable here in admin.
+    Only verified reviews are shown as the verdict.
+    """
+    YES, NO, MIXED = "yes", "no", "mixed"
+    VERDICTS = [(YES, "Got their guy"), (NO, "Didn't get their guy"), (MIXED, "Mixed")]
+
+    trade_id = models.PositiveIntegerField()
+    team = models.CharField(max_length=3)                    # as the trades file writes it (LA, not LAR)
+    verdict = models.CharField(max_length=8, choices=VERDICTS)
+    player = models.CharField(max_length=128, blank=True)    # who the verdict is about
+    qb = models.BooleanField(default=False)                   # he's a QB: "Both teams got their starting QB"
+    note = models.TextField(blank=True)                      # the line fans read, e.g. "Their franchise QB"
+    source_notes = models.TextField(blank=True)              # why: who judged it, what it's based on
+    verified = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["trade_id", "team"]
+        constraints = [models.UniqueConstraint(fields=["trade_id", "team"], name="unique_outcome_review")]
+
+    def __str__(self) -> str:
+        return f"#{self.trade_id} {self.team}: {self.get_verdict_display()}"
+
+
+def reviewed_summary(reviews: list["OutcomeReview"], teams: list[str]) -> str:
+    """The trade's outcome line from verified reviews only; '' until every team is reviewed."""
+    by_team = {r.team: r for r in reviews if r.verified}
+    if not teams or any(t not in by_team for t in teams):
+        return ""
+    yes = [by_team[t] for t in teams if by_team[t].verdict == OutcomeReview.YES]
+    if len(yes) == len(teams):
+        if len(teams) == 2:
+            return "Both teams got their starting QB" if all(r.qb for r in yes) else "Both teams got their guy"
+        return "Every team got their guy"
+    if len(yes) == 1:
+        return f"{yes[0].team} got their guy"
+    if not yes and all(by_team[t].verdict == OutcomeReview.NO for t in teams):
+        return "Neither team got their guy"
+    return ""
+
