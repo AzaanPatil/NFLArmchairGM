@@ -151,3 +151,65 @@ def reviewed_summary(reviews: list["OutcomeReview"], teams: list[str]) -> str:
         return "Neither team got their guy"
     return ""
 
+
+
+# --- Phase 15.3b: famous trades and media grades ---------------------------------------
+
+class FamousTrade(models.Model):
+    """
+    A hand-picked trade for the "Famous trades" list. Seeded from
+    Market_IQ/data/raw/famous_trades.csv (`import_trade_curation`).
+    Keyed by trade_id like OutcomeReview, so regrading never erases it.
+    """
+    trade_id = models.PositiveIntegerField(unique=True)
+    title = models.CharField(max_length=120)                  # "The Bryce Young trade"
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    source_name = models.CharField(max_length=80)             # a report of the trade, for credit
+    source_url = models.URLField(max_length=400)
+    verified = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["sort_order", "trade_id"]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class MediaGrade(models.Model):
+    """
+    A letter grade a news outlet gave one team in a trade, at the time.
+    Only the grade, outlet, writer, date and a link are kept (never the
+    article text). A grade is shown only once it's verified: read on the
+    page itself, not from a summary or from memory.
+    """
+    trade_id = models.PositiveIntegerField()
+    team = models.CharField(max_length=3)                     # as the trades file writes it
+    outlet = models.CharField(max_length=60)
+    writer = models.CharField(max_length=120, blank=True)
+    published = models.DateField(null=True, blank=True)       # blank when the page prints no date
+    grade = models.CharField(max_length=2)                    # normalised: A+ .. F
+    grade_printed = models.CharField(max_length=40, blank=True)   # as printed, if different ("A+++")
+    url = models.URLField(max_length=400)
+    verified = models.BooleanField(default=False)
+    notes = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["trade_id", "team", "outlet"]
+        constraints = [models.UniqueConstraint(fields=["trade_id", "team", "url"], name="unique_media_grade")]
+        indexes = [models.Index(fields=["trade_id"])]
+
+    def __str__(self) -> str:
+        return f"{self.outlet}: {self.team} {self.grade} (#{self.trade_id})"
+
+
+GRADE_POINTS = {"A+": 4.33, "A": 4.0, "A-": 3.67, "B+": 3.33, "B": 3.0, "B-": 2.67, "C+": 2.33,
+                "C": 2.0, "C-": 1.67, "D+": 1.33, "D": 1.0, "D-": 0.67, "F": 0.0}
+
+
+def average_grade(grades: list[str]) -> str | None:
+    """The letter nearest the average of some letter grades (GPA-style), or None."""
+    points = [GRADE_POINTS[g] for g in grades if g in GRADE_POINTS]
+    if not points:
+        return None
+    mean = sum(points) / len(points)
+    return min(GRADE_POINTS, key=lambda g: abs(GRADE_POINTS[g] - mean))

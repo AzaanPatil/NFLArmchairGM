@@ -70,6 +70,7 @@ def steps():
         ("compute_gm_indices", [], True),
         ("compute_trade_grades", [], True),
         ("import_trade_outcome_reviews", [], True),
+        ("import_trade_curation", [], True),
         # sync_coach_records deletes coaches (and their tree rows), so the
         # trees are re-imported after it.
         ("sync_coach_records", [], True),

@@ -75,6 +75,23 @@ def test_a_pick_traded_away_again_is_found():
     assert (2019, 24, "NYG", 2) not in flips                                                      # NYG kept it
 
 
+def test_duplicated_pick_numbers_are_fixed_from_the_draft():
+    # nflverse wrote PHI's #16 and #19 to New Orleans both as #19
+    trades = pd.DataFrame([
+        {"trade_id": 1, "gave": "PHI", "received": "NO", "pick_season": 2022.0, "pick_round": 1.0,
+         "pick_number": 19.0, "pfr_id": "DotsJa00"},
+        {"trade_id": 1, "gave": "PHI", "received": "NO", "pick_season": 2022.0, "pick_round": 1.0,
+         "pick_number": 19.0, "pfr_id": "PennTr00"},
+        {"trade_id": 1, "gave": "NO", "received": "PHI", "pick_season": 2022.0, "pick_round": 1.0,
+         "pick_number": 18.0, "pfr_id": "BurkTr00"},
+    ])
+    draft = pd.DataFrame([{"season": 2022, "round": 1, "pick": 16, "pfr_player_id": "DotsJa00"},
+                          {"season": 2022, "round": 1, "pick": 19, "pfr_player_id": "PennTr00"}])
+    fixed = tg.fix_pick_numbers(trades, draft)
+    assert fixed["pick_number"].tolist() == [16.0, 19.0, 18.0]
+    assert trades["pick_number"].tolist() == [19.0, 19.0, 18.0]      # input untouched
+
+
 def test_team_share_splits_multi_team_seasons():
     assert tg._team_share("PIT", "PIT") == 1.0
     assert tg._team_share("MIA/PIT", "PIT") == 0.5

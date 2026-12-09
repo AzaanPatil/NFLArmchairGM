@@ -1,8 +1,8 @@
 # Who Won the Trade?
 
 **Status:** 🚧 building (Phase 15). Approved 2026-12-08 (order, both views,
-famous trades list, admin-only beta first). 15.1, 15.2 and 15.3 done;
-15.3b (famous trades and media grades) is next.
+famous trades list, admin-only beta first). 15.1 to 15.3b done; 15.4
+(the Trades tab) is next.
 
 ## The idea
 Grade any real trade (from history) or hypothetical trade with a letter
@@ -344,4 +344,73 @@ priced as a #2 pick.
       without being made admins. The public gets nothing.
   - **Tests:** 12 in `trades/tests.py`, adding reviewer access, verdicts
     shown only after review, the summary wording and the review import.
+- **Houston's side of the Watson trade reviewed (2026-12-08).** The user
+  grades it A+ (a "grand slam"): for what Houston drafted and traded for
+  with the picks, and for moving on from a player with significant
+  off-field problems. It's recorded as "got their guy" with that note.
+  Our hindsight grade agrees: Houston A+, Cleveland F.
+- **Fix: duplicated pick numbers in the nflverse trades file.**
+  - **The problem:** 23 trades list two different picks under one pick
+    number. For example, Philadelphia's #16 and #19 to New Orleans in
+    2022 are both written as #19.
+  - **The fix:** `fix_pick_numbers` takes the real slot from the draft
+    data when the row names the player drafted. That fixes 17 of the 23;
+    the 6 with no player named are left as they are.
+  - Trades and GM indices re-run.
+- **Reviewer spreadsheet: `manage.py export_trade_review`.**
+  - **Output:** `exports/` (git-ignored); needs `openpyxl`, which is in
+    the `dev` extras.
+  - **Tabs:**
+    - **Read me:** how grades work, what to fill in, an example row and
+      sources.
+    - **Trades to review:** one row per team in all 654 graded trades,
+      with "check first" rows on top, then the biggest trades. Yellow
+      columns for the reviewer: is the hindsight grade fair, their own
+      grade, got their guy, notes.
+    - **Summary:** formulas that count the answers.
+    - **Media grades.**
+    - **Not graded.**
+  - LibreOffice can't recalculate on this Windows machine, so the file
+    asks Excel to recalculate on open. The formulas were checked in code
+    instead.
+- **15.3b done (2026-12-08): famous trades and media grades.**
+  - **Famous trades:** `FamousTrade` holds 21 trades (2004 Manning/Rivers
+    to 2025 Parsons). Each has a link to a report of the trade, and
+    every link was opened and checked.
+    - Endpoint: `GET /api/trades/famous/`, in curated order.
+    - Each trade's detail page also shows its title.
+  - **Media grades:** `MediaGrade` holds 65 grades from SI, ESPN,
+    NFL.com, theScore, Bleacher Report and CBS. Each row keeps only the
+    outlet, writer, date, the letter grade (plus the grade as printed,
+    like NFL.com's "A+++") and a link.
+    - **40 are verified:** the grade line was read on the page itself.
+    - **25 CBS grades are not verified:** CBS pages are too long for the
+      page reader, so those grades came from a summary. They aren't
+      shown until a person confirms them (the spreadsheet's Media grades
+      tab, or Django admin).
+    - **Fox Sports and PFF:** none of the pages checked had a letter
+      grade. PFF uses its 0–100 player grades, and Fox's "draft grades"
+      page is a syndicated piece with no grade in it. So neither appears
+      yet.
+  - **API:**
+    - Each team side carries `media_grade`, the average of the verified
+      grades, to compare with our `grade_then` (both are "at the time").
+    - The trade detail lists every verified grade.
+    - Unverified grades are never served.
+  - **What the comparison shows:** the model is much harsher than the
+    media on teams that traded for a star. Examples:
+    - Rams for Stafford: us F, media B+.
+    - 49ers for McCaffrey: us D, media A-.
+    - Rams for Ramsey: us F, media C.
+    - Beckham: we had the Giants winning on the day; the media gave
+      Cleveland an A.
+
+    This is the known "underrates stars" limit, now visible next to an
+    outside check. Don't tune the model against these grades: they're
+    what writers thought on the day, not the truth.
+  - `import_trade_curation` runs in load_site_data after the outcome
+    reviews.
+  - **Tests:** 5 more in `trades/tests.py`: the import, every row
+    matching a real trade and team, only verified grades served, the
+    famous order and access, and the grade averaging.
 

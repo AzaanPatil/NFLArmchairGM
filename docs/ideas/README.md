@@ -12,7 +12,7 @@ Status key: 💡 idea · 📐 planning · 🚧 in progress · ✅ shipped
 | 2 | [Reactive Armchair GM](reactive-armchair-gm.md) | 💡 | AI teams push back on trades and FA offers; ends with a projected win total |
 | 3 | [Daily Guessing Game](daily-guessing-game.md) | 💡 | Wordle-style daily puzzle with streaks |
 | 4 | [Hindsight Redraft](hindsight-redraft.md) | 💡 | Re-run any past draft with hindsight |
-| 5 | [Who Won the Trade?](who-won-the-trade.md) | 🚧 building (Phase 15) | Grade any real or hypothetical trade, with a shareable card, media grades and a "did they get their guy?" outcome |
+| 5 | [Who Won the Trade?](who-won-the-trade.md) | 🚧 building (Phase 15: 15.1–15.3b done, private beta) | Grade any real or hypothetical trade, with a shareable card, media grades and a "did they get their guy?" outcome |
 | 6 | [Overpaid / Underpaid Meter](overpaid-underpaid-meter.md) | 💡 | Player value model applied to every contract |
 | 7 | [Weekly Forum Challenges](weekly-forum-challenges.md) | 💡 | Themed roster challenges with a voted leaderboard |
 | 8 | [Themes (Light / Dark / Team)](themes.md) | 💡 | Team theme for signed-in users who pick a favorite team |

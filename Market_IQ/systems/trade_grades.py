@@ -422,6 +422,28 @@ def _pick_flips(priced: pd.DataFrame) -> dict:
 
 # --- grading -------------------------------------------------------------
 
+def fix_pick_numbers(trades_df: pd.DataFrame, draft_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    The nflverse trades file sometimes lists two different picks under one
+    pick number (2022 PHI-NO: #16 and #19 both written as #19). When a
+    duplicated row names the player drafted with it, his real slot comes
+    from the draft data. Duplicates that name no player are left alone.
+    """
+    keys = ["trade_id", "gave", "received", "pick_season", "pick_number"]
+    picks = trades_df["pick_number"].notna()
+    dup = picks & trades_df.duplicated(keys, keep=False) & trades_df["pfr_id"].notna()
+    if not dup.any() or draft_df is None or not len(draft_df) or "pfr_player_id" not in draft_df:
+        return trades_df
+    slot = {(int(r.season), r.pfr_player_id): (int(r.round), int(r.pick))
+            for r in draft_df.dropna(subset=["pfr_player_id"]).itertuples()}
+    fixed = trades_df.copy()
+    for i in fixed.index[dup]:
+        found = slot.get((int(fixed.at[i, "pick_season"]), fixed.at[i, "pfr_id"]))
+        if found:
+            fixed.at[i, "pick_round"], fixed.at[i, "pick_number"] = float(found[0]), float(found[1])
+    return fixed
+
+
 def value_assets(trades_df: pd.DataFrame, inputs: GradeInputs, hindsight: bool = True) -> pd.DataFrame:
     """
     One row per asset: label, value_then/then_basis, value_now/now_basis
@@ -432,6 +454,7 @@ def value_assets(trades_df: pd.DataFrame, inputs: GradeInputs, hindsight: bool =
     from GM_IQ.systems.trades import _prepare_stats
     from Player_IQ.systems.features import prepare_stats_for_inference
 
+    trades_df = fix_pick_numbers(trades_df, inputs.draft_df)
     has_players = bool((trades_df["pick_round"].isna() & trades_df["pick_number"].isna()).any())
     if has_players and inputs.directory is None:
         from Core.players import load_player_directory

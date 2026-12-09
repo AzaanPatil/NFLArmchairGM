@@ -37,10 +37,12 @@ jobs = [
 ]
 dev = [
     "pytest>=8.0",
+    # export_trade_review writes the reviewers' spreadsheet
+    "openpyxl>=3.1",
 ]
 
 [tool.setuptools.packages.find]
-include = ["Core*", "Draft_IQ*", "Market_IQ*", "Player_IQ*", "GM_IQ*", "Coach_IQ*", "Fantasy_IQ*", "Utils*", "webapp*", "accounts*", "content*", "cap*", "rosters*", "forum*", "sitecontrol*", "gm*", "coach*", "mockdraft*", "pickem*"]
+include = ["Core*", "Draft_IQ*", "Market_IQ*", "Player_IQ*", "GM_IQ*", "Coach_IQ*", "Fantasy_IQ*", "Utils*", "webapp*", "accounts*", "content*", "cap*", "rosters*", "forum*", "sitecontrol*", "gm*", "coach*", "mockdraft*", "pickem*", "trades*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

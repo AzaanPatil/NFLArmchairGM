@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from trades.models import GradedTrade, GradedTradeAsset, GradedTradeSide, OutcomeReview
+from trades.models import FamousTrade, GradedTrade, GradedTradeAsset, GradedTradeSide, MediaGrade, OutcomeReview
 
 
 class SideInline(admin.TabularInline):
@@ -34,3 +34,20 @@ class OutcomeReviewAdmin(admin.ModelAdmin):
     list_display = ["trade_id", "team", "verdict", "player", "note", "verified", "updated_at"]
     list_filter = ["verdict", "verified"]
     search_fields = ["trade_id", "team", "player"]
+
+
+@admin.register(FamousTrade)
+class FamousTradeAdmin(admin.ModelAdmin):
+    list_display = ["sort_order", "title", "trade_id", "source_name", "verified"]
+    list_display_links = ["title"]
+    list_editable = ["sort_order"]
+    list_filter = ["verified"]
+
+
+@admin.register(MediaGrade)
+class MediaGradeAdmin(admin.ModelAdmin):
+    """Grades outlets gave at the time. Tick verified only after reading the grade on the page itself."""
+    list_display = ["trade_id", "team", "outlet", "writer", "published", "grade", "verified"]
+    list_filter = ["verified", "outlet"]
+    search_fields = ["trade_id", "team", "outlet", "writer"]
+

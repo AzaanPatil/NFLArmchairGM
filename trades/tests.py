@@ -5,7 +5,10 @@ from django.test import TestCase
 from rest_framework.test import APIClient
 
 from sitecontrol.permissions import reviewer_group
-from trades.models import GradedTrade, GradedTradeAsset, GradedTradeSide, OutcomeReview, reviewed_summary
+from trades.models import (
+    FamousTrade, GradedTrade, GradedTradeAsset, GradedTradeSide, MediaGrade, OutcomeReview, average_grade,
+    reviewed_summary,
+)
 
 
 class ComputeTradeGradesTests(TestCase):
@@ -15,6 +18,7 @@ class ComputeTradeGradesTests(TestCase):
     def setUpTestData(cls):
         call_command("compute_trade_grades", "--since", "2023")
         call_command("import_trade_outcome_reviews")
+        call_command("import_trade_curation")
         users = get_user_model().objects
         cls.admin = users.create_user("admin", password="x", is_staff=True)
         cls.fan = users.create_user("fan", password="x")
@@ -126,3 +130,50 @@ class ComputeTradeGradesTests(TestCase):
                {"assets": [{"from": "CAR", "to": "CHI"}]}, {"date": "soon", "assets": [{"x": 1}]}]
         for body in bad:
             self.assertEqual(self.client.post("/api/trades/grade/", body, format="json").status_code, 400, body)
+
+    # --- 15.3b: famous trades and media grades ---
+
+    def test_curation_import_is_idempotent_and_keeps_admin_rows(self):
+        before = (FamousTrade.objects.count(), MediaGrade.objects.count())
+        self.assertGreaterEqual(before[0], 20)
+        MediaGrade.objects.create(trade_id=1724, team="CAR", outlet="Test", grade="C", url="https://example.com/x")
+        call_command("import_trade_curation")
+        self.assertEqual(FamousTrade.objects.count(), before[0])
+        self.assertEqual(MediaGrade.objects.count(), before[1] + 1)
+
+    def test_every_curated_row_points_at_a_real_trade_and_team(self):
+        from Market_IQ.data_scraping.scrape_trades import load_trades
+        trades = load_trades()
+        teams = {tid: set(g["gave"]) | set(g["received"]) for tid, g in trades.groupby("trade_id")}
+        for f in FamousTrade.objects.all():
+            self.assertIn(f.trade_id, teams, f)
+        for m in MediaGrade.objects.all():
+            self.assertIn(m.team, teams[m.trade_id], m)
+
+    def test_only_verified_media_grades_are_shown(self):
+        body = self.client.get("/api/trades/1724/").json()
+        outlets = {m["outlet"] for m in body["media_grades"]}
+        self.assertIn("Sports Illustrated", outlets)
+        self.assertNotIn("CBS Sports", outlets)          # read from a summary, not the page: unverified
+        self.assertTrue(all(set(m) == {"team", "outlet", "writer", "published", "grade", "grade_printed", "url"}
+                            for m in body["media_grades"]))
+        sides = {s["team"]: s for s in body["sides"]}
+        self.assertEqual(sides["CHI"]["media_grades_count"], 2)
+        self.assertEqual(sides["CHI"]["media_grade"], average_grade(["A-", "A+"]))
+
+    def test_famous_list_in_curated_order(self):
+        res = self.client.get("/api/trades/famous/")
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertEqual(body[0]["trade_id"], 1724)             # --since 2023: older ones aren't graded here
+        self.assertEqual(body[0]["famous"]["source_name"], "Sports Illustrated")
+        fan = APIClient()
+        fan.force_authenticate(self.fan)
+        self.assertEqual(fan.get("/api/trades/famous/").status_code, 403)
+
+    def test_average_grade(self):
+        self.assertEqual(average_grade(["A", "A"]), "A")
+        self.assertEqual(average_grade(["A", "F"]), "C")
+        self.assertEqual(average_grade(["B+", "B+", "B"]), "B+")
+        self.assertIsNone(average_grade([]))
+

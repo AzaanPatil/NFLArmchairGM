@@ -10,6 +10,7 @@ the algorithm's guess is labelled suggested_* (see trades/models.py).
 
   GET  /api/trades/?team=CAR&season=2023&player=Moore&graded=true
   GET  /api/trades/<trade_id>/
+  GET  /api/trades/famous/    the hand-picked famous trades, with media grades
   POST /api/trades/grade/     grade a trade that hasn't happened (at-the-time view only)
 """
 
@@ -26,7 +27,7 @@ from rest_framework.views import APIView
 
 from Core.franchise import canonical_franchise_id
 from sitecontrol.permissions import beta_access
-from trades.models import GradedTrade, GradedTradeSide, OutcomeReview
+from trades.models import FamousTrade, GradedTrade, GradedTradeSide, MediaGrade, OutcomeReview
 from trades.serializers import SOURCES, GradedTradeDetailSerializer, GradedTradeListSerializer
 
 UNGRADED = ("Not graded yet", "Too small to grade")
@@ -34,8 +35,16 @@ FEATURE = "trade grades"
 TradeGradesAccess = beta_access(FEATURE)
 
 
-def _reviews(trade_ids) -> dict:
-    return {(r.trade_id, r.team): r for r in OutcomeReview.objects.filter(trade_id__in=list(trade_ids))}
+def _context(view, trade_ids) -> dict:
+    """Reviews, verified media grades and famous-trade titles for these trades (keyed by trade_id)."""
+    ids = list(trade_ids)
+    media: dict[int, list] = {}
+    for m in MediaGrade.objects.filter(trade_id__in=ids, verified=True).order_by("outlet"):
+        media.setdefault(m.trade_id, []).append(m)
+    return {**view.get_serializer_context(),
+            "reviews": {(r.trade_id, r.team): r for r in OutcomeReview.objects.filter(trade_id__in=ids)},
+            "media": media,
+            "famous": {f.trade_id: f for f in FamousTrade.objects.filter(trade_id__in=ids, verified=True)}}
 
 
 class GradedTradeViewSet(viewsets.ReadOnlyModelViewSet):
@@ -44,13 +53,19 @@ class GradedTradeViewSet(viewsets.ReadOnlyModelViewSet):
 
     def list(self, request, *args, **kwargs):
         page = self.paginate_queryset(self.filter_queryset(self.get_queryset()))
-        context = {**self.get_serializer_context(), "reviews": _reviews(t.trade_id for t in page)}
+        context = _context(self, (t.trade_id for t in page))
         return self.get_paginated_response(self.get_serializer(page, many=True, context=context).data)
 
     def retrieve(self, request, *args, **kwargs):
         trade = self.get_object()
-        context = {**self.get_serializer_context(), "reviews": _reviews([trade.trade_id])}
-        return Response(self.get_serializer(trade, context=context).data)
+        return Response(self.get_serializer(trade, context=_context(self, [trade.trade_id])).data)
+
+    def famous(self, request):
+        """The famous-trades list, in its curated order."""
+        order = {f.trade_id: f.sort_order for f in FamousTrade.objects.filter(verified=True)}
+        trades = sorted(self.get_queryset().filter(trade_id__in=order), key=lambda t: order[t.trade_id])
+        context = _context(self, order)
+        return Response(GradedTradeListSerializer(trades, many=True, context=context).data)
 
     def get_serializer_class(self):
         return GradedTradeDetailSerializer if self.action == "retrieve" else GradedTradeListSerializer

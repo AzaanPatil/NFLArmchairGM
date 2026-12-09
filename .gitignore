@@ -41,3 +41,6 @@ frontend/dist/
 
 # Testing
 .pytest_cache/
+
+# Generated spreadsheets (manage.py export_trade_review)
+/exports/
